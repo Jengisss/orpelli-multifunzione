@@ -5933,6 +5933,7 @@ body.theme-light .bs-table-block.bs-table-interactive .bs-table-col-tools { bord
   touch-action: none;
   background: transparent;
 }
+.is-mobile .bs-table-col-resize-handle { right: -7px; width: 14px; }
 .bs-table-row-resize-handle {
   position: relative;
   z-index: 6;
@@ -5943,6 +5944,7 @@ body.theme-light .bs-table-block.bs-table-interactive .bs-table-col-tools { bord
   touch-action: none;
   background: transparent;
 }
+.is-mobile .bs-table-row-resize-handle { margin-bottom: -7px; height: 14px; }
 @keyframes bs-tenuta-bordo {
   from { opacity: 0.15; }
   to { opacity: 0.6; }
@@ -5990,8 +5992,6 @@ body.is-tablet .uxl-corpo.bs-menu-celle { width: min(418px, calc(100vw - 16px));
   .bs-bordi-croce > .bs-bordi-disegno { height: 104px; }
 }
 .bs-table-floating-menu .bs-della-parte { padding-left: 14px; }
-.is-mobile .bs-table-col-resize-handle { right: -7px; width: 14px; }
-.is-mobile .bs-table-row-resize-handle { margin-bottom: -7px; height: 14px; }
 .bs-table-cell {
   text-align: var(--bs-table-cell-align, left);
 }
@@ -7156,8 +7156,8 @@ body.is-phone .bs-biblioteca-modello .uxl-fila > input.bs-modello-cartella { min
 .bs-table-floating-menu input.bs-casella-percorso { min-width: 14em; }
 .cm-embed-block:not(.nut-cubotto *) > .bs-card.e-appunti { padding: var(--orp-callout-stacco, 1em) 0; }
 .markdown-preview-view :is(.el-pre, .el-ul li, .el-ol li) > .bs-card.e-appunti { margin: var(--orp-callout-stacco, 1em) 0; }
-.ba-bacheca { box-sizing: border-box; border: 1px solid #5f6368; border-radius: 8px; background: transparent; padding: 12px; min-height: 60px;
-  user-select: none; -webkit-user-select: none; }
+.ba-bacheca { box-sizing: border-box; border: 1px solid #5f6368; border-radius: 8px; background: transparent; padding: 12px; min-height: 60px; }
+.markdown-source-view .ba-bacheca { user-select: none; -webkit-user-select: none; }
 body.theme-light .ba-bacheca { border-color: #dadce0; }
 .ba-bacheca.e-sopra { outline: 2px dashed var(--interactive-accent); outline-offset: -4px; }
 .ba-testa { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--text-normal); font-weight: 600; font-size: 1em; }
