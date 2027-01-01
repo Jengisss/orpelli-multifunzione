@@ -9,7 +9,7 @@ function pdjApriScheda(id, pagina) {
   const S = window.app.setting, u = window.app.plugins.plugins["orpelli-multifunzione"];
   return u && u.moduli && u.moduli[id] ? u.apriScheda(id, pagina) : S.openTabById(id);
 }
-const PDJ_RIGHE = [[16,"pezzi-comuni"],[3025,"pannelli-pazzi"],[12395,"android-tools"],[16150,"icone-lucide"],[17394,"mirino"],[17757,"immagini-grigliate"],[21396,"funzioni-mistiche"],[24844,"interfaccia-nutellosa"],[31719,"blocchi-speciali"],[44680,"cornici-modulari"],[46162,"orpelli-multifunzione"]];
+const PDJ_RIGHE = [[16,"pezzi-comuni"],[3025,"pannelli-pazzi"],[12395,"android-tools"],[16150,"icone-lucide"],[17394,"mirino"],[17757,"immagini-grigliate"],[21396,"funzioni-mistiche"],[24844,"interfaccia-nutellosa"],[31730,"blocchi-speciali"],[44691,"cornici-modulari"],[46173,"orpelli-multifunzione"]];
 function pdjPila(pila) {
   return String(pila).replace(/plugin:orpelli-multifunzione:(\d+)/g, (_, n) => "plugin:" + PDJ_RIGHE.reduce((di, [da, id]) => (da <= n ? id : di), "orpelli-multifunzione") + ":" + n);
 }
@@ -24840,7 +24840,7 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
   }
 };
 } },
-{ id: "interfaccia-nutellosa", manifest: {"id":"interfaccia-nutellosa","name":"🍫 Interfaccia nutellosa","version":"0.24.35","minAppVersion":"1.8.0","author":"Jengisss","description":"L'interfaccia di Obsidian più semplice e pulita possibile. Oggi: il Cubotto, l'editor dentro ai blocchi (celle, linguette, callout), che gli altri plugin richiamano; e le proprietà nascoste in cima alle note mentre scrivi.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "interfaccia-nutellosa", manifest: {"id":"interfaccia-nutellosa","name":"🍫 Interfaccia nutellosa","version":"0.24.36","minAppVersion":"1.8.0","author":"Jengisss","description":"L'interfaccia di Obsidian più semplice e pulita possibile. Oggi: il Cubotto, l'editor dentro ai blocchi (celle, linguette, callout), che gli altri plugin richiamano; e le proprietà nascoste in cima alle note mentre scrivi.","isDesktopOnly":false}, avvia: function (module, exports) {
 const { Plugin, Scope, ItemView, MarkdownView, Menu, Platform, getAllTags, getIcon, setIcon } = require("obsidian");
 let NUT_LIVE = null;
 try { NUT_LIVE = require("obsidian").editorLivePreviewField; } catch (_) { NUT_LIVE = null; }
@@ -30752,17 +30752,21 @@ function nutMettiIlTitolo(editor, indirizzo, posto, titolo) {
   const { isolateHistory } = require("@codemirror/commands");
   editor.cm.dispatch({ changes: { from: qui, to: qui + indirizzo.length, insert: "[" + titolo + "](" + indirizzo + ")" }, annotations: isolateHistory.of("full") });
 }
-function nutIncollaIndirizzo(plugin, evento, editor, info) {
-  const dati = evento.clipboardData;
-  if (!plugin.settings.incolla.titolo || evento.defaultPrevented || !dati || dati.files.length || editor.somethingSelected() || editor.listSelections().length > 1) return;
+function nutHaGiaIlTesto(dati, indirizzo) {
+  const link = new DOMParser().parseFromString(dati.getData("text/html"), "text/html").body, testo = link.textContent.trim();
+  return !!testo && testo !== indirizzo && testo !== link.querySelector("a")?.getAttribute("href");
+}
+function nutPrendiIndirizzo(plugin, evento, editor, info, dati, da) {
+  if (!plugin.settings.incolla.titolo || evento.defaultPrevented || !dati || dati.files.length) return;
   const testo = dati.getData("text/plain").trim();
   if (!NUT_INDIRIZZO.test(testo)) return;
-  const da = editor.getCursor("from"), prima = editor.getLine(da.line).slice(0, da.ch), indirizzo = /^www\./i.test(testo) ? "https://" + testo : testo;
+  const prima = editor.getLine(da.line).slice(0, da.ch), indirizzo = /^www\./i.test(testo) ? "https://" + testo : testo;
   if (/\]\($/.test(prima) || nutTestoCheNonSiTocca(editor, da)) return;
   if (NUT_INDIRIZZO_DI_FILE.test(indirizzo) || /[<"'=]$/.test(prima) || !navigator.onLine) return;
   evento.preventDefault();
   const posto = editor.posToOffset(da), nota = info?.file;
-  editor.replaceSelection(indirizzo);
+  editor.replaceRange(indirizzo, da);
+  editor.setCursor(editor.offsetToPos(posto + indirizzo.length));
   nutTitoloDellaPagina(indirizzo).then((titolo) => { if (titolo && info?.file === nota) nutMettiIlTitolo(editor, indirizzo, posto, titolo); }, () => {});
 }
 function nutLivelloCitazione(editor, su) {
@@ -30780,7 +30784,14 @@ function nutLivelloCitazione(editor, su) {
 }
 function nutLinkECitazioni(plugin) {
   plugin.registerEvent(plugin.app.workspace.on("editor-paste", (evento, editor, info) => {
-    try { nutIncollaIndirizzo(plugin, evento, editor, info); } catch (e) { console.error("Interfaccia nutellosa: l'indirizzo incollato", e); }
+    if (editor.somethingSelected() || editor.listSelections().length > 1) return;
+    try { nutPrendiIndirizzo(plugin, evento, editor, info, evento.clipboardData, editor.getCursor("from")); } catch (e) { console.error("Interfaccia nutellosa: l'indirizzo incollato", e); }
+  }));
+  plugin.registerEvent(plugin.app.workspace.on("editor-drop", (evento, editor, info) => {
+    const dati = evento.dataTransfer, testo = dati?.getData("text/plain").trim();
+    if (!testo || editor.getSelection().trim() === testo || nutHaGiaIlTesto(dati, testo)) return;
+    const qui = editor.cm.posAtCoords({ x: evento.clientX, y: evento.clientY }, false);
+    try { nutPrendiIndirizzo(plugin, evento, editor, info, dati, editor.offsetToPos(qui)); editor.focus(); } catch (e) { console.error("Interfaccia nutellosa: l'indirizzo trascinato", e); }
   }));
   plugin.addCommand({ id: "citazione-piu", name: "Citazione: un livello in più", icon: "text-quote", editorCallback: (editor) => nutLivelloCitazione(editor, true) });
   plugin.addCommand({ id: "citazione-meno", name: "Citazione: un livello in meno", icon: "remove-formatting", editorCallback: (editor) => nutLivelloCitazione(editor, false) });
@@ -46160,7 +46171,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.2.0",
+ "versione": "1.2.1",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,
@@ -50268,7 +50279,7 @@ const PDJ_PAGINA_INCOLLA = {
   nome: "Indirizzi incollati", icona: "link", categoria: PDJ_CAT_SCRIVERE, desc: "Un indirizzo di internet che incolli diventa un link col suo titolo", modulo: "interfaccia-nutellosa",
   sezioni: [
     { titolo: "", righe: [
-      { k: "incolla.titolo", t: "si", nome: "Un indirizzo incollato prende il titolo della pagina", presa: "Auto Link Title", i: "Chiede il titolo al sito, quindi serve internet: se il sito non risponde resta l'indirizzo. Per tornare all'indirizzo basta «annulla»." },
+      { k: "incolla.titolo", t: "si", nome: "Un indirizzo incollato prende il titolo della pagina", presa: "Auto Link Title", i: "Anche trascinato dal browser. Chiede il titolo al sito, quindi serve internet: se il sito non risponde resta l'indirizzo. Per tornare all'indirizzo basta «annulla»." },
     ] },
   ],
 };
