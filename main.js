@@ -3016,7 +3016,7 @@ function uxTenuta(el, apri) {
   return { lascia, appena: () => { const era = aperto; aperto = false; return era; } };
 }
 const PDJ_MODULI = [
-{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.199","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.200","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
 const {
   Plugin,
   ItemView,
@@ -10056,7 +10056,7 @@ class PpColoriTag {
     try { dati = JSON.parse(await this.app.vault.adapter.read(`${this.app.vault.configDir}/plugins/${PP_TAG_ALTRUI}/data.json`)); } catch (_) {}
     this.scelte.coloriTagNumeri = ppPostiDaColoredTags(dati);
     for (const [t, c] of Object.entries(dati?.tagColors || {})) { const hex = uxColoreHex(c); if (hex) this.scelte.coloriTagScelti[ppTagNudo(t)] ||= hex; }
-    this.plugin.queueSave();
+    if (dati) this.plugin.queueSave();
   }
   impara(tag, sempre = false) {
     let nuovi = sempre;
@@ -12397,7 +12397,7 @@ module.exports = class PannelliPazziPlugin extends Plugin {
   }
 };
 } },
-{ id: "android-tools", manifest: {"id":"android-tools","name":"🤖 Android","version":"0.43.53","minAppVersion":"1.13.0","author":"Jengisss","description":"Utilità Android per Obsidian: pinch zoom regolabile, indicatore dello zoom, modalità tablet forzata e resize col dito.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "android-tools", manifest: {"id":"android-tools","name":"🤖 Android","version":"0.43.54","minAppVersion":"1.13.0","author":"Jengisss","description":"Utilità Android per Obsidian: pinch zoom regolabile, indicatore dello zoom, modalità tablet forzata e resize col dito.","isDesktopOnly":false}, avvia: function (module, exports) {
 'use strict';
 const { Plugin, Platform, setIcon, normalizePath, FileView, View } = require('obsidian');
 const AND_VERSIONE_REGISTRATORE = 19;
@@ -46124,6 +46124,2337 @@ class CmodFormaTitolo {
 }
 } },
 ];
+const PDJ_PARTENZA = {
+ "versione": "1.1.0",
+ "scelte": {
+  "pannelli-pazzi/appearance": {
+   "scalePercent": 100,
+   "headerFontSize": 10,
+   "internalTitleFontSize": 11,
+   "contentFontSize": 13,
+   "tableHeaderFontSize": 13,
+   "fontFamily": "interface",
+   "headerFontWeight": 700,
+   "internalTitleFontWeight": 700,
+   "contentFontWeight": 400,
+   "useHeaderColor": false,
+   "headerColor": "#ffffff"
+  },
+  "pannelli-pazzi/contextButtonsAppearance": {
+   "size": 30,
+   "gap": 3,
+   "defaultColor": "#bcb8e5"
+  },
+  "pannelli-pazzi/outline": {
+   "barraPagine": "sotto",
+   "evidenziaSecondi": 1,
+   "h1Acceso": {
+    "sposta": 60,
+    "bordo": 2
+   },
+   "lente": {
+    "colore": {
+     "light": "",
+     "dark": "#c0d6e8"
+    },
+    "bordoOpacita": 20,
+    "sfocatura": 20,
+    "interno": 5,
+    "spessorePercento": 45,
+    "spessoreMax": 6,
+    "angoli": 12,
+    "sopra": 0,
+    "sotto": 3,
+    "extraH1": 4,
+    "saturazione": 30,
+    "luminosita": 3,
+    "tratto": 2,
+    "anticipo": 30,
+    "soglia": 5,
+    "accesa": true
+   },
+   "aspetto": {
+    "spazio": 3,
+    "testo": 15,
+    "testoH1": 0,
+    "testoH2": 0,
+    "testoH3": 0,
+    "testoH4": 0,
+    "testoH5": 0,
+    "testoH6": 0,
+    "pagFont": 11,
+    "pagBpv": 5,
+    "pagBpo": 10,
+    "pagGap": 6,
+    "pagAngoli": 10,
+    "pagBordo": 1,
+    "pulsanti": 10
+   }
+  },
+  "pannelli-pazzi/proprieta": {
+   "lucchettoAperto": "",
+   "lucchettoChiuso": "#d74cdf",
+   "coloreIcone": "chiaro",
+   "mostraAlPiu": 6,
+   "altre": "mostra",
+   "mostraVuote": true,
+   "regole": [],
+   "mostraFantasma": true,
+   "segnalaIntruse": true,
+   "aspetto": {
+    "spazio": 4,
+    "testo": 13,
+    "etichetta": 12
+   },
+   "soloQueste": [],
+   "fuoriDaiSuggerimenti": [
+    "excalidraw-autoexport",
+    "excalidraw-border-color",
+    "excalidraw-css",
+    "excalidraw-default-mode",
+    "excalidraw-embed-md",
+    "excalidraw-embeddable-theme",
+    "excalidraw-export-internal-links",
+    "excalidraw-export-transparent",
+    "excalidraw-export-padding",
+    "excalidraw-export-pngscale",
+    "excalidraw-font",
+    "excalidraw-export-embed-scene",
+    "excalidraw-export-dark",
+    "excalidraw-link-brackets",
+    "excalidraw-link-prefix",
+    "excalidraw-linkbutton-opacity",
+    "excalidraw-font-color",
+    "excalidraw-mask",
+    "excalidraw-onload-script",
+    "excalidraw-open-md",
+    "excalidraw-plugin",
+    "excalidraw-url-prefix",
+    "copilot-command-context-menu-order",
+    "copilot-command-context-menu-enabled",
+    "kanban-plugin",
+    "copilot-command-last-used",
+    "copilot-command-slash-enabled",
+    "copilot-command-model-key",
+    "colore foglietto"
+   ]
+  },
+  "pannelli-pazzi/icone": {
+   "ribbon": "sheets-in-box",
+   "collegamenti": "recycle",
+   "struttura": "list-tree",
+   "proprieta": "shapes",
+   "cartellone": "layout-grid",
+   "fusione": "m-square"
+  },
+  "pannelli-pazzi/assegnazioni": {
+   "aspettoCartelle": {
+    "colore": "",
+    "misura": 20
+   },
+   "aspettoFile": {
+    "colore": "",
+    "misura": 18
+   }
+  },
+  "pannelli-pazzi/cartelloni": {
+   "altezza": 38,
+   "raggio": 9,
+   "spazio": 3,
+   "coloreChiuso": "",
+   "intensitaBordo": 32,
+   "linguette": "colorate",
+   "insieme": "linguette",
+   "percorso": "puntini",
+   "lv2Icona": "sopra",
+   "lv2IconaForza": 100,
+   "lv2Grassetto": true,
+   "lv2Nomi": 13,
+   "lv2SegnoFondo": 80,
+   "sopraLinguette": 2,
+   "nebbiaForza": 60,
+   "acceso": true,
+   "deciso": true,
+   "coloreTesto": "#ffffff",
+   "gestoStrisciata": false,
+   "noteColore": "#ffffff",
+   "violaTolto": true
+  },
+  "pannelli-pazzi/cartelle": {
+   "raggioSotto": "8px",
+   "paddingY": "2px",
+   "paddingX": "6px",
+   "spazioSotto": "3px",
+   "testoChiaro": "#000000",
+   "testoScuro": "#ffffff",
+   "tavolozza": [
+    "#7a4654",
+    "#765056",
+    "#7d5a44",
+    "#7d7158",
+    "#537251",
+    "#4a716b",
+    "#456e76",
+    "#3a6476",
+    "#44587d",
+    "#5a5f7f",
+    "#66537c"
+   ],
+   "outlineInterno": 35,
+   "bordoDispari": {
+    "spessore": "1px",
+    "stile": "solid",
+    "colore": "#ffffff",
+    "forza": 35,
+    "opacita": 65
+   },
+   "acceso": true,
+   "modalita": "outline",
+   "frecce": "mai",
+   "raggio": "10px",
+   "spazio": "3px"
+  },
+  "pannelli-pazzi/disposizione": {
+   "separati": false,
+   "tutti": "basso",
+   "linguette": "basso",
+   "lv2": "basso",
+   "contenuto": "basso",
+   "radice": "basso",
+   "filePrima": false
+  },
+  "pannelli-pazzi/notaCartella": {
+   "icona": "folder-symlink",
+   "colore": "#f1c232",
+   "misura": 16,
+   "acceso": true,
+   "nascondi": true
+  },
+  "pannelli-pazzi/radiceMisura": 100,
+  "pannelli-pazzi/fusione": {
+   "aspetto": {
+    "targhetta": 13,
+    "altezza": 30,
+    "angoli": 0,
+    "spazio": 5,
+    "frecce": 14,
+    "maiuscolo": false
+   }
+  },
+  "pannelli-pazzi/giostra": {
+   "soglia": 90,
+   "versoPc": "esterno",
+   "sogliaPc": 120,
+   "icona": {
+    "arrivo": 24,
+    "misura": 24,
+    "opacita": 35,
+    "opacitaPronta": 70
+   }
+  },
+  "pannelli-pazzi/mostro": {
+   "tasche": {
+    "animazione": false
+   },
+   "scorrimento": {
+    "spazio": 7
+   },
+   "dimezzato": {
+    "spessore": 3,
+    "spessoreTrascino": 4,
+    "colore": "",
+    "coloreTrascino": "",
+    "zona": 12,
+    "tenuta": 200,
+    "vibrazione": true,
+    "minimoRighe": 3,
+    "titoliNascosti": true,
+    "altezzaBarra": 22
+   }
+  },
+  "pannelli-pazzi/fusioni": [
+   {
+    "id": "fusione-mtjvx8pt-9ztws7",
+    "nome": "Pannello DX",
+    "lato": "destra",
+    "icona": "panda",
+    "pannelli": [
+     "collegamenti",
+     "struttura"
+    ],
+    "aspetti": {
+     "struttura": {
+      "sfondo": "#484113",
+      "testo": "",
+      "icona": ""
+     },
+     "collegamenti": {
+      "sfondo": "#002f4d",
+      "testo": "",
+      "icona": ""
+     }
+    },
+    "modalita": {
+     "pc": "giostra",
+     "tablet": "giostra",
+     "telefono": "giostra"
+    }
+   },
+   {
+    "id": "fusione-mtjvy3ak-6va07h",
+    "nome": "Pannello SX",
+    "lato": "sinistra",
+    "icona": "square-star",
+    "pannelli": [
+     "proprieta",
+     "cartellone"
+    ],
+    "aspetti": {
+     "cartellone": {
+      "sfondo": "#664b00",
+      "testo": "",
+      "icona": ""
+     },
+     "proprieta": {
+      "sfondo": "#025038",
+      "testo": "",
+      "icona": ""
+     }
+    },
+    "modalita": {
+     "pc": "giostra",
+     "tablet": "giostra",
+     "telefono": "giostra"
+    }
+   }
+  ],
+  "pannelli-pazzi/perDispositivo": {
+   "tablet": {},
+   "telefono": {
+    "outline.aspetto.pagBpv": 3,
+    "outline.aspetto.pagFont": 14,
+    "outline.aspetto.pagBordo": 1
+   },
+   "nomi": {}
+  },
+  "pannelli-pazzi/derivati": {},
+  "android-tools/tastieraSoloSulTesto": true,
+  "android-tools/pinchEnabled": false,
+  "android-tools/tabletMode": false,
+  "android-tools/zoomMode": "content",
+  "android-tools/minZoom": 0.5,
+  "android-tools/maxZoom": 4,
+  "android-tools/zoomStep": 0.2,
+  "android-tools/indicatorMode": "auto",
+  "android-tools/indicatorPosition": "bottom-right",
+  "android-tools/indicatorOffsetX": 87,
+  "android-tools/indicatorOffsetY": 64,
+  "android-tools/indicatorAutoHideMs": 2000,
+  "android-tools/resizeEnabled": true,
+  "android-tools/resizeHoldToResize": true,
+  "android-tools/pulsantiMobili": {
+   "acceso": true,
+   "interni": true,
+   "misuraInterni": 40,
+   "distanzaInterni": 10,
+   "barraNascosta": true,
+   "radialeRaggio": 70,
+   "radialeSpessore": 186,
+   "radialeIcona": 100,
+   "radialeMostra": "iconaNome",
+   "radialeNomeMisura": 10,
+   "avviso": "casella",
+   "casella": {
+    "sopraRuota": 12,
+    "misura": 20,
+    "sfondo": "#202d61",
+    "colore": "#ffffff",
+    "angoli": 8,
+    "spazio": 10
+   },
+   "misura": 56,
+   "colore": "#53547b",
+   "opacita": 75,
+   "forma": "cerchio",
+   "margineX": 24,
+   "margineY": 24,
+   "ritardoRuota": 300,
+   "regolaTenendo": true,
+   "regolaAttesa": 1600,
+   "annulla": {
+    "colore": "#ff69b4",
+    "testo": "",
+    "coloreTesto": "#ffffff"
+   },
+   "sinistra": {
+    "tocco": {
+     "comando": "workspace:toggle-pin",
+     "nome": "Toggle pin",
+     "icona": "lucide-pin",
+     "misura": 25,
+     "colore": "",
+     "x": 0,
+     "y": 0,
+     "quando": {
+      "stato": "pinnata",
+      "icona": "",
+      "colore": "#c078ff",
+      "coloreBottone": "#0c1433"
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "su": {
+     "comando": "workspace:close",
+     "nome": "Close current tab",
+     "icona": "x",
+     "misura": 14,
+     "colore": "#ff0000",
+     "x": 0,
+     "y": -32,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": "Close tab"
+    },
+    "dentro": {
+     "comando": "orpelli-multifunzione:android-tools-scheda-di-prima",
+     "nome": "Torna alla scheda di prima",
+     "icona": "arrow-left-right",
+     "misura": 14,
+     "colore": "#ffff00",
+     "x": -34,
+     "y": 0,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": "Di prima"
+    },
+    "obliquo": {
+     "comando": "app:reload",
+     "nome": "Reload app without saving",
+     "icona": "lucide-rotate-ccw",
+     "misura": 12,
+     "colore": "#9aa0a6",
+     "x": -25,
+     "y": -25,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": "Reload app"
+    }
+   },
+   "destra": {
+    "tocco": {
+     "comando": "markdown:toggle-preview",
+     "nome": "Toggle reading view",
+     "icona": "edit-3",
+     "misura": 25,
+     "colore": "#ffffff",
+     "x": 0,
+     "y": 0,
+     "quando": {
+      "stato": "scrittura",
+      "icona": "book-open",
+      "colore": "#ffd000",
+      "coloreBottone": "#006fff"
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "su": {
+     "comando": "orpelli-multifunzione:android-tools-toggle-pinch-zoom",
+     "nome": "Pinch zoom: attiva/disattiva",
+     "icona": "zoom-to-selection",
+     "misura": 14,
+     "colore": "#82878c",
+     "x": 0,
+     "y": -34,
+     "quando": {
+      "stato": "zen",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": "Zoom"
+    },
+    "dentro": {
+     "comando": "orpelli-multifunzione:funzioni-mistiche-cerca-nella-nota",
+     "nome": "Cerca nella nota",
+     "icona": "text-search",
+     "misura": 14,
+     "colore": "#b358fe",
+     "x": -34,
+     "y": 0,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "obliquo": {
+     "comando": "command-palette:open",
+     "nome": "Command palette: Open command palette",
+     "icona": "lucide-terminal-square",
+     "misura": 12,
+     "colore": "#9aa0a6",
+     "x": -25,
+     "y": -25,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": "Command"
+    }
+   },
+   "sinistraInterno": {
+    "tocco": {
+     "comando": "orpelli-multifunzione:android-tools-scheda-di-prima",
+     "nome": "Torna alla scheda di prima",
+     "icona": "arrow-left-right",
+     "misura": 16,
+     "colore": "",
+     "x": 0,
+     "y": 0,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "su": {
+     "comando": "",
+     "nome": "",
+     "icona": "",
+     "misura": 10,
+     "colore": "#9aa0a6",
+     "x": 0,
+     "y": -34,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "dentro": {
+     "comando": "",
+     "nome": "",
+     "icona": "",
+     "misura": 10,
+     "colore": "#9aa0a6",
+     "x": -34,
+     "y": 0,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "obliquo": {
+     "comando": "",
+     "nome": "",
+     "icona": "",
+     "misura": 9,
+     "colore": "#9aa0a6",
+     "x": -25,
+     "y": -25,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    }
+   },
+   "destraInterno": {
+    "tocco": {
+     "comando": "orpelli-multifunzione:android-tools-scelta-schede",
+     "nome": "Mostra la scelta delle schede",
+     "icona": "layers",
+     "misura": 16,
+     "colore": "",
+     "x": 0,
+     "y": 0,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "su": {
+     "comando": "",
+     "nome": "",
+     "icona": "",
+     "misura": 10,
+     "colore": "#9aa0a6",
+     "x": 0,
+     "y": -34,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "dentro": {
+     "comando": "",
+     "nome": "",
+     "icona": "",
+     "misura": 10,
+     "colore": "#9aa0a6",
+     "x": -34,
+     "y": 0,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    },
+    "obliquo": {
+     "comando": "",
+     "nome": "",
+     "icona": "",
+     "misura": 9,
+     "colore": "#9aa0a6",
+     "x": -25,
+     "y": -25,
+     "quando": {
+      "stato": "",
+      "icona": "",
+      "colore": "",
+      "coloreBottone": ""
+     },
+     "etichetta": "",
+     "sottoIcona": ""
+    }
+   }
+  },
+  "android-tools/ribbonTelefono": {
+   "acceso": true,
+   "allarga": true,
+   "largo": 48,
+   "tasto": 40,
+   "icona": 20,
+   "spazio": 2,
+   "sfondo": "",
+   "partenza": "basso",
+   "barraAlta": true,
+   "barraTasto": 38,
+   "barraIcona": 20,
+   "avantiIndietro": true
+  },
+  "android-tools/derivati": {},
+  "android-tools/pulsantiPer": {
+   "tablet": {},
+   "telefono": {}
+  },
+  "icone-lucide/iconeNelTesto": true,
+  "icone-lucide/suggerimenti": true,
+  "icone-lucide/testoGrandezza": 1,
+  "icone-lucide/testoSpessore": 2,
+  "icone-lucide/testoAlzata": -0.15,
+  "icone-lucide/testoColore": "",
+  "icone-lucide/derivati": {},
+  "immagini-grigliate/versione": 1,
+  "immagini-grigliate/griglia": {
+   "minimo": 200,
+   "colonne": 4,
+   "distanza": 8,
+   "angoli": 4,
+   "bordo": {
+    "spessore": 0,
+    "colore": {
+     "light": "#c8c8c8",
+     "dark": "#555555"
+    }
+   },
+   "ombra": {
+    "accesa": false,
+    "opacita": 25
+   },
+   "allineamento": "centro",
+   "verticale": "alto"
+  },
+  "immagini-grigliate/didascalia": {
+   "corpo": 0.85,
+   "margine": 4,
+   "spazio": 2,
+   "colore": {
+    "light": "#555555",
+    "dark": "#b0b0b0"
+   },
+   "corsivo": true,
+   "peso": 400,
+   "allineamento": "centro",
+   "sfondo": {
+    "acceso": false,
+    "colore": {
+     "light": "#eeeeee",
+     "dark": "#2a2a2a"
+    },
+    "opacita": 100
+   },
+   "angoli": 4,
+   "bordo": {
+    "spessore": 0,
+    "colore": {
+     "light": "#c8c8c8",
+     "dark": "#555555"
+    }
+   },
+   "opacita": 100,
+   "maiuscole": false,
+   "spaziatura": 0
+  },
+  "immagini-grigliate/editing": {
+   "griglia": true,
+   "allinea": true,
+   "tastino": true,
+   "tastinoOpacita": 45,
+   "tastinoMisura": 24,
+   "tastinoAngoli": 6,
+   "suggerimento": true,
+   "trascina": true
+  },
+  "immagini-grigliate/rinomina": {
+   "accesa": true
+  },
+  "immagini-grigliate/annotazioni": {
+   "dita": false,
+   "pressione": true,
+   "palette": [
+    "#e03131",
+    "#1971c2",
+    "#2f9e44",
+    "#f08c00",
+    "#7048e8",
+    "#000000",
+    "#ffffff"
+   ],
+   "barre": {
+    "tablet": {
+     "bordi": {
+      "alto": [
+       "modifica",
+       "storia",
+       "riempi",
+       "nome",
+       "riempi",
+       "livelli",
+       "finestra",
+       "chiudi"
+      ],
+      "sinistra": [],
+      "destra": [
+       "colori"
+      ],
+      "basso": [
+       "attrezzi",
+       "spessore",
+       "riempi"
+      ]
+     },
+     "scala": {
+      "alto": 0.96,
+      "sinistra": 1,
+      "destra": 1.2,
+      "basso": 1.12
+     },
+     "finestra": {
+      "accesa": true,
+      "righe": [
+       [
+        "spessore"
+       ],
+       [
+        "colori"
+       ],
+       [
+        "attrezzi"
+       ]
+      ],
+      "x": 0.0022265626725275203,
+      "y": 0.5656226450130539,
+      "scala": 1,
+      "coloreBarra": "",
+      "coloreSfondo": "",
+      "opaca": false,
+      "opacita": 70,
+      "altezzaBarra": 22
+     },
+     "prop": {
+      "colori": {
+       "linee": 2
+      },
+      "nome": {
+       "testo": 13
+      }
+     }
+    },
+    "pc": {
+     "bordi": {
+      "alto": [
+       "modifica",
+       "storia",
+       "riempi",
+       "nome",
+       "riempi",
+       "finestra",
+       "livelli",
+       "chiudi"
+      ],
+      "sinistra": [],
+      "destra": [],
+      "basso": [
+       "attrezzi",
+       "colori",
+       "spessore",
+       "riempi",
+       "riempi"
+      ]
+     },
+     "scala": {
+      "alto": 0.88,
+      "sinistra": 1,
+      "destra": 1,
+      "basso": 0.95
+     },
+     "finestra": {
+      "accesa": true,
+      "righe": [
+       [
+        "colori"
+       ],
+       [
+        "spessore"
+       ],
+       [
+        "attrezzi"
+       ]
+      ],
+      "x": 0.049578874120440604,
+      "y": 0.43473837963759787,
+      "scala": 0.905,
+      "coloreBarra": "#3c3482",
+      "coloreSfondo": "",
+      "opaca": true,
+      "opacita": 95,
+      "altezzaBarra": 22
+     },
+     "prop": {
+      "colori": {
+       "linee": 2
+      },
+      "nome": {
+       "testo": 13
+      }
+     }
+    },
+    "telefono": {
+     "bordi": {
+      "alto": [
+       "modifica",
+       "storia",
+       "riempi",
+       "nome",
+       "attrezzi",
+       "colori",
+       "spessore",
+       "riempi",
+       "finestra",
+       "livelli",
+       "chiudi"
+      ],
+      "sinistra": [],
+      "destra": [
+       "riempi"
+      ],
+      "basso": []
+     },
+     "scala": {
+      "alto": 1,
+      "sinistra": 1,
+      "destra": 1,
+      "basso": 1
+     },
+     "finestra": {
+      "accesa": true,
+      "righe": [
+       [
+        "spessore"
+       ],
+       [
+        "colori"
+       ],
+       [
+        "attrezzi"
+       ]
+      ],
+      "x": 0.008611111403100294,
+      "y": 0.18112148782312743,
+      "scala": 0.9,
+      "coloreBarra": "",
+      "coloreSfondo": "",
+      "opaca": false,
+      "opacita": 70,
+      "altezzaBarra": 22
+     },
+     "prop": {
+      "colori": {
+       "linee": 1
+      },
+      "nome": {
+       "testo": 13
+      }
+     }
+    }
+   },
+   "tetto": 1500
+  },
+  "immagini-grigliate/visore": {
+   "acceso": true,
+   "barraAlta": 32,
+   "barraBassa": 34
+  },
+  "immagini-grigliate/perDispositivo": {
+   "tablet": {},
+   "telefono": {}
+  },
+  "immagini-grigliate/derivati": {},
+  "funzioni-mistiche/superNota": {
+   "nascondiProprieta": true,
+   "separatore": " › ",
+   "icona": "database",
+   "titolo": {
+    "daAccento": true,
+    "colore": {
+     "light": "#7a5cff",
+     "dark": "#b48ead"
+    },
+    "frecciaSua": false,
+    "frecciaColore": {
+     "light": "#7a5cff",
+     "dark": "#b48ead"
+    },
+    "frecciaScura": 30,
+    "modo": "riga"
+   },
+   "barra": {
+    "font": 0.8,
+    "bpv": 0.5,
+    "bpo": 0.75,
+    "gap": 0.25,
+    "angoli": 6,
+    "bordo": 0,
+    "piu": 0.8,
+    "velo": 18,
+    "dove": "cima",
+    "linea": "niente",
+    "telefono": "a-capo"
+   },
+   "indice": {
+    "font": 0.9,
+    "bpv": 0.45,
+    "bpo": 1,
+    "angoli": 10,
+    "bordo": 1,
+    "velo": 10,
+    "dove": "sotto"
+   },
+   "colori": {
+    "daAccento": true,
+    "sfondo": {
+     "light": "#7a5cff",
+     "dark": "#b48ead"
+    },
+    "testo": {
+     "light": "",
+     "dark": ""
+    }
+   },
+   "preset": [],
+   "iconaColore": {
+    "light": "",
+    "dark": "#94ffcd"
+   }
+  },
+  "funzioni-mistiche/cerca": {
+   "dove": "basso",
+   "daAccento": false,
+   "colore": {
+    "light": "#7a5cff",
+    "dark": "#b48ead"
+   },
+   "angoli": 10,
+   "comparsa": "srotola",
+   "durata": 180,
+   "maiuscole": false,
+   "tutti": true,
+   "cornice": 2
+  },
+  "funzioni-mistiche/aprire": {
+   "ritardoFantasma": 400,
+   "linkInFinestrella": {
+    "telefono": true,
+    "tablet": true
+   }
+  },
+  "funzioni-mistiche/derivati": {},
+  "interfaccia-nutellosa/cubotto": {
+   "bordo": {
+    "daAccento": true,
+    "colore": {
+     "light": "#7a5cff",
+     "dark": "#b48ead"
+    },
+    "spessore": 2,
+    "tipo": "solid"
+   },
+   "sfondo": {
+    "dalTema": true,
+    "colore": {
+     "light": "#ffffff",
+     "dark": "#1e1e1e"
+    },
+    "velo": 0
+   },
+   "angoli": 4,
+   "spazio": 6
+  },
+  "interfaccia-nutellosa/proprieta": {
+   "nascondiInScrittura": true,
+   "nascondiInLettura": true
+  },
+  "interfaccia-nutellosa/incolla": {
+   "titolo": true
+  },
+  "interfaccia-nutellosa/glassato": {
+   "acceso": true,
+   "barretta": true,
+   "tavolozza": [
+    "#ffc000",
+    "#ff0000",
+    "#00b050",
+    "#75cff0",
+    "#f79646",
+    "#00feef",
+    "#92d050",
+    "#e6855c",
+    "#e6ce6c",
+    "#ff93fe",
+    "#d99694",
+    "#595959"
+   ],
+   "tavolozzaSfondo": [
+    "#ff66b3",
+    "#ffe066",
+    "#a8e6a1",
+    "#9bd4ff",
+    "#d9b3ff",
+    "#ffc09b",
+    "#ffffff",
+    "#c9c9c9"
+   ],
+   "tavolozzaTitoli": [
+    "#75cff0",
+    "#e6855c",
+    "#40a9ff",
+    "#e6ce6c",
+    "#72ba6d",
+    "#dea7de",
+    "#bb7f26",
+    "#ff5582"
+   ],
+   "barra": {
+    "pallino": 22,
+    "tasto": 22,
+    "spazio": 4,
+    "attorno": 4,
+    "icona": 16,
+    "distanza": 6,
+    "angoli": 10,
+    "bordo": 1,
+    "ombra": 12,
+    "opacita": 100,
+    "opacitaTavolozza": 100,
+    "spazioPallini": 4,
+    "suo": true,
+    "sfondo": "",
+    "bordoColore": "",
+    "icone": "",
+    "acceso": "",
+    "doveTelefono": "fondo",
+    "dovePc": "sopra",
+    "maniglie": 18,
+    "fondoProposto": true,
+    "doveTablet": "fondo"
+   },
+   "tag": {
+    "font": true,
+    "mark": true,
+    "u": true,
+    "sup": true,
+    "sub": true,
+    "span": true
+   },
+   "enfasi": true,
+   "titoli": true,
+   "barraTasti": [
+    "colore-testo",
+    "evidenziatore",
+    "divisore",
+    "grassetto",
+    "corsivo",
+    "sottolineato",
+    "apice",
+    "pedice",
+    "togli"
+   ],
+   "tavolozzaRighe": 2,
+   "tavolozzaSfondoRighe": 2,
+   "tavolozzaTitoliRighe": 2,
+   "barraFondo": {}
+  },
+  "interfaccia-nutellosa/derivati": {},
+  "interfaccia-nutellosa/menuNota": {},
+  "interfaccia-nutellosa/menuTesto": {
+   "iconcina": true
+  },
+  "interfaccia-nutellosa/menu": {
+   "voci": {},
+   "ordine": {},
+   "nascoste": {}
+  },
+  "interfaccia-nutellosa/primaPittura": true,
+  "blocchi-speciali/defaultTabColor": "#8c8c8c",
+  "blocchi-speciali/defaultTabTextColor": "#000000",
+  "blocchi-speciali/borderWidth": 1,
+  "blocchi-speciali/borderRadius": 10,
+  "blocchi-speciali/tabFontSize": 12,
+  "blocchi-speciali/tabFontWeight": 600,
+  "blocchi-speciali/tabMinWidth": 44,
+  "blocchi-speciali/tabGap": 5,
+  "blocchi-speciali/tabStaccoPannello": 5,
+  "blocchi-speciali/contentPaddingVertical": 8,
+  "blocchi-speciali/contentPaddingHorizontal": 16,
+  "blocchi-speciali/wrapTabs": true,
+  "blocchi-speciali/gestoStrisciata": false,
+  "blocchi-speciali/blocchiLisci": true,
+  "blocchi-speciali/tabAspetto": "fusi",
+  "blocchi-speciali/tabPresets": [],
+  "blocchi-speciali/tableHeaderScale": 1.5,
+  "blocchi-speciali/tableHeaderBackground": "#2b2b3a",
+  "blocchi-speciali/tableHeaderTextColor": "#ffffff",
+  "blocchi-speciali/tableHeaderBorderWidth": 2,
+  "blocchi-speciali/tableHeaderColScale": 1.5,
+  "blocchi-speciali/tableHeaderColBackground": "#2b2b3a",
+  "blocchi-speciali/tableHeaderColTextColor": "#ffffff",
+  "blocchi-speciali/tableHeaderColBorderWidth": 2,
+  "blocchi-speciali/tableHeaderBorderStyle": "solid",
+  "blocchi-speciali/tableHeaderColBorderStyle": "solid",
+  "blocchi-speciali/tableHeaderCornerScale": 1.5,
+  "blocchi-speciali/tableHeaderCornerBackground": "#2b2b3a",
+  "blocchi-speciali/tableHeaderCornerTextColor": "#ffffff",
+  "blocchi-speciali/tablePresets": [
+   {
+    "id": "testo-grande",
+    "nome": "Testo grande",
+    "icona": "heading",
+    "coloreIcona": "",
+    "sfondoTasto": "",
+    "attrs": {
+     "scala-testo": "1.3"
+    }
+   }
+  ],
+  "blocchi-speciali/tableDefaultBackground": "#121212",
+  "blocchi-speciali/tableDefaultTextColor": "#e8e8e8",
+  "blocchi-speciali/tableBorderColor": "#5a5a5a",
+  "blocchi-speciali/tableSelectionColor": "#9999ff",
+  "blocchi-speciali/tableCellSelectionColor": "#9999ff",
+  "blocchi-speciali/tableRowSelectionColor": "#9999ff",
+  "blocchi-speciali/tableColumnSelectionColor": "#9999ff",
+  "blocchi-speciali/tableBorderWidth": 1,
+  "blocchi-speciali/tableOptionsIcon": "settings-2",
+  "blocchi-speciali/tabOptionsIcon": "settings-2",
+  "blocchi-speciali/timelineOptionsIcon": "settings-2",
+  "blocchi-speciali/mappaLivelli": 2,
+  "blocchi-speciali/mappaRamoLargo": 240,
+  "blocchi-speciali/mappaSpazio": 4,
+  "blocchi-speciali/mappaColonna": 36,
+  "blocchi-speciali/mappaLinea": 1.5,
+  "blocchi-speciali/mappaGomito": 10,
+  "blocchi-speciali/mappaAngoli": 8,
+  "blocchi-speciali/mappaEsplora": 13,
+  "blocchi-speciali/mappaColoreLinee": "",
+  "blocchi-speciali/mappaColoreBordo": "",
+  "blocchi-speciali/mappaOptionsIcon": "settings-2",
+  "blocchi-speciali/tabPiuColore": "",
+  "blocchi-speciali/tabPiuScala": 1,
+  "blocchi-speciali/tabPiuOpacita": 0.55,
+  "blocchi-speciali/tableCellPadding": 12,
+  "blocchi-speciali/tableMinColumnWidth": 120,
+  "blocchi-speciali/tableMinColumnChars": 10,
+  "blocchi-speciali/tableColonneBordo": 3,
+  "blocchi-speciali/tableBordoTenuta": 300,
+  "blocchi-speciali/popnoteAcceso": true,
+  "blocchi-speciali/popnoteSimbolo": ":notebook-text:",
+  "blocchi-speciali/popnoteIcona": "",
+  "blocchi-speciali/popnoteIconaColore": "",
+  "blocchi-speciali/popnoteSuPassaggio": true,
+  "blocchi-speciali/popnoteSorgenteTesto": false,
+  "blocchi-speciali/popnoteColore": "",
+  "blocchi-speciali/popnoteSfondo": "",
+  "blocchi-speciali/popnoteTestoColore": "",
+  "blocchi-speciali/popnoteBottone": 1.6,
+  "blocchi-speciali/popnoteSimboloScala": 0.82,
+  "blocchi-speciali/popnoteBoxLargo": 380,
+  "blocchi-speciali/popnoteBoxAlto": 420,
+  "blocchi-speciali/popnoteTestoScala": 0.92,
+  "blocchi-speciali/timelineEre": "targa",
+  "blocchi-speciali/timelinePreset": "schede",
+  "blocchi-speciali/timelineColore": "",
+  "blocchi-speciali/timelineLinea": 2,
+  "blocchi-speciali/timelinePallino": 12,
+  "blocchi-speciali/timelineSpazio": 14,
+  "blocchi-speciali/timelineRientro": 22,
+  "blocchi-speciali/timelineContornoColore": "#837b8f",
+  "blocchi-speciali/timelineContornoSpessore": 1,
+  "blocchi-speciali/timelineContornoAngoli": 6,
+  "blocchi-speciali/timelineContornoTratto": "dashed",
+  "blocchi-speciali/perDispositivo": {
+   "tablet": {},
+   "telefono": {}
+  },
+  "blocchi-speciali/derivati": {},
+  "cornici-modulari/versione": 3,
+  "cornici-modulari/livelli": {
+   "h1": {
+    "testo": {
+     "colore": {
+      "light": "#2e3338",
+      "dark": "#000000"
+     },
+     "peso": "700",
+     "allinea": "center",
+     "maiuscolo": false,
+     "corsivo": false
+    },
+    "sfondo": {
+     "colore": {
+      "light": "#d8dde5",
+      "dark": "#b0b0b0"
+     },
+     "opacita": 100
+    },
+    "bordo": {
+     "colore": {
+      "light": "#9289a2",
+      "dark": "#9289a2"
+     },
+     "opacita": 0,
+     "spessore": 0,
+     "tipo": "none",
+     "lati": "tutti",
+     "trattino": 4
+    },
+    "linee": {
+     "tipo": "none",
+     "spessore": 1.5,
+     "opacita": 85,
+     "trattino": 4,
+     "distanza": 6
+    },
+    "angoli": 6,
+    "effetti": {
+     "bagliore": {
+      "acceso": false,
+      "colore": {
+       "light": "#857aff",
+       "dark": "#857aff"
+      },
+      "intensita": 90,
+      "ampiezza": 1.3,
+      "vicino": 33
+     },
+     "cornice": {
+      "accesa": false,
+      "distanza": 3,
+      "spessore": 1.2,
+      "tipo": "solid",
+      "opacita": 70
+     },
+     "ombra": {
+      "accesa": false,
+      "intensita": 30,
+      "colore": "testo"
+     }
+    },
+    "manuale": {
+     "bordo": true,
+     "sfondo": false,
+     "bagliore": true
+    },
+    "misure": {
+     "font": 1.4,
+     "interlinea": 1.25,
+     "editing": {
+      "larghezza": 100,
+      "spazioV": 0.2,
+      "spazioO": 1.5,
+      "sopra": 0,
+      "sotto": 0
+     },
+     "lettura": {
+      "larghezza": 100,
+      "spazioV": 0.2,
+      "spazioO": 1.5,
+      "sopra": 0,
+      "sotto": 0.45
+     }
+    }
+   },
+   "h2": {
+    "testo": {
+     "colore": {
+      "light": "#2e3338",
+      "dark": "#c5c5c5"
+     },
+     "peso": "700",
+     "allinea": "center",
+     "maiuscolo": false,
+     "corsivo": false
+    },
+    "sfondo": {
+     "colore": {
+      "light": "#e36c09",
+      "dark": "#a5a1ba"
+     },
+     "opacita": 15
+    },
+    "bordo": {
+     "colore": {
+      "light": "#9289a2",
+      "dark": "#9289a2"
+     },
+     "opacita": 60,
+     "spessore": 1,
+     "tipo": "solid",
+     "lati": "tutti",
+     "trattino": 4
+    },
+    "linee": {
+     "tipo": "none",
+     "spessore": 1.5,
+     "opacita": 85,
+     "trattino": 4,
+     "distanza": 6
+    },
+    "angoli": 5,
+    "effetti": {
+     "bagliore": {
+      "acceso": false,
+      "colore": {
+       "light": "#857aff",
+       "dark": "#857aff"
+      },
+      "intensita": 91,
+      "ampiezza": 1.29,
+      "vicino": 33
+     },
+     "cornice": {
+      "accesa": false,
+      "distanza": 3,
+      "spessore": 1.2,
+      "tipo": "solid",
+      "opacita": 70
+     },
+     "ombra": {
+      "accesa": false,
+      "intensita": 20,
+      "colore": "testo"
+     }
+    },
+    "manuale": {
+     "bordo": true,
+     "sfondo": true,
+     "bagliore": true
+    },
+    "misure": {
+     "font": 1.3,
+     "interlinea": 1.25,
+     "editing": {
+      "larghezza": 100,
+      "spazioV": 0.25,
+      "spazioO": 0.9,
+      "sopra": 0,
+      "sotto": 0
+     },
+     "lettura": {
+      "larghezza": 100,
+      "spazioV": 0.25,
+      "spazioO": 0.9,
+      "sopra": 0,
+      "sotto": 0.55
+     }
+    }
+   },
+   "h3": {
+    "testo": {
+     "colore": {
+      "light": "#2e3338",
+      "dark": "#dcddde"
+     },
+     "peso": "700",
+     "allinea": "center",
+     "maiuscolo": false,
+     "corsivo": false
+    },
+    "sfondo": {
+     "colore": {
+      "light": "#e36c09",
+      "dark": "#a5a1ba"
+     },
+     "opacita": 0
+    },
+    "bordo": {
+     "colore": {
+      "light": "#9289a2",
+      "dark": "#9289a2"
+     },
+     "opacita": 65,
+     "spessore": 1.5,
+     "tipo": "solid",
+     "lati": "tutti",
+     "trattino": 4
+    },
+    "linee": {
+     "tipo": "none",
+     "spessore": 1.5,
+     "opacita": 85,
+     "trattino": 4,
+     "distanza": 6
+    },
+    "angoli": 999,
+    "effetti": {
+     "bagliore": {
+      "acceso": false,
+      "colore": {
+       "light": "#857aff",
+       "dark": "#857aff"
+      },
+      "intensita": 90,
+      "ampiezza": 1.3,
+      "vicino": 33
+     },
+     "cornice": {
+      "accesa": false,
+      "distanza": 3,
+      "spessore": 1.2,
+      "tipo": "solid",
+      "opacita": 70
+     },
+     "ombra": {
+      "accesa": false,
+      "intensita": 30,
+      "colore": "testo"
+     }
+    },
+    "manuale": {
+     "bordo": true,
+     "sfondo": true,
+     "bagliore": true
+    },
+    "misure": {
+     "font": 1.25,
+     "interlinea": 1.25,
+     "editing": {
+      "larghezza": 93,
+      "spazioV": 0.25,
+      "spazioO": 0.9,
+      "sopra": 0,
+      "sotto": 0
+     },
+     "lettura": {
+      "larghezza": 93,
+      "spazioV": 0.25,
+      "spazioO": 0.9,
+      "sopra": 0,
+      "sotto": 0.55
+     }
+    }
+   },
+   "h4": {
+    "testo": {
+     "colore": {
+      "light": "#2e3338",
+      "dark": "#dcddde"
+     },
+     "peso": "700",
+     "allinea": "center",
+     "maiuscolo": false,
+     "corsivo": false
+    },
+    "sfondo": {
+     "colore": {
+      "light": "#e36c09",
+      "dark": "#a5a1ba"
+     },
+     "opacita": 0
+    },
+    "bordo": {
+     "colore": {
+      "light": "#9289a2",
+      "dark": "#9289a2"
+     },
+     "opacita": 85,
+     "spessore": 1.5,
+     "tipo": "none",
+     "lati": "tutti",
+     "trattino": 4
+    },
+    "linee": {
+     "tipo": "solid",
+     "spessore": 1.5,
+     "opacita": 85,
+     "trattino": 4,
+     "distanza": 0
+    },
+    "angoli": 999,
+    "effetti": {
+     "bagliore": {
+      "acceso": false,
+      "colore": {
+       "light": "#857aff",
+       "dark": "#857aff"
+      },
+      "intensita": 90,
+      "ampiezza": 1.3,
+      "vicino": 33
+     },
+     "cornice": {
+      "accesa": false,
+      "distanza": 3,
+      "spessore": 1.2,
+      "tipo": "solid",
+      "opacita": 70
+     },
+     "ombra": {
+      "accesa": false,
+      "intensita": 30,
+      "colore": "testo"
+     }
+    },
+    "manuale": {
+     "bordo": true,
+     "sfondo": true,
+     "bagliore": true
+    },
+    "misure": {
+     "font": 1.2,
+     "interlinea": 1.25,
+     "editing": {
+      "larghezza": 81,
+      "spazioV": 0.25,
+      "spazioO": 0.8,
+      "sopra": 0,
+      "sotto": 0
+     },
+     "lettura": {
+      "larghezza": 81,
+      "spazioV": 0.25,
+      "spazioO": 0.8,
+      "sopra": 0,
+      "sotto": 0.55
+     }
+    }
+   },
+   "h5": {
+    "testo": {
+     "colore": {
+      "light": "#2e3338",
+      "dark": "#dcddde"
+     },
+     "peso": "700",
+     "allinea": "center",
+     "maiuscolo": false,
+     "corsivo": false
+    },
+    "sfondo": {
+     "colore": {
+      "light": "#e36c09",
+      "dark": "#a5a1ba"
+     },
+     "opacita": 0
+    },
+    "bordo": {
+     "colore": {
+      "light": "#9289a2",
+      "dark": "#9289a2"
+     },
+     "opacita": 65,
+     "spessore": 1.3,
+     "tipo": "none",
+     "lati": "tutti",
+     "trattino": 4
+    },
+    "linee": {
+     "tipo": "dashed",
+     "spessore": 1.3,
+     "opacita": 65,
+     "trattino": 4,
+     "distanza": 0
+    },
+    "angoli": 0,
+    "effetti": {
+     "bagliore": {
+      "acceso": false,
+      "colore": {
+       "light": "#857aff",
+       "dark": "#857aff"
+      },
+      "intensita": 90,
+      "ampiezza": 1.3,
+      "vicino": 33
+     },
+     "cornice": {
+      "accesa": false,
+      "distanza": 3,
+      "spessore": 1.2,
+      "tipo": "solid",
+      "opacita": 70
+     },
+     "ombra": {
+      "accesa": false,
+      "intensita": 30,
+      "colore": "testo"
+     }
+    },
+    "manuale": {
+     "bordo": true,
+     "sfondo": true,
+     "bagliore": true
+    },
+    "misure": {
+     "font": 1.1,
+     "interlinea": 1.25,
+     "editing": {
+      "larghezza": 71,
+      "spazioV": 0.25,
+      "spazioO": 0.8,
+      "sopra": 0,
+      "sotto": 0
+     },
+     "lettura": {
+      "larghezza": 71,
+      "spazioV": 0.25,
+      "spazioO": 0.8,
+      "sopra": 0,
+      "sotto": 0.55
+     }
+    }
+   },
+   "h6": {
+    "testo": {
+     "colore": {
+      "light": "#3b3346",
+      "dark": "#bbbbbb"
+     },
+     "peso": "700",
+     "allinea": "left",
+     "maiuscolo": false,
+     "corsivo": false
+    },
+    "sfondo": {
+     "colore": {
+      "light": "#e36c09",
+      "dark": "#a5a1ba"
+     },
+     "opacita": 18
+    },
+    "bordo": {
+     "colore": {
+      "light": "#9289a2",
+      "dark": "#9289a2"
+     },
+     "opacita": 0,
+     "spessore": 0,
+     "tipo": "none",
+     "lati": "tutti",
+     "trattino": 4
+    },
+    "linee": {
+     "tipo": "none",
+     "spessore": 1.5,
+     "opacita": 85,
+     "trattino": 4,
+     "distanza": 6
+    },
+    "angoli": 3,
+    "effetti": {
+     "bagliore": {
+      "acceso": false,
+      "colore": {
+       "light": "#857aff",
+       "dark": "#857aff"
+      },
+      "intensita": 91,
+      "ampiezza": 1.29,
+      "vicino": 33
+     },
+     "cornice": {
+      "accesa": false,
+      "distanza": 3,
+      "spessore": 1.2,
+      "tipo": "solid",
+      "opacita": 70
+     },
+     "ombra": {
+      "accesa": false,
+      "intensita": 30,
+      "colore": "testo"
+     }
+    },
+    "manuale": {
+     "bordo": true,
+     "sfondo": true,
+     "bagliore": true
+    },
+    "misure": {
+     "font": 1.3,
+     "interlinea": 1.25,
+     "editing": {
+      "larghezza": "auto",
+      "spazioV": 0.15,
+      "spazioO": 0.5,
+      "sopra": 0,
+      "sotto": 0
+     },
+     "lettura": {
+      "larghezza": "auto",
+      "spazioV": 0.15,
+      "spazioO": 0.5,
+      "sopra": 0,
+      "sotto": 0.55
+     }
+    }
+   }
+  },
+  "cornici-modulari/blocco": {
+   "variante": "sfondo",
+   "inEditing": true,
+   "bordo": {
+    "spessore": 2,
+    "opacita": 72
+   },
+   "sfondo": {
+    "opacita": 15
+   },
+   "angoli": 10,
+   "sporgenza": 20,
+   "spazioSotto": 18,
+   "distanza": 10,
+   "coperchio": {
+    "acceso": true,
+    "opacita": 100
+   },
+   "puntini": {
+    "quanto": 75,
+    "luce": 0,
+    "sat": 100
+   },
+   "colore": {
+    "light": "#d8dde5",
+    "dark": "#b0b0b0"
+   },
+   "maiuscole": false,
+   "eredita": true
+  },
+  "cornici-modulari/pagina": {
+   "acceso": true,
+   "larghezza": 70
+  },
+  "cornici-modulari/embed": {
+   "cornice": {
+    "sfondo": {
+     "colore": {
+      "light": "#000000",
+      "dark": "#ffffff"
+     },
+     "opacita": 0
+    },
+    "bordo": {
+     "colore": {
+      "light": "#000000",
+      "dark": "#ffffff"
+     },
+     "opacita": 15,
+     "spessore": 1,
+     "stile": "dashed"
+    },
+    "trattino": {
+     "lunghezza": 8,
+     "spazio": 5
+    },
+    "puntino": {
+     "dimensione": 2,
+     "spazio": 5
+    },
+    "angoli": 6,
+    "spazio": 10,
+    "rientro": 11
+   },
+   "altezza": {
+    "limita": true,
+    "massima": 600
+   },
+   "sfumatura": {
+    "accesa": true,
+    "altezza": 1.4,
+    "colore": {
+     "light": "#000000",
+     "dark": "#ffffff"
+    },
+    "opacita": 10,
+    "linea": {
+     "stile": "none",
+     "spessore": 1,
+     "colore": {
+      "light": "#000000",
+      "dark": "#ffffff"
+     },
+     "opacita": 45
+    }
+   },
+   "nomeNota": {
+    "mostra": false,
+    "misura": 1.1,
+    "peso": "600"
+   },
+   "primoTitolo": {
+    "nascondi": true
+   },
+   "link": {
+    "opacita": 0,
+    "opacitaHover": 100
+   },
+   "tastino": {
+    "opacita": 50,
+    "icona": "settings-2"
+   }
+  },
+  "cornici-modulari/perDispositivo": {
+   "tablet": {
+    "livelli.h4.misure.font": 1.6
+   },
+   "telefono": {
+    "superdiv.barra.font": 0.95,
+    "superdiv.barra.freccia": 1.75,
+    "superdiv.barra.posizione": "alto"
+   },
+   "nomi": {
+    "livelli.h4.misure.font": "Misura del testo",
+    "superdiv.barra.font": "Misura del testo dei pulsanti",
+    "superdiv.barra.freccia": "Misura delle freccette e del +",
+    "superdiv.barra.posizione": "Dove sta la barra"
+   }
+  },
+  "android-tools/coloriSync": {
+   "acceso": true,
+   "ovunque": false,
+   "fatto": {
+    "light": "#3aa675",
+    "dark": "#4f9f76"
+   },
+   "lavora": {
+    "light": "#d19a1a",
+    "dark": "#ffc449"
+   },
+   "fermo": {
+    "light": "#8a8a8a",
+    "dark": "#7a7a7a"
+   },
+   "errore": {
+    "light": "#d04545",
+    "dark": "#e05a5a"
+   }
+  },
+  "funzioni-mistiche/coloriModo": {
+   "forza": 100,
+   "usa": {
+    "lettura": true,
+    "scrittura": true,
+    "codice": true
+   },
+   "pezzi": {
+    "cima": true,
+    "schede": false,
+    "linguetta": false,
+    "laterale": false,
+    "stato": false,
+    "sfondo": false,
+    "pannelli": false,
+    "finestra": false,
+    "bordo": false
+   },
+   "lettura": {
+    "light": "#3aa675",
+    "dark": "#442949"
+   },
+   "scrittura": {
+    "light": "#5b7fd4",
+    "dark": "#214874"
+   },
+   "codice": {
+    "light": "#c98a2e",
+    "dark": "#9a6a24"
+   }
+  },
+  "interfaccia-nutellosa/iconeBarre": {
+   "laterale": [
+    {
+     "id": "icona-laterale-1",
+     "comando": "orpelli-multifunzione:android-tools-toggle-tablet-mode",
+     "nome": "Interfaccia da tablet: accendi o spegni",
+     "icona": "tablet-smartphone",
+     "colore": "",
+     "dove": "telefono",
+     "accende": true,
+     "coloreAcceso": "#00c749"
+    },
+    {
+     "id": "icona-laterale-2",
+     "comando": "orpelli-multifunzione:android-tools-modalita-e-reader",
+     "nome": "Modalità e-reader: accendi o spegni (solo su questo dispositivo)",
+     "icona": "lucide-book-text",
+     "colore": "",
+     "dove": "tutti",
+     "accende": true,
+     "coloreAcceso": ""
+    }
+   ],
+   "nota": [
+    {
+     "id": "icona-nota-3",
+     "comando": "orpelli-multifunzione:funzioni-mistiche-cerca-nella-nota",
+     "nome": "Cerca ovunque nella nota",
+     "icona": "lucide-text-search",
+     "colore": "",
+     "dove": "tutti",
+     "accende": true,
+     "coloreAcceso": ""
+    },
+    {
+     "id": "icona-mybmi8oq",
+     "comando": "orpelli-multifunzione:funzioni-mistiche-nota-homepage",
+     "nome": "Apri la nota homepage",
+     "icona": "house",
+     "colore": "",
+     "dove": "tutti",
+     "accende": true,
+     "coloreAcceso": ""
+    }
+   ],
+   "stato": [],
+   "nascoste": [
+    "properties",
+    "backlink",
+    "canvas-mindmap"
+   ],
+   "daCommander": true
+  },
+  "interfaccia-nutellosa/citazioni": {
+   "acceso": true,
+   "bordo": {
+    "light": "",
+    "dark": "#615399"
+   },
+   "sfondo": {
+    "light": "",
+    "dark": ""
+   },
+   "scritta": {
+    "light": "",
+    "dark": ""
+   },
+   "spessore": 3
+  },
+  "interfaccia-nutellosa/grassetto": {
+   "acceso": true,
+   "grassetto": {
+    "light": "#d5668d",
+    "dark": "#ff7eab"
+   },
+   "corsivo": {
+    "light": "#7b7b7b",
+    "dark": "#878787"
+   },
+   "aurora": true,
+   "tinte": {
+    "light": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "dark": [
+     "#68dbff",
+     "#ed80ff",
+     "#ffd87e",
+     "#7dffb6"
+    ]
+   },
+   "angolo": 70,
+   "muove": false,
+   "velocita": 2.5,
+   "bagliore": false
+  },
+  "interfaccia-nutellosa/divisore": {
+   "acceso": true,
+   "forma": "trattini",
+   "colore": "arcobaleno",
+   "uno": {
+    "light": "",
+    "dark": ""
+   },
+   "tinte": {
+    "light": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "dark": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "segno": "✦",
+   "spazio": 0.5,
+   "spessore": 2,
+   "grandezza": 1.75,
+   "distanza": 15,
+   "opacita": 40
+  },
+  "interfaccia-nutellosa/callout": {
+   "acceso": true,
+   "sfondo": 3,
+   "titolo": 9,
+   "bordo": 40,
+   "spessore": 1.2,
+   "angoli": 8,
+   "fermi": false
+  },
+  "interfaccia-nutellosa/liste": {
+   "acceso": true,
+   "colori": {
+    "light": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "dark": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "segni": [
+    "●",
+    "○",
+    "▪",
+    "▫",
+    "◆",
+    "◇",
+    "–",
+    "▸",
+    "•",
+    "∙"
+   ],
+   "numeri": [
+    "decimal",
+    "upper-alpha",
+    "upper-roman",
+    "lower-alpha",
+    "lower-roman",
+    "decimal",
+    "upper-alpha",
+    "upper-roman",
+    "lower-alpha",
+    "lower-roman"
+   ],
+   "grandezza": 100,
+   "spessore": 1,
+   "opacita": 65
+  },
+  "interfaccia-nutellosa/tabelle": {
+   "acceso": true
+  },
+  "interfaccia-nutellosa/impilate": {
+   "acceso": true,
+   "nota": 47,
+   "linguetta": 24,
+   "scritta": 78,
+   "senzaX": true,
+   "senzaIcona": true,
+   "fissate": true,
+   "fondo": {
+    "light": "",
+    "dark": "#433b55"
+   },
+   "riga": {
+    "light": "",
+    "dark": ""
+   }
+  },
+  "pannelli-pazzi/coloriTag": true,
+  "interfaccia-nutellosa/link": {
+   "acceso": true,
+   "colore": {
+    "light": "",
+    "dark": ""
+   },
+   "peso": "obsidian",
+   "sotto": "niente",
+   "sopra": "luce",
+   "nuovaColore": {
+    "light": "",
+    "dark": ""
+   },
+   "nuovaForza": 80,
+   "nuovaSotto": "puntini",
+   "nuovaSopra": "ondulata",
+   "spessore": 1.5,
+   "distanza": 1,
+   "forza": 42,
+   "durata": 1.05
+  },
+  "interfaccia-nutellosa/volante": {
+   "acceso": true,
+   "barra": {
+    "light": "",
+    "dark": "#a177ff"
+   }
+  }
+ },
+ "obsidian": {
+  "accentColor": "#b358fe",
+  "baseFontSize": 15,
+  "mobileNativeInterface": false,
+  "floatingNavigation": false,
+  "autoFullScreen": false
+ }
+};
+const PDJ_ASPETTO = "orpelli-aspetto", PDJ_DI_PRIMA = "/aspetto-di-prima.json", PDJ_OBSIDIAN_CHIESTO = "orpelli-multifunzione:obsidian-chiesto";
+const PDJ_DEL_VAULT = new RegExp("^(?:[^/]+|" + [
+  "android-tools/notaDiagnosi", "mirino/.*", "icone-lucide/simboli.*", "blocchi-speciali/biblioteca.*",
+  "funzioni-mistiche/(?:homepage|vuote)", "interfaccia-nutellosa/linkRegole",
+  "pannelli-pazzi/(?:contextButtons|blocks|compatibilita|coloriTagNumeri|coloriTagScelti)",
+].join("|") + ")$");
+const PDJ_CAMPI_DEL_VAULT = {
+  "pannelli-pazzi/cartelloni": ["voci"], "pannelli-pazzi/assegnazioni": ["icone", "regole"], "immagini-grigliate/annotazioni": ["cartella"],
+  "pannelli-pazzi/proprieta": ["elenco", "tipi", "strutturali", "nascoste", "ordine", "suggerite", "pannello"],
+};
+const pdjDiUnFile = (comando) => /[/.]/.test(comando || "");
+const pdjIconeDaPortare = (l) => l.filter((x) => !pdjDiUnFile(x.comando)).map(({ eraNome, ...x }) => ({ ...x, dove: /[/\\]/.test(x.dove) || /^[0-9a-f]{16}$/.test(x.dove) ? "telefono" : x.dove }));
+function pdjSoloAspetto(dati) {
+  const scelte = {};
+  for (const [k, v] of Object.entries(pdjCopia(dati))) {
+    if (PDJ_DEL_VAULT.test(k)) continue;
+    for (const campo of PDJ_CAMPI_DEL_VAULT[k] || []) delete v[campo];
+    if (k === "interfaccia-nutellosa/iconeBarre") for (const posto of ["laterale", "nota", "stato"]) v[posto] = pdjIconeDaPortare(v[posto] || []);
+    if (k === "android-tools/pulsantiMobili") for (const lato of ["sinistra", "destra", "sinistraInterno", "destraInterno"]) for (const g of Object.keys(v[lato] || {})) if (pdjDiUnFile(v[lato][g].comando)) delete v[lato][g];
+    scelte[k] = v;
+  }
+  return scelte;
+}
+const pdjEOggetto = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const pdjColAspetto = (dati, scelte) => ({ ...dati, ...Object.fromEntries(Object.entries(pdjSoloAspetto(scelte)).map(([k, v]) => [k, pdjEOggetto(v) && pdjEOggetto(dati[k]) ? { ...dati[k], ...v } : v])) });
+function pdjLeggiAspetto(testo) {
+  try {
+    const blocco = /```json\n([\s\S]*?)\n```/.exec(testo), a = JSON.parse(blocco ? blocco[1] : testo);
+    return pdjEOggetto(a) && pdjEOggetto(a.scelte) ? { versione: a.versione, scelte: a.scelte, obsidian: pdjEOggetto(a.obsidian) ? a.obsidian : {} } : null;
+  } catch (_) { return null; }
+}
+const PDJ_COME_NASCE = { accentColor: "", baseFontSize: 16, mobileNativeInterface: true, floatingNavigation: true, autoFullScreen: true };
+const PDJ_DI_OBSIDIAN = [
+  { id: "colore", chiavi: ["accentColor"], nome: "Colore principale", vale: (o) => /^#[0-9a-f]{6}$/i.test(o.accentColor) },
+  { id: "testo", chiavi: ["baseFontSize"], nome: "Grandezza del testo", vale: (o) => o.baseFontSize >= 10 && o.baseFontSize <= 30 },
+  { id: "barre", chiavi: ["mobileNativeInterface", "floatingNavigation", "autoFullScreen"], nome: "Le nostre barre al posto di quelle di Android", vale: (o) => o.mobileNativeInterface === false, soloMobile: true },
+];
+const pdjDiObsidian = (app) => Object.fromEntries(Object.entries(PDJ_COME_NASCE).map(([k, nasce]) => [k, app.vault.getConfig(k) ?? nasce]));
+function pdjMettiInObsidian(app, scelte) {
+  const ora = pdjDiObsidian(app);
+  for (const k of Object.keys(PDJ_COME_NASCE)) {
+    if (typeof scelte[k] !== typeof ora[k] || scelte[k] === ora[k]) continue;
+    app.vault.setConfig(k, scelte[k]);
+    if (k === "accentColor") app.updateAccentColor();
+    if (k === "baseFontSize") app.updateFontSize();
+  }
+}
+class PdjAspetto {
+  constructor(unico) { this.unico = unico; this.app = unico.app; }
+  adesso() { return { versione: this.unico.manifest.version, scelte: pdjSoloAspetto(this.unico.datiVivi()), obsidian: pdjDiObsidian(this.app) }; }
+  async salva() {
+    const dove = this.app.fileManager.getNewFileParent(""), via = this.app.vault.getAvailablePath(PDJ_OBSIDIAN.normalizePath(dove.path + "/Il mio aspetto"), "md");
+    const nota = await this.app.vault.create(via, "---\n" + PDJ_ASPETTO + ": " + this.unico.manifest.version + "\n---\nIl mio aspetto di Orpelli multifunzione. Per usarlo in un altro vault: copiaci questa nota, poi Impostazioni › Orpelli multifunzione › Interfaccia › «Usa un aspetto salvato».\n\n```json\n" + JSON.stringify(this.adesso()) + "\n```\n");
+    uxAvviso("Il tuo aspetto è nella nota «" + nota.basename + "».");
+    return nota;
+  }
+  note() { return this.app.vault.getMarkdownFiles().filter((f) => this.app.metadataCache.getFileCache(f)?.frontmatter?.[PDJ_ASPETTO]).sort((a, b) => b.stat.mtime - a.stat.mtime); }
+  async scegli() {
+    const prima = await this.diPrima();
+    const voci = [
+      ...(prima ? [{ nome: "Com'era prima", fa: () => this.torna(prima) }] : []),
+      { nome: "Aspetto di partenza", fa: () => this.usa(PDJ_PARTENZA) },
+      ...this.note().map((f) => ({ nome: f.basename, fa: async () => this.usaIlTesto(await this.app.vault.read(f)) })),
+      { nome: "Un file del dispositivo…", fa: () => this.chiediUnFile() },
+    ];
+    const m = new (class extends PDJ_OBSIDIAN.FuzzySuggestModal {
+      getItems() { return voci; }
+      getItemText(v) { return v.nome; }
+      onChooseItem(v) { void v.fa(); }
+    })(this.app);
+    m.setPlaceholder("Quale aspetto?");
+    m.open();
+  }
+  chiediUnFile() {
+    const casella = createEl("input", { attr: { type: "file", accept: ".md,.json,text/markdown,application/json" } });
+    casella.addEventListener("change", async () => { const f = casella.files[0]; if (f) await this.usaIlTesto(await f.text()); });
+    casella.click();
+  }
+  usaIlTesto(testo) {
+    const a = pdjLeggiAspetto(testo);
+    if (a) return this.usa(a);
+    uxAvviso("Qui dentro non c'è un aspetto di Orpelli multifunzione.");
+  }
+  async usa(aspetto) {
+    await this.app.vault.adapter.write(this.unico.manifest.dir + PDJ_DI_PRIMA, JSON.stringify({ dati: pdjSoloAspetto(this.unico.datiVivi()), obsidian: pdjDiObsidian(this.app) }));
+    await this.metti(aspetto.scelte);
+    if (!this.chiediDiObsidian(aspetto.obsidian)) uxAvviso("Aspetto cambiato. Per tornare indietro: «Usa un aspetto salvato», poi «Com'era prima».");
+  }
+  async diPrima() {
+    try { return JSON.parse(await this.app.vault.adapter.read(this.unico.manifest.dir + PDJ_DI_PRIMA)); } catch (_) { return null; }
+  }
+  async torna(prima) {
+    const ora = { dati: pdjSoloAspetto(this.unico.datiVivi()), obsidian: pdjDiObsidian(this.app) };
+    await this.metti(prima.dati);
+    pdjMettiInObsidian(this.app, prima.obsidian);
+    await this.app.vault.adapter.write(this.unico.manifest.dir + PDJ_DI_PRIMA, JSON.stringify(ora));
+    uxAvviso("Rimesso com'era prima.");
+  }
+  async metti(scelte) {
+    await this.unico.cambiaTutto((dati) => pdjColAspetto(dati, scelte));
+    this.pannelliGiusti();
+  }
+  pannelliGiusti() {
+    const P = this.unico.moduli["pannelli-pazzi"], gruppi = P?.settings.fusioni || [];
+    for (const foglia of this.app.workspace.getLeavesOfType("pannelli-pazzi-fusione")) {
+      if (gruppi.some((g) => g.id === P.fusioneDellaScheda(foglia))) continue;
+      const lato = foglia.getRoot() === this.app.workspace.leftSplit ? "sinistra" : "destra", suo = gruppi.find((g) => g.lato === lato);
+      if (suo) void foglia.setViewState({ type: "pannelli-pazzi-fusione", state: { idFusione: suo.id } });
+    }
+  }
+  inUnVaultNuovo() {
+    if (!this.unico.dati.natoCon || this.app.loadLocalStorage(PDJ_OBSIDIAN_CHIESTO)) return;
+    this.app.saveLocalStorage(PDJ_OBSIDIAN_CHIESTO, true);
+    this.chiediDiObsidian(PDJ_PARTENZA.obsidian, true);
+  }
+  pannelliDaAprire() {
+    const P = this.unico.moduli["pannelli-pazzi"], aperti = this.app.workspace.getLeavesOfType("pannelli-pazzi-fusione").map((l) => P.fusioneDellaScheda(l));
+    return (P?.settings.fusioni || []).filter((g) => !aperti.includes(g.id));
+  }
+  async apriPannelli(gruppi) {
+    const P = this.unico.moduli["pannelli-pazzi"], ws = this.app.workspace;
+    for (const g of gruppi) {
+      if (!PDJ_OBSIDIAN.Platform.isMobile) { await P.apriFusione(g.id, g.lato); continue; }
+      const foglia = g.lato === "sinistra" ? ws.getLeftLeaf(false) : ws.getRightLeaf(false);
+      await foglia?.setViewState({ type: "pannelli-pazzi-fusione", active: true, state: { idFusione: g.id } });
+      foglia?.parent.selectTab?.(foglia);
+    }
+  }
+  chiediDiObsidian(obsidian, nuovo = false) {
+    const ora = pdjDiObsidian(this.app), gruppi = this.pannelliDaAprire();
+    const righe = PDJ_DI_OBSIDIAN.filter((r) => r.vale(obsidian) && r.chiavi.some((k) => k in obsidian && obsidian[k] !== ora[k]) && (!r.soloMobile || PDJ_OBSIDIAN.Platform.isMobile));
+    if (gruppi.length) righe.push({ id: "pannelli", nome: "I nostri pannelli a sinistra e a destra", chiavi: [] });
+    if (!righe.length) return false;
+    const si = new Set(righe.map((r) => r.id));
+    let ok;
+    const pezzi = uxCentrale({ app: this.app, classe: "pdj-obsidian", titolo: "Vuoi cambiare anche Obsidian?",
+      spiega: (nuovo ? "L'aspetto di Orpelli multifunzione c'è già, e lo cambi quando vuoi dalle sue impostazioni, in «Interfaccia»." : "L'aspetto è cambiato.") + " Queste cose invece sono di Obsidian: scegli quali cambiare.",
+      annulla: { testo: "Lascia com'è" },
+      conferma: { testo: "Cambia", poi: () => {
+        pdjMettiInObsidian(this.app, Object.fromEntries(righe.filter((r) => si.has(r.id)).flatMap((r) => r.chiavi.map((k) => [k, obsidian[k]]))));
+        if (si.has("pannelli")) void this.apriPannelli(gruppi);
+        if (nuovo) void this.unico.cambiaTutto((dati) => dati);
+      } },
+      corpo: (casa) => {
+        for (const r of righe) {
+          const riga = uxlRiga(casa, { id: r.id, testo: r.nome });
+          if (r.id === "colore") riga.createSpan({ cls: "pdj-obsidian-colore" }).style.background = obsidian.accentColor;
+          if (r.id === "testo") uxlTesto(riga, { id: "testo-quanto", muto: true, testo: "da " + ora.baseFontSize + " a " + obsidian.baseFontSize });
+          uxlInterruttore(riga, { id: r.id + "-si", acceso: true, aiuto: r.nome, su: (acceso) => { si[acceso ? "add" : "delete"](r.id); ok.disabled = !si.size; } });
+        }
+      },
+    });
+    ok = pezzi.tastoOk;
+    return true;
+  }
+}
 const PDJ_DI = {};
 const pdjDi = (id) => ({ leggi: (P, k) => pdjLeggi(P.settings, k), scrivi: (P, k, v) => pdjScrivi(P.settings, k, v), applica: [],
   tasche: (P) => P.settings.perDispositivo, nellaTasca: (k) => k, ...PDJ_DI[id] });
@@ -47586,13 +49917,18 @@ const PDJ_COLORI_TAG = { nome: "Colori dei tag", icona: "tags", desc: "Ogni tag 
     riponi: (S, voci) => { S.coloriTagScelti = Object.fromEntries(voci.map((v) => [v.tag, v.colore])); },
     righe: [{ k: "colore", t: "colore", nome: "Colore del tag", da: (v, P) => P.tagColorati.automatico(v.tag) }] },
 ] }] };
+const PDJ_CERCA_ASPETTO = ["tema", "stile", "copia", "importa", "esporta", "condividi", "ripristina"];
+const PDJ_TUO_ASPETTO = { titolo: "Il tuo aspetto", inCima: true, righe: [
+  { t: "tasto", nome: "Salva il mio aspetto", scritta: "Salva", cerca: PDJ_CERCA_ASPETTO, i: "Crea una nota con i colori, le forme e le misure che hai scelto qui. Puoi mandarla a qualcuno o portarla in un altro vault. Non contiene i nomi delle tue cartelle, dei tag e delle note.", fa: (P, scheda) => scheda.plugin.aspetto.salva() },
+  { t: "tasto", nome: "Usa un aspetto salvato", scritta: "Scegli", cerca: PDJ_CERCA_ASPETTO, i: "Cambia solo come si vedono le cose: le tue note non si toccano. Se non ti piace, riapri l'elenco e scegli «Com'era prima».", fa: (P, scheda) => scheda.plugin.aspetto.scegli() },
+] };
 const PDJ_INTERFACCIA = {
-  id: "interfaccia", nome: "Interfaccia", icona: "panels-top-left", desc: "Barre, bottoni, telefono e tablet", modulo: "android-tools",
+  id: "interfaccia", nome: "Interfaccia", icona: "panels-top-left", desc: "Il tuo aspetto, barre, bottoni, telefono e tablet", modulo: "android-tools",
   get pagine() {
     this.montate ||= [pdjPaginaBarre(), pdjPaginaImpilate(), ...["I bottoni mobili", "Zoom", "Tenere premuto"].map((nome) => ({ ...PDJ_TELEFONO.pagine.find((p) => p.nome === nome), categoria: "Telefono e tablet" })), PDJ_COLORI_TAG];
     return this.montate;
   },
-  get sezioni() { return [PDJ_HOMEPAGE, PDJ_VOLANTE, ...PDJ_TELEFONO.sezioni]; },
+  get sezioni() { return [PDJ_TUO_ASPETTO, PDJ_HOMEPAGE, PDJ_VOLANTE, ...PDJ_TELEFONO.sezioni]; },
 };
 PDJ_DI["cornici-modulari"] = {
   leggi: (P, k) => pdjLeggi(P.impostazioniEffettive(), k),
@@ -49096,7 +51432,8 @@ class PdjScheda extends PDJ_OBSIDIAN.PluginSettingTab {
       return { type: "page", name: p.nome, desc: pdjSottoPagina(p, this.modulo(id)), visible: () => !!this.modulo(id), displayValue: () => { const P = this.modulo(id); return P && p.stato ? p.stato(P) : ""; }, items: this.sezioni(g, p.sezioni, id, p) };
     };
     const pagine = g.pagine || [], categorie = [...new Set(pagine.map((p) => p.categoria).filter(Boolean))];
-    return [gruppo([...spenti, ...pagine.filter((p) => !p.categoria).map(pagina)]), ...categorie.map((c) => ({ ...gruppo(pagine.filter((p) => p.categoria === c).map(pagina)), heading: c })), ...this.sezioni(g, g.sezioni || [], g.modulo)];
+    const inCima = (s) => !!s.inCima, tutte = g.sezioni || [];
+    return [...this.sezioni(g, tutte.filter(inCima), g.modulo, { nome: "in cima" }), gruppo([...spenti, ...pagine.filter((p) => !p.categoria).map(pagina)]), ...categorie.map((c) => ({ ...gruppo(pagine.filter((p) => p.categoria === c).map(pagina)), heading: c })), ...this.sezioni(g, tutte.filter((s) => !inCima(s)), g.modulo)];
   }
   moduliDi(g) {
     const sezioni = [...(g.sezioni || []), ...(g.pagine || []).flatMap((p) => [p, ...p.sezioni])];
@@ -49314,6 +51651,10 @@ class OrpelliMultifunzione extends PDJ_OBSIDIAN.Plugin {
     uxTastiChiusi(this);
     for (const m of PDJ_MODULI) await this.avviaModulo(m);
     this.scheda.update();
+    this.aspetto = new PdjAspetto(this);
+    this.addCommand({ id: "salva-aspetto", name: "Salva il mio aspetto", icon: "palette", callback: () => this.aspetto.salva() });
+    this.addCommand({ id: "usa-aspetto", name: "Usa un aspetto salvato", icon: "palette", callback: () => this.aspetto.scegli() });
+    this.app.workspace.onLayoutReady(() => this.aspetto.inUnVaultNuovo());
   }
   async loadCSS() {
     await super.loadCSS();
@@ -49409,7 +51750,7 @@ class OrpelliMultifunzione extends PDJ_OBSIDIAN.Plugin {
   }
   async leggiUnico() {
     const testo = await this.testoUnico().catch(() => ""), d = pdjOggetto(testo);
-    if (d !== undefined) { this.ultimo = testo; this.dati = d || {}; return; }
+    if (d !== undefined) { this.ultimo = testo; this.dati = d || { natoCon: this.manifest.version, ...pdjCopia(PDJ_PARTENZA.scelte) }; return; }
     this.dati = pdjOggetto(await this.testoUnico(this.manifest.dir + PDJ_COPIA).catch(() => ""));
     if (!this.dati) {
       uxAvviso("🪢 Orpelli multifunzione non è partito: il file delle sue impostazioni non si legge. Non l'ho toccato (" + this.viaUnico + "). Se Sync sta ancora lavorando, aspetta che finisca, poi chiudi e riapri Obsidian.", 0);
@@ -49459,21 +51800,43 @@ class OrpelliMultifunzione extends PDJ_OBSIDIAN.Plugin {
     inst.loadData = () => unico.leggi(m.id);
     inst.saveData = (x) => unico.salva(m.id, x);
   }
+  datiVivi() {
+    const tutti = pdjCopia(this.dati);
+    for (const [id, cambi] of Object.entries(this.sospesi)) pdjApplica(tutti, pdjCopia(cambi), id + "/");
+    return tutti;
+  }
+  async cambiaTutto(come) {
+    this.scheda.salvaOra();
+    let cambiati = [];
+    await this.scrivi(async () => {
+      await this.riscrivi();
+      const prima = await this.testoUnico(), cambia = (testo) => JSON.stringify(come(pdjOggetto(testo) || pdjCopia(this.dati)), null, 2), dopo = cambia(prima);
+      await this.scriviUnico(prima, dopo, cambia);
+      cambiati = this.prendi(dopo, pdjOggetto(dopo));
+    });
+    await this.rileggiTutti(cambiati);
+  }
   async rileggi(id) {
     try { await this.moduli[id].onExternalSettingsChange?.(); } catch (e) { console.error("🪢 Orpelli multifunzione · " + id, e); }
   }
   async unicoCambiato() {
     if (this.staPerGuardare) return;
     this.staPerGuardare = true;
-    const cambiati = [];
+    let cambiati = [];
     await this.inFila(async () => {
       this.staPerGuardare = false;
       const testo = await this.testoUnico(), dati = pdjOggetto(testo);
       if (!dati || testo === this.ultimo) return;
-      this.ultimo = testo;
-      this.dati = dati;
-      for (const { id } of PDJ_MODULI) if (this.moduli[id] && !pdjUguali(this.noto[id], this.datiDi(id))) cambiati.push(id);
+      cambiati = this.prendi(testo, dati);
     });
+    await this.rileggiTutti(cambiati);
+  }
+  prendi(testo, dati) {
+    this.ultimo = testo;
+    this.dati = dati;
+    return PDJ_MODULI.map((m) => m.id).filter((id) => this.moduli[id] && !pdjUguali(this.noto[id], this.datiDi(id)));
+  }
+  async rileggiTutti(cambiati) {
     for (const id of cambiati) if (this.moduli[id]) await this.rileggi(id);
     if (cambiati.length) this.scheda.update();
   }

@@ -29,7 +29,8 @@ body.is-phone :is(.ux-finestrella-x, .ux-finestrella-torna) { width: 40px; heigh
 .modal.ux-centrale-casa { --modal-background: var(--uxp-fondo); --modal-border-color: var(--uxp-bordo); --modal-radius: var(--uxp-tondo); padding: 0; box-shadow: var(--uxp-ombra); }
 .modal.ux-centrale-casa > .modal-close-button { top: 5px; right: 5px; width: 28px; height: 28px; padding: 0; border-radius: var(--uxp-tasto-tondo); background: transparent; box-shadow: none; color: var(--text-muted); }
 .modal.ux-centrale-casa > .modal-close-button:hover { background: var(--uxp-tasto-sopra-sfondo); color: var(--text-normal); }
-body.is-phone .modal.ux-centrale-casa > .modal-header-button { inset: 3px 5px auto auto; width: 40px; height: 40px; border-radius: var(--uxp-tasto-tondo); background: transparent; box-shadow: none; backdrop-filter: none; color: var(--text-muted); }
+body.is-mobile .modal.ux-centrale-casa > .modal-header-button { inset: 1px 3px auto auto; width: 36px; height: 36px; border-radius: var(--uxp-tasto-tondo); background: transparent; box-shadow: none; backdrop-filter: none; color: var(--text-muted); }
+body.is-phone .modal.ux-centrale-casa > .modal-header-button { inset: 3px 5px auto auto; width: 40px; height: 40px; }
 .modal.ux-centrale-casa > .modal-header { display: none; }
 .modal-content.ux-centrale.ux-centrale { padding: 0; }
 .ux-centrale { position: relative; display: flex; flex-direction: column; min-height: 0; font-size: 13px; }
@@ -3544,7 +3545,7 @@ body.and-colori-sync .view-header .view-actions > .view-action:has(> svg:is(.luc
 body.and-colori-sync[data-and-sync="synced"] .view-header .view-actions > .view-action { --and-sync-ora: var(--and-sync-fatto); }
 body.and-colori-sync[data-and-sync="syncing"] .view-header .view-actions > .view-action { --and-sync-ora: var(--and-sync-lavora); }
 body.and-colori-sync:is([data-and-sync="paused"], [data-and-sync="uninitialized"]) .view-header .view-actions > .view-action { --and-sync-ora: var(--and-sync-fermo); }
-body.and-colori-sync:is([data-and-sync="error"], [data-and-sync="disconnected"]) .view-header .view-actions > .view-action { --and-sync-ora: var(--and-sync-errore); }
+body.and-colori-sync[data-and-sync="error"] .view-header .view-actions > .view-action { --and-sync-ora: var(--and-sync-errore); }
 body.and-colori-sync { --and-sync-fatto: var(--and-sync-fatto-light); --and-sync-lavora: var(--and-sync-lavora-light); --and-sync-fermo: var(--and-sync-fermo-light); --and-sync-errore: var(--and-sync-errore-light); }
 body.and-colori-sync.theme-dark { --and-sync-fatto: var(--and-sync-fatto-dark); --and-sync-lavora: var(--and-sync-lavora-dark); --and-sync-fermo: var(--and-sync-fermo-dark); --and-sync-errore: var(--and-sync-errore-dark); }
 .icl-selettore {
@@ -9032,3 +9033,9 @@ body:not(.is-phone) .pdj-g .setting-item-control:has(> .combobox-button) { min-w
 .is-phone .pdj-cart-vetro { height: 216px; }
 .is-phone .icl-esempio.icl-pannello.icl-dentro-mostro { height: 300px; }
 .pdj-mirato { outline: 3px solid var(--text-normal); outline-offset: 1px; }
+.pdj-obsidian-colore {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}

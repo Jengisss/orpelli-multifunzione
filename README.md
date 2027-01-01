@@ -16,6 +16,15 @@ Un plugin per [Obsidian](https://obsidian.md) con tante migliorie in uno solo, p
 
 Ogni parte si regola dalle impostazioni del plugin.
 
+## Il tuo aspetto
+
+Il plugin parte con un aspetto già fatto. In **Impostazioni › Orpelli multifunzione › Interfaccia**:
+
+- **Salva il mio aspetto** crea una nota con tutte le tue scelte, da portare in un altro vault o da mandare a qualcuno. I nomi di cartelle, tag e note non ci sono; ci restano le parole dei titoli e delle linguette a cui hai dato un colore.
+- **Usa un aspetto salvato** ne prende uno: quello di partenza, una di quelle note o un file. Con «Com'era prima» torni indietro.
+
+La prima volta ti chiede se cambiare anche qualcosa di Obsidian (colore principale, grandezza del testo, barre di Android): decidi tu riga per riga.
+
 ## Installarlo con BRAT
 
 1. In Obsidian, nei plugin della community, installa e accendi **BRAT**.
