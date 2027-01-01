@@ -37,7 +37,7 @@ BRAT porta anche gli aggiornamenti. Serve Obsidian 1.13.0 o più recente.
 
 ## Cosa tocca
 
-- Nessuna statistica e nessun account. Va in rete solo quando incolli un indirizzo, per leggere il titolo della pagina, e quando apri o salvi un'immagine che sta su internet.
+- Nessuna statistica e nessun account. Va in rete solo quando incolli o trascini un indirizzo in una nota, per leggere il titolo della pagina, e quando apri o salvi un'immagine che sta su internet.
 - Legge le impostazioni di alcuni altri plugin (per esempio Commander, Supercharged Links e Callout Manager), solo per portarsi dietro quello che avevi già scelto.
 - Scrive nelle tue note solo quando usi un suo comando o un suo bottone. Prima di provarlo su note importanti, fanne una copia.
 
