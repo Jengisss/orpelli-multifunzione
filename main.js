@@ -9,7 +9,7 @@ function pdjApriScheda(id, pagina) {
   const S = window.app.setting, u = window.app.plugins.plugins["orpelli-multifunzione"];
   return u && u.moduli && u.moduli[id] ? u.apriScheda(id, pagina) : S.openTabById(id);
 }
-const PDJ_RIGHE = [[16,"pezzi-comuni"],[3065,"pannelli-pazzi"],[12492,"android-tools"],[16247,"icone-lucide"],[17491,"mirino"],[17854,"immagini-grigliate"],[21493,"funzioni-mistiche"],[24941,"interfaccia-nutellosa"],[31827,"blocchi-speciali"],[44793,"cornici-modulari"],[46292,"orpelli-multifunzione"]];
+const PDJ_RIGHE = [[16,"pezzi-comuni"],[3065,"pannelli-pazzi"],[12492,"android-tools"],[16247,"icone-lucide"],[17491,"mirino"],[17854,"immagini-grigliate"],[21493,"funzioni-mistiche"],[24899,"interfaccia-nutellosa"],[31785,"blocchi-speciali"],[44751,"cornici-modulari"],[46250,"orpelli-multifunzione"]];
 function pdjPila(pila) {
   return String(pila).replace(/plugin:orpelli-multifunzione:(\d+)/g, (_, n) => "plugin:" + PDJ_RIGHE.reduce((di, [da, id]) => (da <= n ? id : di), "orpelli-multifunzione") + ":" + n);
 }
@@ -2997,7 +2997,7 @@ function uxTrascinaGesto({ app, presa, vale = () => true, pronta = () => {}, ini
   };
   const vai = (x, y) => {
     if (annullato) return;
-    if (!volo) { volo = true; togliEsc = uxEsc(app, () => { annullato = true; chiudi(false); }, doc); inizia(); }
+    if (!volo) { volo = true; togliEsc = uxEsc(app, () => { annullato = true; chiudi(false); }, doc); inizia(x0, y0); }
     muovi(x, y);
   };
   const lascia = (posa) => { if (annullato) rilascio = Date.now(); chiudi(posa); };
@@ -3046,15 +3046,15 @@ function uxTrascinaGesto({ app, presa, vale = () => true, pronta = () => {}, ini
   presa.addEventListener("touchcancel", () => lasciaDito(false));
   return { appena: () => Date.now() - rilascio < 400 };
 }
-function uxTenuta(el, apri) {
+function uxTenuta(el, apri, vale = () => true) {
   let attesa = null, dito = false, aperto = false;
   const lascia = () => { if (attesa) { window.clearTimeout(attesa.t); attesa = null; } };
   const vai = () => { lascia(); if (aperto) return; aperto = dito; apri(); };
-  el.addEventListener("contextmenu", (e) => { e.preventDefault(); e.stopPropagation(); vai(); });
+  el.addEventListener("contextmenu", (e) => { if (!vale()) return; e.preventDefault(); e.stopPropagation(); vai(); });
   el.addEventListener("pointerdown", (e) => {
     lascia();
     dito = e.pointerType !== "mouse"; aperto = false;
-    if (dito) attesa = { x: e.clientX, y: e.clientY, t: window.setTimeout(vai, 550) };
+    if (dito && vale()) attesa = { x: e.clientX, y: e.clientY, t: window.setTimeout(vai, 550) };
   });
   el.addEventListener("pointermove", (e) => { if (attesa && Math.hypot(e.clientX - attesa.x, e.clientY - attesa.y) > 8) lascia(); });
   for (const nome of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(nome, lascia);
@@ -21489,7 +21489,7 @@ class Ritaglio extends Modal {
   onClose() { this._chiuso = true; this._smetti?.(); this.contentEl.empty(); }
 }
 } },
-{ id: "funzioni-mistiche", manifest: {"id":"funzioni-mistiche","name":"🪄 Funzioni mistiche","version":"0.31.53","minAppVersion":"1.8.0","author":"Jengisss","description":"Le funzioni che cambiano il MODO di usare Obsidian: la super nota (le pagine come note vere) e la ricerca nostra dentro alla nota, che trova anche dentro ai callout chiusi, alle linguette, agli embed e alle altre pagine.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "funzioni-mistiche", manifest: {"id":"funzioni-mistiche","name":"🪄 Funzioni mistiche","version":"0.31.54","minAppVersion":"1.8.0","author":"Jengisss","description":"Le funzioni che cambiano il MODO di usare Obsidian: la super nota (le pagine come note vere) e la ricerca nostra dentro alla nota, che trova anche dentro ai callout chiusi, alle linguette, agli embed e alle altre pagine.","isDesktopOnly":false}, avvia: function (module, exports) {
 const { Plugin, MarkdownView, Modal, FuzzySuggestModal, setIcon, Keymap, Menu, WorkspaceLeaf, parseLinktext, resolveSubpath, Platform, Component, getFrontMatterInfo, getIcon, getLinkpath, editorInfoField, editorLivePreviewField, parseFrontMatterAliases } = require("obsidian");
 let EditorView = null;
 let Decoration = null;
@@ -22516,9 +22516,9 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
   chiudiFinestra() {
     if (this.finestra) this.finestra.chiudi();
   }
-  apriFinestraBottone(titolo, corpo) {
+  apriFinestraBottone(titolo, corpo, ancora = null, cosa = ancora) {
     this.chiudiFinestra();
-    this.finestra = uxFinestrella({ app: this.app, titolo, chiave: "fm-finestra", classe: "fm-finestra", chiudiCon: { fuori: false }, suChiusura: () => { this.finestra = null; }, corpo });
+    this.finestra = uxFinestrella({ app: this.app, titolo, ancora, cosa, chiave: "fm-finestra", classe: "fm-finestra", chiudiCon: { fuori: false }, suChiusura: () => { this.finestra = null; }, corpo });
   }
   misureDellaBarraNellaNota() {
     const sn = this.settings.superNota;
@@ -22543,6 +22543,8 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
     };
   }
   apriFinestraPagina(pagina, indice, opzioni = {}) {
+    const ancora = opzioni.ancora || null, scheda = ancora?.closest(".workspace-leaf-content");
+    const bottone = () => ancora?.isConnected ? ancora : [...(scheda?.querySelectorAll(".fm-pagina-bottone[data-pagina]") || [])].find((x) => x.dataset.pagina === pagina.path) || null;
     this.apriFinestraBottone(uxNomeDi("Bottone della pagina", this.nomeDellaPagina(pagina, indice)), (corpo) => {
     const riga = (id, testo) => uxlRiga(corpo, { id, testo });
     const rNome = riga("nome", "Nome");
@@ -22588,7 +22590,7 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
         if (ok) { this.chiudiFinestra(); this.ridisegnaLeViste(); }
       } } });
     } });
-    });
+    }, ancora, bottone);
   }
   installaSpostaSelezione() {
     this.addCommand({
@@ -23082,7 +23084,7 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
     this.appendiLaBarra(vista, casa, scatola, inScrittura);
     for (const p of this.pagineDi(sn.indice)) {
       const b = this.bottoneDiPagina(scatola, p, sn.indice, file);
-      this.rendiSpostabile(b, scatola, sn.indice, () => this.apriFinestraPagina(p, sn.indice));
+      this.rendiSpostabile(b, scatola, sn.indice, () => this.apriFinestraPagina(p, sn.indice, { ancora: b }));
       this.comeUnLink(b, p, file.path, () => vista.leaf.openFile(p), vista);
     }
     if (inScrittura) {
@@ -23148,53 +23150,22 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
     scatola.addEventListener("scroll", () => this.segnaCapiDiLato(scatola), { passive: true });
   }
   rendiSpostabile(b, scatola, indice, apriFinestra) {
-    let st = null;
-    const win = () => (b.doc || document).defaultView || window;
-    const pulisci = () => {
-      if (st && st.timer) window.clearTimeout(st.timer);
-      if (st && st.via) st.via();
-      st = null; delete b.dataset.fmTocco; b.removeClass("fm-tenuto");
-    };
-    const mangiaIlClic = () => { b.dataset.tenuto = "si"; window.setTimeout(() => { delete b.dataset.tenuto; }, 400); };
-    const muove = (e) => {
-      if (!st || e.pointerId !== st.id) return;
-      if (Math.abs(e.clientX - st.x) <= 6 && Math.abs(e.clientY - st.y) <= 6) return;
-      if (!st.mouse && !st.tenuto) { pulisci(); return; }
-      if (st.timer) { window.clearTimeout(st.timer); st.timer = null; }
-      if (st.via) { st.via(); st.via = null; }
-      if (st.aperta) { st.aperta = false; try { this.chiudiFinestra(); } catch (_) {} }
-      b.removeClass("fm-tenuto");
-      this.voloInizia(b, scatola, e, () => { pulisci(); mangiaIlClic(); }, indice, st);
-    };
-    const lascia = (e) => {
-      if (!st || e.pointerId !== st.id) return;
-      const tenuto = st.tenuto, aperta = st.aperta; pulisci();
-      if (tenuto) { mangiaIlClic(); if (!aperta) apriFinestra(); }
-    };
-    const annulla = (e) => { if (st && e.pointerId === st.id) pulisci(); };
-    b.addEventListener("pointerdown", (e) => {
-      if (st || e.button !== 0 || !b.closest(".fm-pagine-in-scrittura, .fm-pagine-spostabile")) return;
-      st = { id: e.pointerId, x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse", tenuto: false, timer: null, via: null };
-      const w = win();
-      w.addEventListener("pointermove", muove, true); w.addEventListener("pointerup", lascia, true); w.addEventListener("pointercancel", annulla, true);
-      st.via = () => { w.removeEventListener("pointermove", muove, true); w.removeEventListener("pointerup", lascia, true); w.removeEventListener("pointercancel", annulla, true); };
-      if (!st.mouse) {
-        b.dataset.fmTocco = "si";
-        st.timer = window.setTimeout(() => { if (!st) return; st.timer = null; st.tenuto = true; b.addClass("fm-tenuto"); st.aperta = true; try { apriFinestra(); } catch (e) { st.aperta = false; console.error("finestrella del bottone", e); } }, 500);
-      }
+    const vale = () => !!b.closest(".fm-pagine-in-scrittura, .fm-pagine-spostabile");
+    let volo = null, posto = null;
+    const tenuta = uxTenuta(b, apriFinestra, vale);
+    const gesto = uxTrascinaGesto({
+      app: this.app, presa: b, vale,
+      pronta: (si) => { b.toggleClass("fm-tenuto", si); posto = si ? b.getBoundingClientRect() : null; },
+      inizia: (x0, y0) => { tenuta.lascia(); b.removeClass("fm-tenuto"); volo = this.voloInizia(b, scatola, indice, x0, y0, posto || b.getBoundingClientRect()); },
+      muovi: (x, y) => volo.muovi(x, y),
+      fine: (posa) => volo.fine(posa),
     });
-    b.addEventListener("touchmove", (e) => { if (st && st.tenuto && e.cancelable) e.preventDefault(); }, { passive: false });
-    b.addEventListener("contextmenu", (e) => {
-      if (!b.closest(".fm-pagine-in-scrittura, .fm-pagine-spostabile")) return;
-      e.preventDefault(); e.stopPropagation();
-      if (b.dataset.fmTocco !== "si") apriFinestra();
-    });
-    b.addEventListener("click", (e) => { if (b.dataset.tenuto === "si") { e.preventDefault(); e.stopPropagation(); delete b.dataset.tenuto; } }, true);
+    b.addEventListener("click", (e) => { const menu = tenuta.appena(); if (menu || gesto.appena()) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
-  voloInizia(b, scatola, e, finito, indice, st) {
+  voloInizia(b, scatola, indice, x0, y0, r) {
     const doc = b.doc || document, win = doc.defaultView || window;
     const inColonna = scatola.classList.contains("fm-pagine-indice");
-    const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+    const cs = getComputedStyle(b);
     const f = b.cloneNode(true);
     f.removeClass("fm-capo-inizio", "fm-capo-fine", "fm-tenuto", "mobile-tap");
     f.addClass("fm-fantasma");
@@ -23226,24 +23197,23 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
         window.setTimeout(() => { x.style.transition = ""; }, 170);
       }
     };
-    let ultimo = e, giro = 0;
-    const muovi = (ev, scorrendo) => {
-      if (ev.pointerId !== st.id) return;
-      ultimo = ev;
-      const tx = Math.max(-r.left, Math.min(win.innerWidth - r.right, ev.clientX - st.x)), ty = Math.max(-r.top, Math.min(win.innerHeight - r.bottom, ev.clientY - st.y));
+    let ultimo = { x: x0, y: y0 }, giro = 0;
+    const muovi = (x, y, scorrendo) => {
+      ultimo = { x, y };
+      const tx = Math.max(-r.left, Math.min(win.innerWidth - r.right, x - x0)), ty = Math.max(-r.top, Math.min(win.innerHeight - r.bottom, y - y0));
       f.style.transform = "translate(" + tx + "px," + ty + "px)";
       const cc = altri();
       if (!cc.length) return;
       let meglio = null, d = Infinity;
-      for (const x of cc) {
-        const q = posto(x);
-        const dx = ev.clientX < q.left ? q.left - ev.clientX : (ev.clientX > q.right ? ev.clientX - q.right : 0);
-        const dy = ev.clientY < q.top ? q.top - ev.clientY : (ev.clientY > q.bottom ? ev.clientY - q.bottom : 0);
+      for (const c of cc) {
+        const q = posto(c);
+        const dx = x < q.left ? q.left - x : (x > q.right ? x - q.right : 0);
+        const dy = y < q.top ? q.top - y : (y > q.bottom ? y - q.bottom : 0);
         const dd = dy * 10 + dx;
-        if (dd < d) { d = dd; meglio = x; }
+        if (dd < d) { d = dd; meglio = c; }
       }
       const q = posto(meglio);
-      const dopo = inColonna ? ev.clientY > q.top + q.height / 2 : ev.clientX > q.left + q.width / 2;
+      const dopo = inColonna ? y > q.top + q.height / 2 : x > q.left + q.width / 2;
       const dove = dopo ? meglio.nextSibling : meglio;
       if (dove === b || (dove && dove === b.nextSibling) || (!dove && !b.nextSibling)) return;
       const prima = new Map([...cc, b].map((x) => [x, x.getBoundingClientRect()]));
@@ -23251,27 +23221,21 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
       if (!scorrendo) scivola(prima);
       this.segnaCapi(scatola);
     };
+    let cima = scatola.getBoundingClientRect().top;
     const bordo = () => {
-      giro = 0;
-      if (inColonna || scatola.scrollWidth <= scatola.clientWidth + 1) return;
-      const q = scatola.getBoundingClientRect(), z = 40, x = ultimo.clientX;
-      const v = x < q.left + z ? -Math.ceil((q.left + z - x) / 4) : (x > q.right - z ? Math.ceil((x - (q.right - z)) / 4) : 0);
-      if (v) { const prima = scatola.scrollLeft; scatola.scrollLeft = prima + Math.max(-12, Math.min(12, v)); if (scatola.scrollLeft !== prima) muovi(ultimo, true); }
+      const q = scatola.getBoundingClientRect(), z = 40, x = ultimo.x, era = scatola.scrollLeft;
+      const v = inColonna || scatola.scrollWidth <= scatola.clientWidth + 1 ? 0 : x < q.left + z ? -Math.ceil((q.left + z - x) / 4) : (x > q.right - z ? Math.ceil((x - (q.right - z)) / 4) : 0);
+      if (v) scatola.scrollLeft = era + Math.max(-12, Math.min(12, v));
+      if (scatola.scrollLeft !== era || q.top !== cima) { cima = q.top; muovi(ultimo.x, ultimo.y, true); }
       giro = win.requestAnimationFrame(bordo);
     };
     giro = win.requestAnimationFrame(bordo);
-    const fine = async (annulla) => {
+    const fine = async (posa) => {
       if (giro) { win.cancelAnimationFrame(giro); giro = 0; }
-      win.removeEventListener("pointermove", muovi, true);
-      win.removeEventListener("pointerup", su, true);
-      win.removeEventListener("pointercancel", via, true);
-      togliEsc();
       f.remove();
       b.removeClass("fm-posto");
       doc.body.removeClass("fm-in-volo");
-      if (annulla) { scatola.insertBefore(b, casa.prima && casa.prima.parentElement === scatola ? casa.prima : null); this.segnaCapi(scatola); }
-      finito();
-      if (annulla) return;
+      if (!posa) { scatola.insertBefore(b, casa.prima && casa.prima.parentElement === scatola ? casa.prima : null); this.segnaCapi(scatola); return; }
       const nuovo = [...scatola.querySelectorAll(":scope > .fm-pagina-bottone[data-pagina]")].map((x) => x.dataset.pagina);
       const ordine = this.pagineDi(indice);
       const pos = new Map(nuovo.map((p, i) => [p, i]));
@@ -23280,13 +23244,7 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
       await this.scriviElenco(indice, rifatto);
       this.ridisegnaLeViste();
     };
-    const su = (ev) => { if (ev.pointerId === st.id) { muovi(ev); fine(false); } };
-    const via = (ev) => { if (ev.pointerId === st.id) fine(true); };
-    win.addEventListener("pointermove", muovi, true);
-    win.addEventListener("pointerup", su, true);
-    win.addEventListener("pointercancel", via, true);
-    const togliEsc = uxEsc(this.app, () => { fine(true); }, doc);
-    muovi(e);
+    return { muovi, fine };
   }
   contenutoNuovoInVista(vista) {
     try {
@@ -23393,7 +23351,7 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
       const b = this.bottoneDiPagina(scatola, p, sn.indice, file);
       if (opzioni.misure) {
         scatola.addClass("fm-pagine-spostabile");
-        this.rendiSpostabile(b, scatola, sn.indice, () => this.apriFinestraPagina(p, sn.indice, { misure: opzioni.misure }));
+        this.rendiSpostabile(b, scatola, sn.indice, () => this.apriFinestraPagina(p, sn.indice, { misure: opzioni.misure, ancora: b }));
       }
       this.comeUnLink(b, p, file.path, () => (this.app.workspace.getMostRecentLeaf() || this.app.workspace.getLeaf(false)).openFile(p));
     }
@@ -46290,7 +46248,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.3.1",
+ "versione": "1.3.2",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,
