@@ -40,7 +40,9 @@ body.is-phone .ux-centrale-titolo { height: 46px; padding-right: 52px; line-heig
 .ux-centrale-corpo:empty { display: none; }
 .ux-centrale-piede { display: flex; flex: none; justify-content: flex-end; gap: 8px; padding: 12px var(--uxp-lato); border-top: 1px solid var(--uxp-gruppo-bordo); }
 .ux-centrale-corpo :is(input[type="text"], textarea):not(.uxl-fila *) { width: 100%; box-sizing: border-box; }
-.is-phone .modal-container.mod-dim .modal.ux-centrale-casa { position: fixed; left: 0; right: 0; bottom: var(--safe-area-inset-bottom, 0px); top: auto; width: 100%; max-width: 100%; max-height: min(80vh, calc(100vh - var(--safe-area-inset-top, 0px) - 16px)); border-radius: var(--uxp-tondo) var(--uxp-tondo) 0 0; margin: 0; }
+.is-phone .modal-container.mod-dim .modal.ux-centrale-casa { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-width: 100%; max-height: min(80vh, calc(100vh - var(--safe-area-inset-top, 0px) - 16px)); border-radius: var(--uxp-tondo) var(--uxp-tondo) 0 0; margin: 0; }
+.is-phone .ux-centrale-piede { padding-bottom: calc(12px + var(--safe-area-inset-bottom, 0px)); }
+.ux-centrale:focus { outline: none; }
 body {
   --uxp-fondo: #1e1e1e; --uxp-bordo: #4a4a4a; --uxp-barra: #333; --uxp-nome: color-mix(in srgb, var(--text-muted) 82%, #333); --uxp-ombra: 0 8px 28px rgba(0, 0, 0, 0.45);
   --uxp-titolo: var(--text-accent); --uxp-avviso: #f0c27a;
@@ -1933,7 +1935,7 @@ body.theme-light .icl-nebbia { --icl-nebbia-tema: #ffffff; }
   padding: 0.3rem;
 }
 .icl-radice-nota {
-  --icl-radice-qui: calc(var(--icl-radice-misura, 1) * var(--icl-radice-grande, 1));
+  --icl-radice-qui: var(--icl-radice-grande, 1);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -2806,7 +2808,7 @@ body.theme-light .icl-modi { --icl-nomi-suo: var(--cartelle-testo-chiaro); }
   --icl-grigio: color-mix(in srgb, var(--text-normal) 10%, var(--background-secondary));
   --icl-grigio-bordo: color-mix(in srgb, var(--text-normal) 25%, var(--background-secondary));
   --icl-riga: max(calc(var(--icl-righe-nomi, 13px) * 1.85), var(--icl-dito, 0px));
-  --icl-riga-sciolta: calc(36px * var(--icl-radice-misura, 1) * max(1, var(--icl-radice-grande, 1)));
+  --icl-riga-sciolta: calc(36px * max(1, var(--icl-radice-grande, 1)));
 }
 body.is-mobile .icl-modi { --icl-dito: 36px; --icl-due-alta: 40px; }
 .icl-modi, .icl-modi .icl-tinta { --icl-ins-linee: oklch(from var(--icl-tinta) 0.52 calc(0.085 * min(1, c / 0.03)) h); }
@@ -2879,7 +2881,7 @@ body.theme-light :is(.icl-modi, .icl-modi .icl-tinta) { --icl-ins-linee: oklch(f
 .icl-rub-vuota { color: var(--icl-ins-scritta); font-size: var(--icl-rub-testo, 12px); opacity: 0.75; }
 .icl-rub-riga.e-casa > .icl-rub-box { flex-flow: column nowrap; align-content: stretch; justify-content: center; gap: 0; padding: 0; border-color: var(--icl-grigio-bordo); background: color-mix(in srgb, var(--text-normal) 7%, var(--background-secondary)); }
 .icl-pannello.icl-modo-rubrica .icl-rub-box > .icl-radice-elenco { gap: 0; min-height: 0; }
-.icl-pannello.icl-modo-rubrica .icl-rub-box > .icl-radice-elenco > .icl-radice-nota { min-height: var(--icl-rub-nota, 24px); padding: 0 10px; border: none; border-radius: 0; font-size: calc(var(--icl-lv2-nomi, 13px) * var(--icl-radice-misura, 1)); white-space: nowrap; }
+.icl-pannello.icl-modo-rubrica .icl-rub-box > .icl-radice-elenco > .icl-radice-nota { min-height: var(--icl-rub-nota, 24px); padding: 0 10px; border: none; border-radius: 0; font-size: var(--icl-lv2-nomi, 13px); white-space: nowrap; }
 .icl-modo-rubrica .icl-rub-box > .icl-radice-elenco > .icl-radice-nota:not(.is-attivo):not(:hover) { background: none; }
 .icl-modo-rubrica .icl-radice-nome { overflow: hidden; text-overflow: ellipsis; }
 .icl-rub-colonna { display: flex; flex-direction: column; gap: 3px; flex: 0 0 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
@@ -8762,6 +8764,7 @@ body.is-phone .pdj-g { --uxp-tasto-alto: 44px; --uxp-riga: 50px; }
 .pdj-editore-corpo > .pdj-voce:first-child { margin-top: var(--size-4-2); }
 .pdj-g .pdj-editore-corpo .setting-item.pdj-aggiungi:not(.setting-item-heading) { padding: var(--size-4-2) 0 0; }
 .pdj-g .pdj-editore-corpo .setting-item.pdj-aggiungi:not(.setting-item-heading)::before { content: none; }
+.pdj-aggiungi-sopra { padding-bottom: var(--size-4-3); }
 .pdj-voce { border-top: 1px solid var(--background-modifier-border); }
 .pdj-voce > .pdj-voce-testa { min-height: 44px; border: none; cursor: pointer; }
 .pdj-voce.e-spenta > .pdj-voce-testa .setting-item-name { color: var(--text-muted); }
