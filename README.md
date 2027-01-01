@@ -13,7 +13,7 @@ Un plugin per [Obsidian](https://obsidian.md) con tante migliorie in uno solo, p
 - **Immagini**: griglie, visore, disegno sopra alle immagini.
 - **Icone e simboli**: per file e cartelle, e dentro al testo.
 - **Scrittura**: colori, sottolineato, apice e pedice, maiuscole, citazioni, link col titolo della pagina.
-- **Telefono e tablet**: bottoni mobili, zoom con due dita, modalità e-reader.
+- **Telefono e tablet**: pulsanti rapidi in fondo allo schermo, zoom con due dita, modalità e-reader.
 
 Ogni parte si regola dalle impostazioni del plugin.
 
@@ -21,7 +21,7 @@ Ogni parte si regola dalle impostazioni del plugin.
 
 Il plugin parte con un aspetto già fatto. In **Impostazioni › Orpelli multifunzione › Interfaccia**:
 
-- **Salva il mio aspetto** crea una nota con tutte le tue scelte, da portare in un altro vault o da mandare a qualcuno. I nomi di cartelle, tag e note non ci sono; ci restano le parole dei titoli e delle linguette a cui hai dato un colore, e i tuoi tipi di callout.
+- **Salva il mio aspetto** crea una nota con tutte le tue scelte, da portare in un altro vault o da mandare a qualcuno. I nomi di cartelle, tag e note non ci sono; ci restano le parole dei titoli e delle linguette a cui hai dato un colore, i tuoi tipi di callout e le proprietà che hai messo attorno al titolo delle note.
 - **Usa un aspetto salvato** ne prende uno: quello di partenza, una di quelle note o un file. Con «Com'era prima» torni indietro.
 
 La prima volta ti chiede se cambiare anche qualcosa di Obsidian (colore principale, grandezza del testo, barre di Android): decidi tu riga per riga.
