@@ -9,7 +9,7 @@ function pdjApriScheda(id, pagina) {
   const S = window.app.setting, u = window.app.plugins.plugins["orpelli-multifunzione"];
   return u && u.moduli && u.moduli[id] ? u.apriScheda(id, pagina) : S.openTabById(id);
 }
-const PDJ_RIGHE = [[16,"pezzi-comuni"],[3065,"pannelli-pazzi"],[12492,"android-tools"],[16247,"icone-lucide"],[17491,"mirino"],[17854,"immagini-grigliate"],[21493,"funzioni-mistiche"],[24899,"interfaccia-nutellosa"],[31785,"blocchi-speciali"],[44751,"cornici-modulari"],[46250,"orpelli-multifunzione"]];
+const PDJ_RIGHE = [[16,"pezzi-comuni"],[3067,"pannelli-pazzi"],[12495,"android-tools"],[16250,"icone-lucide"],[17494,"mirino"],[17857,"immagini-grigliate"],[21493,"funzioni-mistiche"],[24899,"interfaccia-nutellosa"],[31785,"blocchi-speciali"],[44755,"cornici-modulari"],[46254,"orpelli-multifunzione"]];
 function pdjPila(pila) {
   return String(pila).replace(/plugin:orpelli-multifunzione:(\d+)/g, (_, n) => "plugin:" + PDJ_RIGHE.reduce((di, [da, id]) => (da <= n ? id : di), "orpelli-multifunzione") + ":" + n);
 }
@@ -214,22 +214,23 @@ function uxTastiera(vista = window) {
   const h = vista.innerHeight, vv = vista.visualViewport, alta = Math.max(0, parseFloat(vista.getComputedStyle(vista.document.body).getPropertyValue('--keyboard-height')) || 0);
   return Math.max(alta, vv && vv.height > 0 && vv.height < h - 1 ? h - vv.height - vv.offsetTop : 0);
 }
-function uxBarreSotto(vista = window) {
+function uxBarreSotto(vista = window, quali = '.mobile-toolbar, .mobile-navbar', salgono = []) {
   try {
     const h = vista.innerHeight;
     let giu = h - uxTastiera(vista);
-    for (const bar of vista.document.querySelectorAll('.mobile-toolbar, .mobile-navbar')) {
+    for (const bar of vista.document.querySelectorAll(quali)) {
+      if ([...salgono].some((x) => bar.contains(x))) continue;
       const q = bar.getBoundingClientRect();
       if (q.height > 0 && q.width > 0 && q.top > h / 2 && q.top < h) giu = Math.min(giu, q.top);
     }
     return Math.max(0, Math.round(h - giu));
   } catch (_) { return 0; }
 }
-function uxSpazio(vista = window, chi = 'finestra') {
+function uxSpazio(vista = window, chi = 'finestra', salgono = []) {
   const titolo = vista.document.querySelector('.titlebar')?.getBoundingClientRect().height || 0;
   const largo = vista.innerWidth, alto = vista.innerHeight, barre = uxBarreSotto(vista), stile = vista.getComputedStyle(vista.document.body);
   const barra = (lato) => parseFloat(stile.getPropertyValue('--safe-area-inset-' + lato)) || 0;
-  if (chi === 'fondo') return { sx: 0, su: barra('top') + 8, dx: largo, giu: uxTastiera(vista) ? alto - barre : alto, largo, alto, barra: barra('bottom') };
+  if (chi === 'fondo') return { sx: 0, su: barra('top') + 8, dx: largo, giu: alto - uxBarreSotto(vista, '.mobile-toolbar', salgono), largo, alto, barra: barra('bottom') };
   const m = { sx: 8, su: Math.max(barra('top'), titolo) + 8, dx: largo - 8, giu: alto - Math.max(barra('bottom'), barre) - 8 };
   const f = uxDispositivo(vista) === 'telefono' ? { sx: 0, su: barra('top') + 4, dx: largo - 24, giu: alto - Math.max(barra('bottom') + 48, barre + 4) }
     : { sx: 8, su: titolo + 8, dx: largo - 8, giu: alto - Math.max(8, barre + 4) };
@@ -691,7 +692,7 @@ function uxfDito(casa, f) {
 }
 function uxfAssesta(f) {
   if (!f.fila.length) return;
-  const s = uxSpazio(f.vista, 'fondo'), era = f.coperto, saliva = uxfLimite(f), scivola = f.k > 0 && !f.esce && f.fondo === s.giu, cosa = uxfCosa(f);
+  const s = uxSpazio(f.vista, 'fondo', f.salgono), era = f.coperto, saliva = uxfLimite(f), scivola = f.k > 0 && !f.esce && f.fondo === s.giu, cosa = uxfCosa(f);
   f.fondo = s.giu; f.spazio = Math.floor(s.giu - s.su); f.sopra = uxfSopra(f);
   f.perLaCosa ??= cosa ? Math.min(Math.ceil(cosa.su + Math.min(cosa.fondo - cosa.cima, s.alto * UX_FOGLIO.cosa) + (cosa.stacco || UX_FOGLIO.stacco) - s.su), f.k === 1 ? f.spazio - era : Infinity) : 0;
   f.tetto = Math.max(f.spazio - Math.max(f.sopra, f.perLaCosa), Math.min(f.spazio, Math.floor(s.alto * UX_FOGLIO.minimo)));
@@ -2987,7 +2988,7 @@ function uxTrascinaElenco({ app, presa, riga = presa, elenco, sorelle, fatto }) 
 function uxTrascinaGesto({ app, presa, vale = () => true, pronta = () => {}, inizia, muovi, fine, subito = false, tocco = () => {} }) {
   let doc, vista;
   const qui = () => { doc = presa.ownerDocument; vista = doc.defaultView; };
-  let x0 = 0, y0 = 0, volo = false, annullato = false, togliEsc = null, rilascio = 0, dito = null;
+  let x0 = 0, y0 = 0, volo = false, annullato = false, togliEsc = null, rilascio = 0, dito = null, ditoGiu = false;
   const lontano = (x, y) => Math.hypot(x - x0, y - y0);
   const chiudi = (posa) => {
     if (!volo) return;
@@ -3004,7 +3005,7 @@ function uxTrascinaGesto({ app, presa, vale = () => true, pronta = () => {}, ini
   presa.addEventListener("pointerdown", (e) => {
     if ((e.pointerType === "touch" && !subito) || e.button !== 0 || !vale(e)) return;
     qui();
-    if (subito) e.preventDefault();
+    if (subito) { e.preventDefault(); ditoGiu = e.pointerType === "touch"; }
     x0 = e.clientX; y0 = e.clientY; annullato = false;
     const suo = (f) => (ev) => { if (ev.pointerId === e.pointerId) f(ev); };
     const su = suo((ev) => {
@@ -3013,7 +3014,7 @@ function uxTrascinaGesto({ app, presa, vale = () => true, pronta = () => {}, ini
       ev.preventDefault(); vai(ev.clientX, ev.clientY);
     });
     const via = suo((ev) => {
-      giu();
+      giu(); ditoGiu = false;
       const fermo = !volo && !annullato;
       if (volo) ev.preventDefault();
       lascia(ev.type === "pointerup");
@@ -3023,6 +3024,7 @@ function uxTrascinaGesto({ app, presa, vale = () => true, pronta = () => {}, ini
     const giu = () => { for (const [nome, f] of Object.entries(ascolti)) doc.removeEventListener(nome, f, true); };
     for (const [nome, f] of Object.entries(ascolti)) doc.addEventListener(nome, f, true);
   });
+  if (subito) presa.addEventListener("contextmenu", (e) => { if (ditoGiu) { e.preventDefault(); e.stopPropagation(); } });
   if (subito) return { appena: () => Date.now() - rilascio < 400 };
   const menuAperti = () => [...doc.querySelectorAll(".menu, .ux-finestrella")];
   const lasciaDito = (posa) => { if (dito) { vista.clearTimeout(dito.t); dito = null; pronta(false); } lascia(posa); };
@@ -3061,7 +3063,7 @@ function uxTenuta(el, apri, vale = () => true) {
   return { lascia, appena: () => { const era = aperto; aperto = false; return era; } };
 }
 const PDJ_MODULI = [
-{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.203","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.204","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
 const {
   Plugin,
   ItemView,
@@ -5033,7 +5035,7 @@ class PannelloOutline extends PannelloBase {
     return this.chiusi.get(path);
   }
   disegnaAlbero(albero, file, { titoli, conColori }) {
-    const chiusi = this.insiemeChiusi(file.path);
+    const chiusi = this.insiemeChiusi(file.path), libreria = this.plugin.libreriaIcone();
     const pila = [{ livello: 0, contenitore: albero }];
     for (const [i, t] of titoli.entries()) {
       const haFigli = titoli[i + 1]?.livello > t.livello;
@@ -5060,7 +5062,8 @@ class PannelloOutline extends PannelloBase {
       } else {
         testa.addClass("e-foglia");
       }
-      testa.createDiv({ cls: "pp-outline-testo", text: t.titolo });
+      const scritta = testa.createDiv({ cls: "pp-outline-testo", text: t.titolo });
+      if (t.titolo.includes(":") && libreria && libreria.settings.iconeNelTesto !== false) libreria.disegnaIconeInLettura(scritta);
       testa.addEventListener("click", (e) => {
         e.preventDefault();
         void this.saltaA(file, t.riga);
@@ -17850,7 +17853,7 @@ module.exports = class MirinoPlugin extends Plugin {
   }
 };
 } },
-{ id: "immagini-grigliate", manifest: {"id":"immagini-grigliate","name":"🖼️ Immagini grigliate","version":"0.19.206","minAppVersion":"1.4.0","author":"Jengisss","description":"Le immagini dello stesso paragrafo in griglia (senza tagli, con le misure scritte nel link), le didascalie dal testo del link scrivibili sotto all'immagine, la finestrella dei comandi in editing (anche negli editor speciali di Blocchi speciali), il trascinamento delle immagini, la rinomina automatica di quello che incolli. Progetto: PROGETTO-IMMAGINI.md.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "immagini-grigliate", manifest: {"id":"immagini-grigliate","name":"🖼️ Immagini grigliate","version":"0.19.207","minAppVersion":"1.4.0","author":"Jengisss","description":"Le immagini dello stesso paragrafo in griglia (senza tagli, con le misure scritte nel link), le didascalie dal testo del link scrivibili sotto all'immagine, la finestrella dei comandi in editing (anche negli editor speciali di Blocchi speciali), il trascinamento delle immagini, la rinomina automatica di quello che incolli. Progetto: PROGETTO-IMMAGINI.md.","isDesktopOnly":false}, avvia: function (module, exports) {
 "use strict";
 const { Plugin, Modal, MarkdownView, Platform, TFile, TFolder, normalizePath, setIcon, editorInfoField, editorLivePreviewField } = require("obsidian");
 const IMG_DERIVATI = [
@@ -18452,7 +18455,7 @@ class FoglioDaDisegno {
   ricorda() { try { this.app.saveLocalStorage(ANN_LOCALE, { attrezzo: this.attrezzo === "gomma" ? (this._primaDellaGomma || "penna") : this.attrezzo, colore: this.colore, spessore: this.spessore, opacita: this.opacita, gommaModo: this.gommaModo, gommaRaggio: this.gommaRaggio, forma: this.forma, piena: this.piena, evidRetta: this.evidRetta, testoPx: this.testoPx, livelliAperti: !!this.livelliAperti, livelliLarga: this.livelliLarga, livelliFondo: this.livelliFondo }); } catch (_) {} }
   apri(doc) {
     const win = doc.defaultView || window; this.doc = doc; this.win = win;
-    const L = this.el = doc.body.createDiv({ cls: "img-foglio" });
+    const L = this.el = doc.body.createDiv({ cls: "img-foglio", attr: { "data-pizzico-suo": "" } });
     this.bordi = {}; this.maniglie = {};
     for (const k of ANN_BORDI) {
       this.bordi[k] = L.createDiv({ cls: "img-foglio-bordo", attr: { "data-bordo": k } });
@@ -20547,9 +20550,6 @@ module.exports = class ImmaginiGrigliatePlugin extends Plugin {
       embed._imgDove = dove; embed._imgCm = cm;
       this.registraImmagine(embed);
       const gesti = []; const su = (ev, fn, opt) => { embed.addEventListener(ev, fn, opt); gesti.push([ev, fn, opt]); };
-      let attesa = null; const annulla = () => { if (attesa) { window.clearTimeout(attesa); attesa = null; } };
-      su("touchstart", () => { annulla(); attesa = window.setTimeout(() => { attesa = null; this.apriPannello(cm, dove(), embed.querySelector(":scope > .img-tasto") || embed); }, 550); }, { passive: true });
-      for (const ev of ["touchend", "touchcancel", "touchmove"]) su(ev, annulla, { passive: true });
       if (!Platform.isMobile) su("dblclick", (e) => { const d = e.target.closest(".img-didascalia"); if (!d || d.classList.contains("img-suggerimento")) return; e.preventDefault(); e.stopPropagation(); this.apriCampoDidascalia(embed, cm, dove, d.textContent); });
       if (!embed.closest(".img-griglia-editing")) su("click", (e) => { const img = e.target.closest("img"); if (e.button !== 0 || !img) return; e.preventDefault(); e.stopPropagation(); if (!this.apriVisore(img)) this.apriVisoreBase(cm, img); });
       if (embed.closest(".cm-callout") && !embed.closest(".img-griglia-editing")) su("pointerdown", (e) => this.preparaTrascino(e));
@@ -31781,7 +31781,7 @@ function nutLkNelTesto(lk) {
   }, { decorations: (p) => p.decorations }));
 }
 } },
-{ id: "blocchi-speciali", manifest: {"id":"blocchi-speciali","name":"✨ Blocchi speciali","version":"1.70.1","minAppVersion":"1.8.0","author":"Jengisss","description":"Blocchi Markdown interattivi a linguette e tabelle modificabili visivamente in Live Preview.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "blocchi-speciali", manifest: {"id":"blocchi-speciali","name":"✨ Blocchi speciali","version":"1.70.2","minAppVersion":"1.8.0","author":"Jengisss","description":"Blocchi Markdown interattivi a linguette e tabelle modificabili visivamente in Live Preview.","isDesktopOnly":false}, avvia: function (module, exports) {
 const {
   MarkdownRenderer,
   MarkdownRenderChild,
@@ -44105,9 +44105,12 @@ class BlocchiSpecialiPlugin extends Plugin {
         else riga.style.minHeight = prima;
       });
     };
+    let ditoSuLinea = false;
+    root.addEventListener("pointerdown", () => { ditoSuLinea = false; }, true);
     const prendeLaLinea = (event) => {
       const maniglia = event.target.closest?.(LINEE);
       if (!maniglia) return false;
+      ditoSuLinea = event.pointerType === "touch";
       this.conTenutaSulTouch(event, maniglia, () => {
         if (event.button) return;
         event.preventDefault(); event.stopPropagation();
@@ -44141,6 +44144,7 @@ class BlocchiSpecialiPlugin extends Plugin {
     for (const casa of presaRighe) riordina("row", casa);
     striscia.addEventListener("pointerdown", prendeLaLinea);
     root.addEventListener("contextmenu", (event) => {
+      if (ditoSuLinea) { event.preventDefault(); event.stopPropagation(); return; }
       const puntini = event.target.closest?.(".bs-table-row-selector, .bs-table-col-selector");
       if (!puntini || (Platform.isMobile && this._puntatore !== "mouse")) return;
       event.preventDefault(); event.stopPropagation();
@@ -46248,7 +46252,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.3.2",
+ "versione": "1.3.3",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,
