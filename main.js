@@ -24840,7 +24840,7 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
   }
 };
 } },
-{ id: "interfaccia-nutellosa", manifest: {"id":"interfaccia-nutellosa","name":"🍫 Interfaccia nutellosa","version":"0.24.36","minAppVersion":"1.8.0","author":"Jengisss","description":"L'interfaccia di Obsidian più semplice e pulita possibile. Oggi: il Cubotto, l'editor dentro ai blocchi (celle, linguette, callout), che gli altri plugin richiamano; e le proprietà nascoste in cima alle note mentre scrivi.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "interfaccia-nutellosa", manifest: {"id":"interfaccia-nutellosa","name":"🍫 Interfaccia nutellosa","version":"0.24.37","minAppVersion":"1.8.0","author":"Jengisss","description":"L'interfaccia di Obsidian più semplice e pulita possibile. Oggi: il Cubotto, l'editor dentro ai blocchi (celle, linguette, callout), che gli altri plugin richiamano; e le proprietà nascoste in cima alle note mentre scrivi.","isDesktopOnly":false}, avvia: function (module, exports) {
 const { Plugin, Scope, ItemView, MarkdownView, Menu, Platform, getAllTags, getIcon, setIcon } = require("obsidian");
 let NUT_LIVE = null;
 try { NUT_LIVE = require("obsidian").editorLivePreviewField; } catch (_) { NUT_LIVE = null; }
@@ -46171,7 +46171,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.2.1",
+ "versione": "1.2.2",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,

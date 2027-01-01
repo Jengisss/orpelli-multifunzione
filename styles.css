@@ -5386,8 +5386,8 @@ body:where(.orp-link-peso-grassetto) { --link-weight: 700; }
 }
 :where(body.orp-link-sotto-cornice)
   :is(.markdown-rendered a.internal-link:not(.is-unresolved), .markdown-source-view.mod-cm6 .cm-hmd-internal-link > :is(.cm-underline, .nut-lk), .markdown-source-view.mod-cm6:not(.is-live-preview) .cm-hmd-internal-link:not(:has(> .nut-lk), .cm-link-alias-pipe)),
-:where(body.orp-link-nuovaSotto-cornice) .markdown-rendered a.internal-link.is-unresolved:not(:hover),
-:where(body.orp-link-nuovaSopra-cornice) .markdown-rendered a.internal-link.is-unresolved:hover {
+:where(body.orp-link-nuovaSotto-cornice) :is(.markdown-rendered a.internal-link, .cm-hmd-internal-link > span).is-unresolved:not(:hover),
+:where(body.orp-link-nuovaSopra-cornice) :is(.markdown-rendered a.internal-link, .cm-hmd-internal-link > span).is-unresolved:hover {
   outline: var(--orp-link-spessore, 1.5px) solid var(--orp-link-velo);
   outline-offset: 1px;
   border-radius: 4px;
@@ -5421,18 +5421,18 @@ body:where(.orp-link-peso-grassetto) { --link-weight: 700; }
 :where(body.orp-link) .markdown-source-view.mod-cm6 :is(.cm-hmd-internal-link:hover > .cm-underline, .cm-hmd-internal-link:hover > .nut-lk) { filter: brightness(1.3); }
 :where(body.orp-link) .markdown-source-view.mod-cm6:not(.is-live-preview) .cm-hmd-internal-link:not(:has(> .nut-lk), .cm-link-alias-pipe):hover { filter: brightness(1.3); }
 :where(body.orp-link) .markdown-rendered a.internal-link:hover { filter: none; }
-:where(body.orp-link) .markdown-rendered a.internal-link.is-unresolved { color: var(--orp-link-nuova); opacity: var(--orp-link-nuovaForza, 80%); filter: brightness(var(--orp-link-nuovaForza, 80%)); }
-:where(body.orp-link) .markdown-rendered a.internal-link.is-unresolved:hover { color: var(--orp-link-nuova); opacity: 1; filter: brightness(var(--orp-link-nuovaForza, 80%)); }
+:where(body.orp-link) :is(.markdown-rendered a.internal-link, .cm-hmd-internal-link > span).is-unresolved { --link-unresolved-color: var(--orp-link-nuova); color: var(--orp-link-nuova); opacity: var(--orp-link-nuovaForza, 80%); filter: brightness(var(--orp-link-nuovaForza, 80%)); }
+:where(body.orp-link) :is(.markdown-rendered a.internal-link, .cm-hmd-internal-link > span).is-unresolved:hover { color: var(--orp-link-nuova); opacity: 1; filter: brightness(var(--orp-link-nuovaForza, 80%)); }
 :where(body.orp-link-nuovaSotto-trattini) { --orp-link-nuovo: var(--orp-link-trattini); }
 :where(body.orp-link-nuovaSotto-puntini) { --orp-link-nuovo: var(--orp-link-puntini); }
 :where(body.orp-link-nuovaSotto-evidenziatore) { --orp-link-nuovo: var(--orp-link-evidenziatore); }
 :where(body.orp-link-nuovaSotto-sfondo) { --orp-link-nuovo: var(--orp-link-sfondo); }
-:where(body:is(.orp-link-nuovaSotto-trattini, .orp-link-nuovaSotto-puntini, .orp-link-nuovaSotto-evidenziatore, .orp-link-nuovaSotto-sfondo)) .markdown-rendered a.internal-link.is-unresolved:not(:hover) { background: var(--orp-link-nuovo) var(--nut-lk-f, transparent); }
+:where(body:is(.orp-link-nuovaSotto-trattini, .orp-link-nuovaSotto-puntini, .orp-link-nuovaSotto-evidenziatore, .orp-link-nuovaSotto-sfondo)) :is(.markdown-rendered a.internal-link, .cm-hmd-internal-link > span).is-unresolved:not(:hover) { background: var(--orp-link-nuovo) var(--nut-lk-f, transparent); }
 :where(body.orp-link-nuovaSopra-ondulata) { --orp-link-filo: wavy; }
 :where(body.orp-link-nuovaSopra-puntini) { --orp-link-filo: dotted; }
 :where(body.orp-link-nuovaSopra-trattini) { --orp-link-filo: dashed; }
-:where(body.orp-link-nuovaSotto-ondulata) .markdown-rendered a.internal-link.is-unresolved:not(:hover) { text-decoration: underline wavy var(--orp-link-spessore, 1.5px) var(--orp-link-velo); text-underline-offset: var(--orp-link-distanza, 1px); }
-:where(body:is(.orp-link-nuovaSopra-ondulata, .orp-link-nuovaSopra-puntini, .orp-link-nuovaSopra-trattini, .orp-link-nuovaSopra-sottolineatura)) .markdown-rendered a.internal-link.is-unresolved:hover { text-decoration: underline var(--orp-link-filo, solid) var(--orp-link-spessore, 1.5px) var(--orp-link-velo); text-underline-offset: var(--orp-link-distanza, 1px); }
+:where(body.orp-link-nuovaSotto-ondulata) :is(.markdown-rendered a.internal-link, .cm-hmd-internal-link > span).is-unresolved:not(:hover) { text-decoration: underline wavy var(--orp-link-spessore, 1.5px) var(--orp-link-velo); text-underline-offset: var(--orp-link-distanza, 1px); }
+:where(body:is(.orp-link-nuovaSopra-ondulata, .orp-link-nuovaSopra-puntini, .orp-link-nuovaSopra-trattini, .orp-link-nuovaSopra-sottolineatura)) :is(.markdown-rendered a.internal-link, .cm-hmd-internal-link > span).is-unresolved:hover { text-decoration: underline var(--orp-link-filo, solid) var(--orp-link-spessore, 1.5px) var(--orp-link-velo); text-underline-offset: var(--orp-link-distanza, 1px); }
 body.theme-light:where(.orp-liste) { --orp-liste-1: var(--orp-liste-colori-1-chiaro, #5b46b8); --orp-liste-2: var(--orp-liste-colori-2-chiaro, #1f5576); --orp-liste-3: var(--orp-liste-colori-3-chiaro, #644986); --orp-liste-4: var(--orp-liste-colori-4-chiaro, #93543b); --orp-liste-5: var(--orp-liste-colori-5-chiaro, #2f6b39); --orp-liste-6: var(--orp-liste-colori-6-chiaro, #7d6a24); --orp-liste-7: var(--orp-liste-colori-7-chiaro, #2b7f7f); --orp-liste-8: var(--orp-liste-colori-8-chiaro, #a8508f); --orp-liste-9: var(--orp-liste-colori-9-chiaro, #3f76b5); --orp-liste-10: var(--orp-liste-colori-10-chiaro, #6f6f6f); }
 body.theme-dark:where(.orp-liste) { --orp-liste-1: var(--orp-liste-colori-1-scuro, #6854c1); --orp-liste-2: var(--orp-liste-colori-2-scuro, #3f86b3); --orp-liste-3: var(--orp-liste-colori-3-scuro, #9b7bc4); --orp-liste-4: var(--orp-liste-colori-4-scuro, #c98363); --orp-liste-5: var(--orp-liste-colori-5-scuro, #468b50); --orp-liste-6: var(--orp-liste-colori-6-scuro, #a38c35); --orp-liste-7: var(--orp-liste-colori-7-scuro, #3aa6a6); --orp-liste-8: var(--orp-liste-colori-8-scuro, #c96eb7); --orp-liste-9: var(--orp-liste-colori-9-scuro, #6196d6); --orp-liste-10: var(--orp-liste-colori-10-scuro, #9a9a9a); }
 body:where(.orp-liste) { --indentation-guide-width: var(--orp-liste-spessore, 1px); --indentation-guide-width-active: 3px; }
