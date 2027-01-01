@@ -9,7 +9,7 @@ function pdjApriScheda(id, pagina) {
   const S = window.app.setting, u = window.app.plugins.plugins["orpelli-multifunzione"];
   return u && u.moduli && u.moduli[id] ? u.apriScheda(id, pagina) : S.openTabById(id);
 }
-const PDJ_RIGHE = [[16,"pezzi-comuni"],[3025,"pannelli-pazzi"],[12395,"android-tools"],[16150,"icone-lucide"],[17394,"mirino"],[17757,"immagini-grigliate"],[21396,"funzioni-mistiche"],[24844,"interfaccia-nutellosa"],[31730,"blocchi-speciali"],[44691,"cornici-modulari"],[46173,"orpelli-multifunzione"]];
+const PDJ_RIGHE = [[16,"pezzi-comuni"],[3025,"pannelli-pazzi"],[12396,"android-tools"],[16151,"icone-lucide"],[17395,"mirino"],[17758,"immagini-grigliate"],[21397,"funzioni-mistiche"],[24845,"interfaccia-nutellosa"],[31731,"blocchi-speciali"],[44692,"cornici-modulari"],[46174,"orpelli-multifunzione"]];
 function pdjPila(pila) {
   return String(pila).replace(/plugin:orpelli-multifunzione:(\d+)/g, (_, n) => "plugin:" + PDJ_RIGHE.reduce((di, [da, id]) => (da <= n ? id : di), "orpelli-multifunzione") + ":" + n);
 }
@@ -3021,7 +3021,7 @@ function uxTenuta(el, apri) {
   return { lascia, appena: () => { const era = aperto; aperto = false; return era; } };
 }
 const PDJ_MODULI = [
-{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.201","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.202","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
 const {
   Plugin,
   ItemView,
@@ -8889,13 +8889,13 @@ class VistaCartellone extends PannelloBase {
     radice.style.setProperty("--icl-lv2-nomi", nomi + "px");
     radice.style.setProperty("--icl-lv2-grande", String(this.grande("-lv2")));
     radice.style.setProperty("--icl-righe-nomi", base * this.grande() + "px");
-    radice.style.setProperty("--icl-radice-grande", String(this.grande() / this.grande("-radice")));
+    radice.style.setProperty("--icl-radice-grande", String(this.grande("-root")));
     radice.style.setProperty("--icl-lv2-parola", this.plugin.parolaPiuLungaLv2(nomi, radice) + "px");
   }
   grande(parte = "-testo") { return super.grande(parte); }
   quantoZoom() {
     const cento = (parte) => Math.round(this.grande(parte) * 100) + " %";
-    return " (cartelle grandi " + cento("-lv2") + ", note " + cento("-testo") + ")";
+    return " (cartelle grandi " + cento("-lv2") + ", note " + cento("-testo") + ", note fuori dalle cartelle " + cento("-root") + ")";
   }
   pizzicoDi(parte) {
     if (parte) return super.pizzicoDi(parte);
@@ -8904,7 +8904,8 @@ class VistaCartellone extends PannelloBase {
   pizzicoNelPunto(x, y) {
     const sotto = this.contentEl.ownerDocument.elementFromPoint(x, y), griglia = this.zonaLv2?.isConnected ? this.zonaLv2.querySelector(":scope > .icl-lv2-griglia") : null;
     const suiPulsantoni = this.zonaGrandi ? this.zonaGrandi.contains(sotto) : griglia && (this.zonaLv2.contains(sotto) || !this.elenco?.isConnected);
-    const chi = super.pizzicoDi(suiPulsantoni ? "-lv2" : "-testo"), pezzo = sotto?.closest?.("[data-percorso]"), era = pezzo?.getBoundingClientRect();
+    const nelRoot = sotto?.closest(".icl-radice-elenco") || (!sotto?.closest(".icl-cart-titolo, .icl-file") && this.elenco?.querySelector(".icl-radice-nota") && !this.elenco.querySelector(".icl-cart-titolo, .icl-file"));
+    const chi = super.pizzicoDi(suiPulsantoni ? "-lv2" : nelRoot ? "-root" : "-testo"), pezzo = sotto?.closest?.("[data-percorso]"), era = pezzo?.getBoundingClientRect();
     if (!era?.height) return chi;
     const quota = (y - era.top) / era.height;
     return { ...chi, metti: (g) => { chi.metti(g); this.tieniSottoAlleDita(pezzo, quota, y); } };
@@ -10938,8 +10939,8 @@ module.exports = class PannelliPazziPlugin extends Plugin {
   }
   grandezzeLette(lette) {
     if (!lette || typeof lette !== "object") return {};
-    const { [TIPO_PANNELLO]: una, ...altre } = lette;
-    return una ? { [TIPO_PANNELLO + "-lv2"]: una, [TIPO_PANNELLO + "-testo"]: una, [TIPO_PANNELLO + "-radice"]: una, ...altre } : altre;
+    const { [TIPO_PANNELLO]: una, [TIPO_PANNELLO + "-radice"]: _, ...altre } = lette;
+    return una ? { [TIPO_PANNELLO + "-lv2"]: una, [TIPO_PANNELLO + "-testo"]: una, ...altre } : altre;
   }
   salvaLocale() {
     try { this.app.saveLocalStorage(PP_CHIAVE_LOCALE, this.locale); } catch (e) { console.error("Pannelli pazzi · magazzino", e); }
@@ -46171,7 +46172,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.2.2",
+ "versione": "1.2.3",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,
