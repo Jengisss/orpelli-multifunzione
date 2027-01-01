@@ -46290,7 +46290,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.3.0",
+ "versione": "1.3.1",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,
@@ -50486,7 +50486,7 @@ function pdjDisegnaTestata(casa, P, scheda) {
         if (!posa || !dove || (dove === "via" && voce.dove === "via")) return;
         if (dove !== "via") pdjServeAllaTesta(P, id, scheda);
         pdjSpostaTesta(P, id, dove, prima, scheda);
-        scheda.refreshDomState();
+        scheda.update();
         pdjRidisegna(scheda);
       } });
     el.addEventListener("click", (e) => { e.preventDefault(); if (!gesto.appena()) apri(id); });

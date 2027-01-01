@@ -8845,7 +8845,7 @@ body.is-phone .pdj-g { --uxp-tasto-alto: 44px; --uxp-riga: 50px; }
 .pdj-voce > .pdj-voce-corpo { margin-bottom: var(--size-4-2); padding-inline-start: var(--size-4-3); border-inline-start: 2px solid color-mix(in srgb, var(--pdj-c) 45%, transparent); }
 .pdj-pallino { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--text-faint); vertical-align: -2px; }
 .setting-item > .pdj-segno { display: inline-flex; align-items: center; flex: none; gap: 3px; margin-inline-end: var(--size-4-2); }
-.is-mobile .setting-item > .pdj-segno { margin-inline-end: -8px; }
+.is-phone .setting-item > .pdj-segno { margin-inline-end: -8px; }
 .pdj-segno-colore { width: 14px; height: 14px; border-radius: 50%; background: var(--pdj-segno); box-shadow: inset 0 0 0 1px var(--text-faint); }
 .pdj-segno-tasto { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 5px; background: var(--pdj-segno-fondo, transparent); color: var(--pdj-segno, var(--text-muted)); --icon-size: 13px; }
 .pdj-voce.e-chiuso > .pdj-voce-corpo { display: none; }
@@ -8923,7 +8923,8 @@ body.is-phone .pdj-g { --uxp-tasto-alto: 44px; --uxp-riga: 50px; }
 .modal .pdj-g .setting-item-control > .combobox-button { max-width: 100%; }
 body:not(.is-phone) .pdj-g .setting-item-control:has(> .combobox-button) { min-width: 0; max-width: 60%; }
 .modal .pdj-g .combobox-button .combobox-button-label .file-combobox-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.is-mobile .pdj-g .setting-item-control > input[type="color"] { width: 42px; height: 44px; margin: -6px -4px -6px -6px; padding: 6px 4px 6px 6px; }
+.modal .pdj-g .combobox-button .combobox-button-label .file-combobox-dir { flex: 0 1000 auto; min-width: 1.4em; overflow: hidden; text-overflow: ellipsis; }
+.is-mobile .pdj-g .setting-item-control > input[type="color"] { --vuoto: calc((40px - var(--uxp-pallino)) / 2); width: calc(var(--uxp-pallino) + 14px); height: 44px; margin: calc(-1 * var(--vuoto)) -4px calc(-1 * var(--vuoto)) -6px; padding: var(--vuoto) 4px var(--vuoto) 6px; }
 .is-mobile .pdj-g .setting-item-control > .clickable-icon { position: relative; }
 .is-mobile .pdj-g .setting-item:not(.pdj-condizione, .pdj-nome-solo) > .setting-item-control > .clickable-icon:not(.pdj-i-titolo)::before { content: ""; position: absolute; inset: -8px -4px; }
 .is-mobile .pdj-g .setting-item > .setting-item-control > .clickable-icon:first-child::before { inset-inline-start: -8px; }
