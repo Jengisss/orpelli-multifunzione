@@ -9,10 +9,6 @@ function pdjApriScheda(id, pagina) {
   const S = window.app.setting, u = window.app.plugins.plugins["orpelli-multifunzione"];
   return u && u.moduli && u.moduli[id] ? u.apriScheda(id, pagina) : S.openTabById(id);
 }
-const PDJ_RIGHE = [[16,"pezzi-comuni"],[3068,"pannelli-pazzi"],[12467,"android-tools"],[16222,"icone-lucide"],[17466,"mirino"],[17829,"immagini-grigliate"],[21465,"funzioni-mistiche"],[24871,"interfaccia-nutellosa"],[31757,"blocchi-speciali"],[44727,"cornici-modulari"],[46226,"orpelli-multifunzione"]];
-function pdjPila(pila) {
-  return String(pila).replace(/plugin:orpelli-multifunzione:(\d+)/g, (_, n) => "plugin:" + PDJ_RIGHE.reduce((di, [da, id]) => (da <= n ? id : di), "orpelli-multifunzione") + ":" + n);
-}
 function uxVistaDi(app, el) {
   let vista = null;
   app.workspace.iterateAllLeaves((l) => { if (l.view.containerEl.contains(el)) vista = l.view; });
@@ -1639,7 +1635,7 @@ function uxlIcona(dove, o = {}) {
     const simbolo = t.querySelector('.ux-tasto-simbolo');
     if (vede && !simbolo.querySelector('svg')) simbolo.setText(vede);
     require('obsidian').setIcon(t.createSpan({ cls: 'uxl-scegli-icona-freccia' }), 'chevron-down');
-    if (n) uxlTasto(g, { id: o.id + '-togli', icona: 'x', veste: 'icona', aiuto: "Togli l'icona", su: () => metti('') });
+    if (n) uxlTasto(g, { id: o.id + '-togli', icona: 'x', veste: 'icona', aiuto: "Elimina l'icona", su: () => metti('') });
   };
   const metti = (n) => { if (n !== ora && o.su(n) !== false) disegna(n); };
   disegna(String(o.icona || '').trim());
@@ -2451,7 +2447,7 @@ const UXM_VOCI = {
   "bs-menu-biblioteca": ["Biblioteca", "library"], "bs-menu-appunti": ["Bacheca degli appunti", "pin"],
   "footnote": ["Nota a piè di pagina", "file-signature"], "horizontal-rule": ["Linea orizzontale", "minus"], "math-block": ["Formula", "square-sigma"], "new-base": ["Nuova base", "layout-list"],
   "start-presentation": ["Avvia la presentazione", "monitor"], "publish-current-file": ["Pubblica", "send"],
-  "copy-image": ["Copia l'immagine", "copy"], "swap-file": ["Cambia l'immagine…", "arrow-left-right"], "remove-image": ["Togli l'immagine dalla nota", "image-minus"], "reset-size": ["Torna alla sua misura", "rotate-ccw"], "delete-image": ["Elimina l'immagine", "trash-2"],
+  "copy-image": ["Copia l'immagine", "copy"], "swap-file": ["Cambia l'immagine…", "arrow-left-right"], "remove-image": ["Elimina l'immagine dalla nota", "image-minus"], "reset-size": ["Torna alla sua misura", "rotate-ccw"], "delete-image": ["Elimina l'immagine", "trash-2"],
   "edit-block": ["Modifica il blocco", "pencil"], "edit-tag": ["Modifica il tag", "tag"],
 };
 const UXM_UGUALI = {
@@ -3064,7 +3060,7 @@ function uxTenuta(el, apri, vale = () => true) {
   return { lascia, appena: () => { const era = aperto; aperto = false; return era; } };
 }
 const PDJ_MODULI = [
-{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.205","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.206","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
 const {
   Plugin,
   ItemView,
@@ -3324,9 +3320,8 @@ function defaultSettings() {
 function defaultAssegnazioni() {
   return {
     icone: {},
-    regole: regolePredefinite(),
-    aspettoCartelle: { colore: "", misura: 20 },
-    aspettoFile: { colore: "", misura: 18 },
+    aspettoCartelle: { misura: 20 },
+    aspettoFile: { misura: 18 },
   };
 }
 function defaultProprietaSettings() {
@@ -3861,12 +3856,8 @@ function ensureSettingsShape(raw) {
     const a = next.assegnazioni;
     if (!a.icone || typeof a.icone !== "object") a.icone = {};
     delete a.cartelleAspetto;
-    if (!Array.isArray(a.regole)) a.regole = [];
-    a.regole.forEach((r) => { r.id ||= uid("regola"); });
-    const { aspettoCartelle, aspettoFile } = defaultAssegnazioni();
-    a.aspettoCartelle = Object.assign(aspettoCartelle, a.aspettoCartelle);
-    if (a.aspettoCartelle.colore === "#c7c7c7") a.aspettoCartelle.colore = "";
-    a.aspettoFile = Object.assign(aspettoFile, a.aspettoFile);
+    delete a.regole;
+    for (const [k, { misura }] of Object.entries({ aspettoCartelle: defaultAssegnazioni().aspettoCartelle, aspettoFile: defaultAssegnazioni().aspettoFile })) a[k] = { misura: Number(a[k]?.misura) || misura };
   }
   next.cartelloni = Object.assign(cartelloniDiPartenza(), raw.cartelloni);
   next.cartelle = Object.assign(coloriCartelleDiPartenza(), raw.cartelle);
@@ -6352,7 +6343,7 @@ class PannelloProprieta extends PannelloBase {
       }, sugg, testo),
       elimina: togli,
     });
-    if (this.inModifica.has(nome)) ppViaInModifica(el, tipo === "alias" ? "Togli questo alias" : tipo === "tag" ? "Togli questo tag" : "Togli questa fonte", togli);
+    if (this.inModifica.has(nome)) ppViaInModifica(el, tipo === "alias" ? "Elimina questo alias" : tipo === "tag" ? "Elimina questo tag" : "Elimina questa fonte", togli);
   }
   tastiDelloStrutturale(posto, file, nome) {
     const riga = posto.parentElement;
@@ -6601,7 +6592,7 @@ class PannelloProprieta extends PannelloBase {
         }, { cerca: this.cercaValori(nome, tutti.filter((_, j) => j !== i)) }, String(v ?? "")),
         elimina: togli,
       });
-      if (modifica) ppViaInModifica(t, `Togli ${String(v ?? "")}`, togli);
+      if (modifica) ppViaInModifica(t, `Elimina ${String(v ?? "")}`, togli);
     });
     if (tutti.length > tetto && !modifica) {
       const altri = targhette.createEl("button", {
@@ -7241,8 +7232,8 @@ function ppCasellinaAggiungi(app, prima, segnaposto, aggiungi, sugg = null, valo
   return campo;
 }
 const PP_PEZZI_TESTA = ".pp-st-riga-alta, .pp-st-sopra, .pp-st-accanto, .pp-st-fila";
-const PP_TESTA_ESEMPIO = { alias: ["PA alta"], tag: ["cardiologia", "esame"], fonti: [{ nome: "Harrison", inserita: true }, { nome: "Lezione 12", inserita: false }], tipoFonte: "lezione", dataFonte: "2026-11-03", docenti: ["Rossi"],
-  richieste: [["materia", "piena", "Cardiologia", "book"], ["ripasso", "da-riempire", "", "calendar"]].map(([nome, stato, valore, icona]) => ({ nome, stato, valore, tipo: "text", lista: false, veste: { icona, colore: null } })) };
+const PP_TESTA_ESEMPIO = { alias: ["Altro nome"], tag: ["tag-1", "tag-2"], fonti: [{ nome: "Fonte 1", inserita: true }, { nome: "Fonte 2", inserita: false }], tipoFonte: "lezione", dataFonte: "2026-11-03", docenti: ["Nome docente"],
+  richieste: [["proprietà", "piena", "Valore", "text"], ["proprietà vuota", "da-riempire", "", "text"]].map(([nome, stato, valore, icona]) => ({ nome, stato, valore, tipo: "text", lista: false, veste: { icona, colore: null } })) };
 class PpTestaNota {
   constructor(plugin) {
     this.plugin = plugin;
@@ -8108,7 +8099,7 @@ class PannelloFuso extends PannelloBase {
     if (!fusione) {
       root.createDiv({
         cls: "pp-vuoto",
-        text: "Questi pannelli uniti non ci sono più. Se ne fanno altri da «Aspetto pannello», il tasto in cima a ogni pannello.",
+        text: "Questo pannello unito non c'è più. Per farne un altro: nelle impostazioni, «Più pannelli in uno», tocca «Crea un pannello unito».",
       });
       return;
     }
@@ -8649,29 +8640,6 @@ class PannelloFuso extends PannelloBase {
     this.pezzi[i]?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 }
-function regolePredefinite() {
-  const livelli = [
-    { livello: 1, misura: 20, colore: "#ffffff" },
-    { livello: 2, misura: 19, colore: "#dcdcdc" },
-    { livello: 3, misura: 18, colore: "#bfbfbf" },
-    { livello: 4, misura: 17, colore: "#a6a6a6" },
-    { livello: 5, misura: 16, colore: "#8f8f8f" },
-  ];
-  return livelli.map((v, i) => ({
-    id: `livello-${v.livello}`,
-    nome: v.livello < 5 ? `Cartelle di livello ${v.livello}` : "Cartelle di livello 5 e oltre",
-    attiva: false,
-    cosa: "cartelle",
-    tipo: "livello",
-    livello: v.livello,
-    oPiu: v.livello === 5,
-    percorso: "",
-    usaMisura: true,
-    misura: v.misura,
-    usaColore: true,
-    colore: v.colore,
-  }));
-}
 function compatibilitaDiPartenza() {
   return { cartelleNascoste: ["FineNotes inbox"] };
 }
@@ -8753,9 +8721,6 @@ function rgbInHsl(r, g, b) {
   tinta *= 60;
   if (tinta < 0) tinta += 360;
   return [tinta, Math.min(100, sat * 100), luce * 100];
-}
-function profonditaPercorso(percorso) {
-  return String(percorso || "").split("/").filter(Boolean).length;
 }
 const ppDentroA = (cartella, nome) => (cartella && cartella !== "/" ? cartella + "/" : "") + nome;
 const TIPO_PANNELLO = "icl-pannello";
@@ -9048,14 +9013,7 @@ class VistaCartellone extends PannelloBase {
       else if (attivo === null) this.disegnaRadice();
       else if (dentro) this.disegnaDentro(dentro);
       else this.disegnaPulsantoni(attivo);
-      p._erroreCartellone = null;
     } catch (errore) {
-      p._erroreCartellone = {
-        dove: attivo === null ? "radice" : (dentro ? `dentro ${dentro}` : `pulsantoni di ${attivo}`),
-        messaggio: String(errore?.message || errore),
-        pila: pdjPila(errore?.stack || "").split("\n").slice(0, 6).join(" | "),
-        quando: new Date().toLocaleTimeString("it-IT"),
-      };
       console.error("[Pannelli pazzi] Il Cartellone non è riuscito a disegnare:", errore);
     }
     if (parole.length) corpo.replaceChildren(this.elenco, ...corpo.querySelectorAll(".icl-nebbia"));
@@ -9966,17 +9924,18 @@ class VistaCartellone extends PannelloBase {
   }
 }
 const PP_ESEMPIO = {
-  "1 - Studio": { Appunti: {}, Esami: {} },
-  Ricette: {
-    Primi: { "Lasagne": 0 }, Dolci: { Dolci: 0, Torte: { Torte: 0, "Al cioccolato": { Sacher: 0 }, "Torta di mele": 0, Crostata: 0 }, Biscotti: { Frollini: 0 }, Budino: 0, Cannoli: 0, Ciambellone: 0, "Panna cotta": 0, "Tiramisù": 0, Zabaione: 0 },
-    Verdure: { Verdure: 0 }, Pane: {}, "Lista della spesa": 0, "Da provare": 0,
+  "Cartella": { "Sottocartella 1": {}, "Sottocartella 2": {} },
+  "Seconda": {
+    "Sottocartella 1": { "Nota 1": 0 },
+    "Sottocartella 2": { "Sottocartella 2": 0, "Cartella aperta": { "Cartella aperta": 0, "Cartella interna": { "Nota 1": 0 }, "Nota 1": 0, "Nota 2": 0 }, "Cartella chiusa": { "Nota 1": 0 }, "Nota 1": 0, "Nota 2": 0, "Nota 3": 0, "Nota 4": 0, "Nota 5": 0, "Nota 6": 0 },
+    "Sottocartella 3": { "Sottocartella 3": 0 }, "Sottocartella 4": {}, "Nota 1": 0, "Nota 2": 0,
   },
-  Viaggi: { Lisbona: 0 },
-  Diario: 0,
-  "Cose da fare": 0,
+  "Terza": { "Nota 1": 0 },
+  "Nota 1": 0,
+  "Nota 2": 0,
 };
-const PP_ESEMPIO_ICONE = { Ricette: "utensils", Viaggi: "plane", "Ricette/Primi": "soup", "Ricette/Dolci": "cake", "Ricette/Verdure": "carrot", "Ricette/Pane": "wheat" };
-const PP_ESEMPIO_DOVE = { chiuso: [null, null], grande: ["Ricette", null], dentro: ["Ricette", "Ricette/Dolci"] };
+const PP_ESEMPIO_ICONE = { "Seconda": "star", "Terza": "bookmark", "Seconda/Sottocartella 1": "book-open", "Seconda/Sottocartella 2": "box", "Seconda/Sottocartella 3": "flag", "Seconda/Sottocartella 4": "archive" };
+const PP_ESEMPIO_DOVE = { chiuso: [null, null], grande: ["Seconda", null], dentro: ["Seconda", "Seconda/Sottocartella 2"] };
 function ppVaultDEsempio() {
   const tutto = new Map();
   const metti = (nome, dentro, parent) => {
@@ -9990,7 +9949,7 @@ function ppVaultDEsempio() {
   return { getRoot: () => radice, getAbstractFileByPath: (p) => tutto.get(p) || null };
 }
 function ppPluginDEsempio(P) {
-  const vault = ppVaultDEsempio(), nota = vault.getAbstractFileByPath("Ricette/Dolci/Torte/Torta di mele.md"), niente = () => {};
+  const vault = ppVaultDEsempio(), nota = vault.getAbstractFileByPath("Seconda/Sottocartella 2/Cartella aperta/Nota 1.md"), niente = () => {};
   const veste = (s) => {
     const vere = P.madriInOrdine();
     const voci = Object.fromEntries(vault.getRoot().children.filter((v) => v.children).map((v, i) => [v.name, { colore: vere[i] ? P.coloreCartellone(vere[i]) : "" }]));
@@ -10018,12 +9977,106 @@ function ppCartelloneDEsempio(P, casa, dove) {
   };
   vista.disegna = () => {
     Object.assign(p, { _attivo: attivo, _lv2: dentro });
-    vista.aperte = new Set(dentro ? [dentro + "/Torte"] : []);
+    vista.aperte = new Set(dentro ? [dentro + "/Cartella aperta"] : []);
     VistaCartellone.prototype.disegna.call(vista);
     for (const x of el.querySelectorAll("[data-percorso], [data-nota]")) { delete x.dataset.percorso; delete x.dataset.nota; }
   };
   vista.disegna();
   return vista;
+}
+const PP_NOTA_ESEMPIO = `---
+testo: Un valore
+data: 2026-05-12
+elenco:
+  - uno
+  - due
+---
+# Titolo 1
+## Titolo 1.1
+### Titolo 1.1.1
+### Titolo 1.1.2
+## Titolo 1.2
+### Titolo 1.2.1
+### Titolo 1.2.2
+# Titolo 2
+## Titolo 2.1
+## Titolo 2.2`;
+const PP_NOTA_CORTA = PP_NOTA_ESEMPIO.split("\n### Titolo 1.2.2")[0];
+const PP_ESEMPIO_IN_VISTA = ["Titolo 1", "Titolo 1.1", "Titolo 1.1.1", "Titolo 1.1.2"];
+function ppPluginConNota(P, altro = {}, nota = PP_NOTA_ESEMPIO) {
+  const righe = nota.split("\n"), niente = () => {};
+  const file = Object.assign(Object.create(TFile.prototype), { path: "Nota d'esempio.md", name: "Nota d'esempio.md", basename: "Nota d'esempio", extension: "md", parent: null, stat: { size: 1, ctime: 0, mtime: 0 } });
+  const headings = righe.flatMap((r, i) => { const m = /^(#+) (.*)/.exec(r); return m ? [{ level: m[1].length, heading: m[2], position: { start: { line: i } } }] : []; });
+  const app = Object.assign(Object.create(P.app), {
+    vault: Object.assign(Object.create(P.app.vault), { cachedRead: async () => nota, getAbstractFileByPath: (p) => (p === file.path ? file : null) }),
+    metadataCache: Object.assign(Object.create(P.app.metadataCache), { getFileCache: () => ({ headings, frontmatter: {} }) }),
+    workspace: Object.assign(Object.create(P.app.workspace), { getActiveFile: () => file, requestSaveLayout: niente }),
+  });
+  const suo = Object.create(P, { settings: { get: () => ({ ...P.settings, ...altro }) } });
+  return Object.assign(suo, { app, notaDEsempio: nota, locale: { grandezze: {}, tasche: {}, dimezzato: {}, aperte: [] }, lastContextFile: file, lastContextLeaf: null, getContextFile: () => file, salvaLocale: niente, queueSave: niente });
+}
+class PpIndiceDEsempio extends PannelloOutline {
+  vistaDelFile() { return this._notaFinta ||= { containerEl: this.radiceOspite, contentEl: this.radiceOspite, editor: null, getMode: () => "source" }; }
+  async leggiSorgente() { return this.plugin.notaDEsempio; }
+  attaccaScorrimento() {}
+  titoliInVista(_, righeDate) {
+    const righe = this.plugin.notaDEsempio.split("\n");
+    return new Set((righeDate || this.righeDisegnate.map((v) => v.riga)).filter((n) => PP_ESEMPIO_IN_VISTA.includes(righe[n].replace(/^#+ /, ""))));
+  }
+  disegnaBarraPagine() { return false; }
+  menuDelTitolo() {}
+  async saltaA(_, riga) { this.evidenziaATempo(riga); }
+}
+class PpIndiceSenzaLente extends PpIndiceDEsempio { titoliInVista() { return new Set(); } }
+class PpProprietaDEsempio extends PannelloProprieta {
+  vistaDelFile() { return null; }
+  async leggiSorgente() { return this.plugin.notaDEsempio; }
+}
+class PpFusoDEsempio extends PannelloFuso { latoVero() { return "destra"; } }
+const PP_FUSO_ESEMPIO = { id: "esempio", nome: "Esempio", icona: "layers", pannelli: ["struttura", "proprieta"], aspetti: {} };
+function ppMontaDEsempio(P, casa, Classe, plugin) {
+  const foglia = Object.assign(Object.create(P.app.workspace.getMostRecentLeaf() || P.app.workspace.getLeaf(false)), { app: plugin.app });
+  const vista = new Classe(foglia, plugin);
+  vista.containerEl.detach();
+  vista.app = plugin.app;
+  const guscio = casa.createDiv({ cls: "workspace-leaf-content pp-esempio" });
+  vista.radiceOspite = guscio.createDiv({ cls: "view-content" });
+  vista.load();
+  return vista;
+}
+function ppQuandoSiVede(casa, fa) {
+  const occhio = new ResizeObserver(() => { if (casa.isConnected && casa.offsetWidth) { occhio.disconnect(); fa(); } });
+  occhio.observe(casa);
+}
+function ppIndiceDEsempio(P, casa) {
+  const vista = ppMontaDEsempio(P, casa, PpIndiceDEsempio, ppPluginConNota(P));
+  ppQuandoSiVede(casa, () => void vista.aggiorna());
+  return vista;
+}
+function ppFusoDEsempio(P, casa, modo, mosse) {
+  const fusione = { ...PP_FUSO_ESEMPIO, modalita: { pc: modo, tablet: modo, telefono: modo } };
+  const plugin = ppPluginConNota(P, { fusioni: [fusione] }, PP_NOTA_CORTA);
+  plugin.registro = new Map([["struttura", PpIndiceSenzaLente], ["proprieta", PpProprietaDEsempio]].map(([id, classe]) => [id, { ...P.registro.get(id), classe }]));
+  const vista = ppMontaDEsempio(P, casa, PpFusoDEsempio, plugin);
+  vista.idFusione = fusione.id;
+  vista.radiceOspite.parentElement.setAttribute("inert", "");
+  ppQuandoSiVede(casa, () => { void vista.aggiorna(); if (mosse) ppMuoviIlFuso(vista, modo, casa); });
+  return vista;
+}
+function ppMuoviIlFuso(vista, modo, casa) {
+  const finestra = ppFinestraDi(casa), dito = casa.createDiv({ cls: "pp-esempio-dito e-" + modo });
+  let giro = 0;
+  const mossa = () => {
+    if (!casa.isConnected) { finestra.clearInterval(orologio); vista.unload(); return; }
+    giro++;
+    const root = vista.radice();
+    dito.removeClass("e-muove"); void dito.offsetWidth; dito.addClass("e-muove");
+    if (modo === "giostra") finestra.setTimeout(() => { if (casa.isConnected) vista.gira(); }, 700);
+    else if (modo === "tasche") finestra.setTimeout(() => { if (casa.isConnected) vista.apriTasca(vista.pezzi[giro % vista.pezzi.length]); }, 500);
+    else if (modo === "scorrimento") root.scrollTo({ top: giro % 2 ? root.scrollHeight : 0, behavior: "smooth" });
+    else if (modo === "dimezzato") { root.toggleClass("pp-esempio-bordo", true); vista.applicaQuota({ quota: giro % 2 ? 0.34 : 0.6 }); }
+  };
+  const orologio = finestra.setInterval(mossa, 2500);
 }
 const PP_TAG_ALTRUI = "colored-tags";
 const PP_TAG_TINTE = [35, 170, 305, 125, 260, 80, 350, 215];
@@ -10359,7 +10412,7 @@ class PpPiuNote {
     corpo.empty(); piede.empty();
     uxNome(corpo, m.nuova ? "Proprietà nuova" : m.nome);
     uxTorna(this.app, corpo, () => this.prima());
-    if (!m.nuova) uxlScelta(corpo, { id: "cosa", linguette: true, scelto: m.cosa, voci: [["valore", "Valore"], ["nome", "Nome"], ["togli", "Togli"]].map(([valore, testo]) => ({ valore, testo })), su: (v) => { m.cosa = v; disegna(); } });
+    if (!m.nuova) uxlScelta(corpo, { id: "cosa", linguette: true, scelto: m.cosa, voci: [["valore", "Valore"], ["nome", "Nome"], ["togli", "Elimina"]].map(([valore, testo]) => ({ valore, testo })), su: (v) => { m.cosa = v; disegna(); } });
     const righe = corpo.createDiv({ cls: "pp-piu-note-righe" });
     this.riga = uxlTesto(corpo, { id: "cosa-succede", testo: "", muto: true, spiega: false });
     this.riga.addClass("pp-piu-note-succede");
@@ -10433,7 +10486,7 @@ class PpPiuNote {
       for (const v of m.valore) {
         const t = fila.createDiv({ cls: "pp-targhetta" });
         t.createSpan({ cls: "pp-targhetta-testo", text: v });
-        ppViaInModifica(t, `Togli ${v}`, () => { m.valore = m.valore.filter((x) => x !== v); disegna(); this.conto(m); });
+        ppViaInModifica(t, `Elimina ${v}`, () => { m.valore = m.valore.filter((x) => x !== v); disegna(); this.conto(m); });
       }
       campo = fila.createEl("input", { type: "text", cls: "pp-targhetta-nuova", attr: { placeholder: m.valore.length ? "un altro…" : "scrivi un valore…", "data-riga": "valori-casella" } });
       if (!m.valore.length) campo.addClass("e-vuota");
@@ -10815,7 +10868,7 @@ module.exports = class PannelliPazziPlugin extends Plugin {
       setIcon(riga.createDiv({ cls: "pp-mostro-voce-icona" }), p?.icona || "square");
       riga.createDiv({ cls: "pp-mostro-voce-nome", text: p?.nome || id });
       if (ids.length < 2) continue;
-      uxlTasto(riga, { id: "togli-" + id, icona: "x", veste: "icona", aiuto: "Togli " + (p?.nome || id), su: () => void this.cambiaPannelli(qui, ids.filter((x) => x !== id), finestra) });
+      uxlTasto(riga, { id: "togli-" + id, icona: "x", veste: "icona", aiuto: "Elimina " + (p?.nome || id), su: () => void this.cambiaPannelli(qui, ids.filter((x) => x !== id), finestra) });
       uxTrascinaElenco({ app: this.app, presa: riga, elenco, sorelle: ".pp-mostro-voce", fatto: () => void this.cambiaPannelli(qui, [...elenco.children].map((x) => x.dataset.id), finestra) });
     }
     const fuori = this.pannelliDelRegistro().filter((p) => !ids.includes(p.id));
@@ -10886,7 +10939,7 @@ module.exports = class PannelliPazziPlugin extends Plugin {
     await this.riapriAspetto(qui, finestra);
   }
   nomePerIlGruppo(lato) {
-    const base = lato === "sinistra" ? "Pannello SX" : "Pannello DX";
+    const base = { sinistra: "Pannello SX", destra: "Pannello DX" }[lato] || "Pannello unito";
     const presi = new Set(this.settings.fusioni.map((f) => f.nome));
     let nome = base;
     for (let n = 2; presi.has(nome); n++) nome = base + " " + n;
@@ -10973,7 +11026,10 @@ module.exports = class PannelliPazziPlugin extends Plugin {
   }
   perLeImpostazioni() {
     return {
-      group, condition, defaultBlockStyle, defaultSectionStyle, defaultContextButton, fusioneVuota, regolaVuota, tipoVuoto, compileVisualQuery,
+      group, condition, defaultBlockStyle, defaultSectionStyle, defaultContextButton, regolaVuota, tipoVuoto, compileVisualQuery,
+      fusioneNuova: () => fusioneVuota(this.nomePerIlGruppo()),
+      indiceDEsempio: (casa) => ppIndiceDEsempio(this, casa),
+      fusoDEsempio: (casa, modo, mosse) => ppFusoDEsempio(this, casa, modo, mosse),
       nomiDiProprieta: () => ppTuttiINomiDiProprieta(this.app, []),
       fontiDelVault: () => ppFontiVault(ppStrutturali(this)),
       testata: () => ppTestata(ppStrutturali(this)),
@@ -11133,39 +11189,8 @@ module.exports = class PannelliPazziPlugin extends Plugin {
     await this.salvaIlCartellone();
   }
   aspettoDi(percorso, eCartella) {
-    const d = this.impostazioniEffettive().assegnazioni;
-    const suo = d.icone?.[percorso];
-    const proprio = typeof suo === "string" ? {} : (suo || {});
-    let colore = proprio.colore || null;
-    let misura = Number.isFinite(proprio.misura) ? proprio.misura : null;
-    for (const regola of d.regole || []) {
-      if (colore !== null && misura !== null) break;
-      if (!regola?.attiva) continue;
-      if (!this.regolaCorrisponde(regola, percorso, eCartella)) continue;
-      if (colore === null && regola.usaColore) colore = regola.colore || null;
-      if (misura === null && regola.usaMisura) misura = Number(regola.misura) || null;
-    }
-    const base = eCartella ? d.aspettoCartelle : d.aspettoFile;
-    if (colore === null) colore = base?.colore || "";
-    if (misura === null) misura = Number(base?.misura) || 20;
-    return { colore, misura };
-  }
-  regolaCorrisponde(regola, percorso, eCartella) {
-    const cosa = String(regola.cosa || "tutti");
-    if (cosa === "cartelle" && !eCartella) return false;
-    if (cosa === "file" && eCartella) return false;
-    if (regola.tipo === "tutte") return true;
-    if (regola.tipo === "dentro") {
-      const dentro = String(regola.percorso || "").replace(/\/+$/, "");
-      if (!dentro) return false;
-      return percorso === dentro || percorso.startsWith(`${dentro}/`);
-    }
-    if (regola.tipo === "livello") {
-      const quanto = profonditaPercorso(percorso);
-      const voluto = Number(regola.livello) || 1;
-      return regola.oPiu ? quanto >= voluto : quanto === voluto;
-    }
-    return false;
+    const d = this.impostazioniEffettive().assegnazioni, suo = d.icone?.[percorso] || {};
+    return { colore: suo.colore || "", misura: Number(suo.misura) || (eCartella ? d.aspettoCartelle : d.aspettoFile).misura };
   }
   eNotaDellaSuaCartella(file) {
     return !!file && file.extension === "md" && !!file.parent?.name && file.basename === file.parent.name;
@@ -11397,14 +11422,14 @@ module.exports = class PannelliPazziPlugin extends Plugin {
         id: "grandezza-cursore", min: 10, max: 40, passo: 1, valore: scelta.misura, unita: "px",
         su: (v) => cambia({ misura: v }),
       });
-      uxlTasto(ppRigaLego(corpo, "regole", "Torna all'aspetto deciso dalle regole"), {
-        id: "regole-ripristina", testo: "Ripristina",
+      uxlTasto(ppRigaLego(corpo, "come-le-altre", "Torna come le altre icone"), {
+        id: "come-le-altre-ripristina", testo: "Ripristina",
         su: async () => {
           await this.togliAspetto(elenco);
           schermata.chiudi();
         },
       });
-      ppSpiega(corpo, "regole-spiega", "Toglie il colore e la grandezza scelti a mano: da quel momento li decidono di nuovo le regole.");
+      ppSpiega(corpo, "come-le-altre-spiega", "Via il colore e la grandezza scelti qui: il colore torna quello del testo, la grandezza quella di tutte.");
     };
     const schermata = this.apriSchermata({
       chiave: "pp-schermata-icona",
@@ -11417,7 +11442,7 @@ module.exports = class PannelliPazziPlugin extends Plugin {
         disegnoAnteprima = anteprima.createDiv({ cls: "icl-anteprima-icona" });
         testoAnteprima = anteprima.createDiv({ cls: "icl-anteprima-testo" });
         uxlSpazio(anteprima);
-        tastoVia = uxlTasto(anteprima, { id: "togli-icona", testo: "Togli l'icona", icona: "x", su: () => { via = true; scelta.nome = ""; ridisegna(); } });
+        tastoVia = uxlTasto(anteprima, { id: "togli-icona", testo: "Elimina l'icona", icona: "x", su: () => { via = true; scelta.nome = ""; ridisegna(); } });
         aggiornaAnteprima();
       },
       disegna: (corpo, scheda, aggiornaOk) => {
@@ -12198,41 +12223,6 @@ module.exports = class PannelliPazziPlugin extends Plugin {
   scordaEffettive() {
     this._effettive = null;
   }
-  statoPerLaRegistrazione() {
-    const righe = [this.descriviMisureDispositivo()];
-    const alto = (el) => (el ? Math.round(el.getBoundingClientRect().height) + (el.scrollHeight > el.clientHeight + 1 ? " (contenuto " + el.scrollHeight + ")" : "") : "?");
-    for (const foglia of this.app.workspace.getLeavesOfType(VIEW_TYPE_FUSIONE)) {
-      const vista = foglia.view;
-      if (!(vista instanceof PannelloFuso)) { righe.push("mostro non ancora caricato"); continue; }
-      const f = vista.fusione();
-      const pezzi = [...vista.containerEl.querySelectorAll(".pp-fuso-pezzo")].map((p) => {
-        const nome = (p.querySelector(".pp-fuso-targhetta")?.textContent || "?").trim().slice(0, 20);
-        return nome + " " + alto(p.querySelector(":scope > .pp-fuso-corpo"));
-      });
-      righe.push("mostro «" + (f?.nome || "?") + "»: lato " + vista.latoVero() + ", modalità " + modalitaMostro(f) + ", faccia " + ((vista.faccia || 0) + 1) + ", montati " + (vista.montati?.length ?? "?") + ", alto " + alto(vista.containerEl) + " · pezzi: " + (pezzi.join(" | ") || "nessuno"));
-    }
-    for (const tipo of [VIEW_TYPE, VIEW_TYPE_OUTLINE, VIEW_TYPE_PROPRIETA]) {
-      const n = this.app.workspace.getLeavesOfType(tipo).length;
-      if (n) righe.push("pannello " + tipo + " aperto da solo: " + n);
-    }
-    try { righe.push("Cartellone: attivo «" + (this.cartelloneAttivo() ?? "nessuno") + "», cartella aperta «" + (this.lv2Aperta() || "nessuna") + "»"); } catch (_) {}
-    for (const v of this.pannelli()) {
-      try {
-        const zona = v.zonaLv2, griglia = zona?.querySelector(".icl-lv2-griglia");
-        const colonne = griglia ? getComputedStyle(griglia).gridTemplateColumns.split(" ").length : "?";
-        righe.push("  un Cartellone: riquadro " + alto(zona) + (zona ? ", colonne " + colonne + ", aggancio " + (zona.dataset.aggancio || "?") + ", pulsantoni " + zona.querySelectorAll(".icl-lv2-bottone").length : "") + " · elenco dei file " + alto(v.elenco) + (v.elenco ? ", righe " + v.elenco.childElementCount : ""));
-      } catch (e) { righe.push("  un Cartellone: non letto (" + String(e?.message || e).slice(0, 60) + ")"); }
-    }
-    if (this._erroreCartellone) righe.push("ULTIMO ERRORE DEL CARTELLONE (" + this._erroreCartellone.quando + ", " + this._erroreCartellone.dove + "): " + this._erroreCartellone.messaggio + " — " + this._erroreCartellone.pila);
-    return righe;
-  }
-  descriviMisureDispositivo() {
-    const disp = ppDispositivo();
-    const tasca = this.tascaDi(disp);
-    if (!tasca) return "misure: quelle del PC (dispositivo: pc)";
-    const proprie = Object.entries(tasca).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => `${k}=${v}`);
-    return `misure del dispositivo ${disp}: ${proprie.length ? proprie.join(", ") : "nessuna sua, tutto come sul PC"}`;
-  }
   riapplicaMisureStruttura() {
     this.scordaEffettive();
     for (const v of this.pannelliOutline()) { try { v.chiediAggiornamento(0); } catch (_) {} }
@@ -12463,444 +12453,11 @@ module.exports = class PannelliPazziPlugin extends Plugin {
   }
 };
 } },
-{ id: "android-tools", manifest: {"id":"android-tools","name":"🤖 Android","version":"0.43.55","minAppVersion":"1.13.0","author":"Jengisss","description":"Utilità Android per Obsidian: pinch zoom regolabile, indicatore dello zoom, modalità tablet forzata e resize col dito.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "android-tools", manifest: {"id":"android-tools","name":"🤖 Android","version":"0.44.0","minAppVersion":"1.13.0","author":"Jengisss","description":"Utilità Android per Obsidian: pinch zoom regolabile, indicatore dello zoom, modalità tablet forzata e resize col dito.","isDesktopOnly":false}, avvia: function (module, exports) {
 'use strict';
-const { Plugin, Platform, setIcon, normalizePath, FileView, View } = require('obsidian');
-const AND_VERSIONE_REGISTRATORE = 19;
-const andDurata = (secondi) => (secondi >= 60 ? (Math.round(secondi / 60) === 1 ? '1 minuto' : Math.round(secondi / 60) + ' minuti') : secondi + ' secondi');
+const { Plugin, Platform, setIcon, FileView, View } = require('obsidian');
 const AND_DOPPIO_TOCCO = { tempo: 700, distanza: 60 };
-const AND_CHIAVE_REGISTRAZIONE = 'android-tools:registrazione-in-corso';
-const AND_CHIAVE_DALL_AVVIO = 'android-tools:registra-dall-avvio';
-const AND_CHIAVE_DA_RECUPERARE = 'android-tools:registrazione-da-recuperare';
-const AND_SCATOLA_DB = 'android-tools-scatola-nera';
-const AND_SCATOLA_LAVORATORE = [
-  "let db = null, inizio = Date.now(), battito = Date.now(), ferma = null, ultimaScrittura = 0;",
-  "const etichette = new Map();",
-  "const briciole = [];",
-  "let aperte = [];",
-  "const righe = [];",
-  "const giri = [];",
-  "const nomeDi = (id) => etichette.get(id) || ('#' + id);",
-  "const scrivi = () => {",
-  "  if (!db || !ferma) return;",
-  "  try { db.transaction('fermate', 'readwrite').objectStore('fermate').put(ferma); } catch (_) {}",
-  "};",
-  "const fotografa = (adesso) => ({",
-  "  chiave: adesso,",
-  "  ferma: adesso - inizio,",
-  "  ultimoBattito: battito - inizio,",
-  "  ripartita: null,",
-  "  durata: adesso - battito,",
-  "  aperte: aperte.map((a) => (a[1] - inizio) + ' ms · ' + nomeDi(a[0])),",
-  "  briciole: briciole.slice(-40).map((b) => (b[0] - inizio) + ' ms ' + (b[1] > 0 ? '→ ' : '← ') + nomeDi(Math.abs(b[1]))),",
-  "  righe: righe.slice(-20),",
-  "  giri: giri.slice(-4),",
-  "});",
-  "onmessage = (e) => {",
-  "  const m = e.data;",
-  "  if (typeof m === 'number') {",
-  "    const adesso = Date.now();",
-  "    if (m === 0) {",
-  "      battito = adesso;",
-  "      aperte = [];",
-  "      if (ferma) { ferma.ripartita = adesso - inizio; ferma.durata = adesso - inizio - ferma.ultimoBattito; scrivi(); ferma = null; }",
-  "      return;",
-  "    }",
-  "    briciole.push([adesso, m]);",
-  "    if (briciole.length > 400) briciole.splice(0, 200);",
-  "    if (m > 0) aperte.push([m, adesso]);",
-  "    else { for (let i = aperte.length - 1; i >= 0; i--) if (aperte[i][0] === -m) { aperte.length = i; break; } }",
-  "    return;",
-  "  }",
-  "  if (!Array.isArray(m)) return;",
-  "  if (m[0] === 'e') etichette.set(m[1], m[2]);",
-  "  else if (m[0] === 'r') { righe.push(m[1]); if (righe.length > 200) righe.splice(0, 100); }",
-  "  else if (m[0] === 'g') { giri.push(m[1]); if (giri.length > 20) giri.splice(0, 10); }",
-  "  else if (m[0] === 'inizia') {",
-  "    inizio = m[2]; battito = Date.now();",
-  "    const req = indexedDB.open(m[1], 1);",
-  "    req.onupgradeneeded = () => { try { req.result.createObjectStore('fermate', { keyPath: 'chiave' }); } catch (_) {} };",
-  "    req.onsuccess = () => { db = req.result; postMessage('pronta'); };",
-  "    req.onerror = () => postMessage('errore: ' + (req.error && req.error.message));",
-  "  }",
-  "};",
-  "setInterval(() => {",
-  "  const adesso = Date.now();",
-  "  if (!ferma && adesso - battito > 1500) { ferma = fotografa(adesso); scrivi(); ultimaScrittura = adesso; }",
-  "  else if (ferma && adesso - ultimaScrittura > 2000) { ferma.durata = adesso - battito; scrivi(); ultimaScrittura = adesso; }",
-  "}, 250);",
-].join('\n');
-const AND_PLUGIN_NOSTRI = ['funzioni-mistiche', 'pannelli-pazzi', 'icone-lucide', 'cornici-modulari', 'blocchi-speciali', 'immagini-grigliate', 'interfaccia-nutellosa'];
-function andEtichettaFunzione(fn) {
-  let s = '';
-  try { s = Function.prototype.toString.call(fn); } catch (_) {}
-  const nome = fn && fn.name && fn.name.length > 2 ? fn.name + ' · ' : '';
-  return (nome + s.slice(0, 200)).replace(/\s+/g, ' ').slice(0, 130);
-}
-function andPulito(s, quanto = 170) {
-  return '`' + String(s).replace(/`/g, "'").replace(/</g, '‹').replace(/\s+/g, ' ').slice(0, quanto) + '`';
-}
-function andPila(pila, conNoi = false) {
-  return pila.split('\n').filter((r) => /^\s*at\s/.test(r) && (conNoi || !/plugin:android-tools/.test(r)))
-    .map((r) => r.trim().replace(/^at\s+/, '').replace(/\s*\((?:app:\/\/obsidian\.md\/|http:\/\/localhost\/)?([^()]*?)(?::\d+)+\)$/, ' @ $1').replace(/^(?:app:\/\/obsidian\.md\/|http:\/\/localhost\/)?([^\s@]+?)(?::\d+)+$/, '@ $1'));
-}
-function andChiChiede(quante = 2) {
-  try {
-    const righe = andPila(pdjPila(new Error().stack));
-    const suoi = righe.filter((r) => /plugin:|\.obsidian\//.test(r));
-    if (suoi.length) return suoi.slice(0, quante).join(' ⟵ ');
-    const fuoriDaAppJs = righe.filter((r) => !/app\.js/.test(r));
-    if (fuoriDaAppJs.length) return fuoriDaAppJs.slice(0, quante).join(' ⟵ ');
-    return righe.length ? 'Obsidian stesso (' + righe.slice(0, quante).join(' ⟵ ') + ')' : '?';
-  } catch (_) { return '?'; }
-}
-class AndScatolaNera {
-  constructor(app, segna) {
-    this.app = app;
-    this.segna = segna;
-    this.w = null;
-    this.url = null;
-    this.rimetti = [];
-    this.perFunzione = new WeakMap();
-    this.perTesto = new Map();
-    this.nomi = new Map();
-    this.tempi = new Map();
-    this.profondita = 0;
-    this.metodiAvvolti = 0;
-    this.prossimo = 1;
-  }
-  static nomeDb(app) { return AND_SCATOLA_DB + ':' + ((app && app.appId) || 'vault'); }
-  accendi(t0) {
-    try {
-      this.url = URL.createObjectURL(new Blob([AND_SCATOLA_LAVORATORE], { type: 'text/javascript' }));
-      this.w = new Worker(this.url);
-    } catch (e) {
-      this.w = null;
-      return 'non parte (' + ((e && e.message) || e) + ')';
-    }
-    this.w.onerror = (e) => { try { this.segna('scatola nera: errore del lavoratore — ' + ((e && e.message) || '?')); } catch (_) {} };
-    this.w.onmessage = (e) => { if (typeof e.data === 'string' && e.data !== 'pronta') { try { this.segna('scatola nera: ' + e.data); } catch (_) {} } };
-    this.w.postMessage(['inizia', AndScatolaNera.nomeDb(this.app), Date.now() - Math.round(performance.now() - t0)]);
-    this.avvolgiTutto();
-    return 'accesa (metodi dei nostri plugin avvolti: ' + this.metodiAvvolti + ')';
-  }
-  spegni() {
-    for (const r of this.rimetti.splice(0).reverse()) { try { r(); } catch (_) {} }
-    try { this.w && this.w.terminate(); } catch (_) {}
-    try { this.url && URL.revokeObjectURL(this.url); } catch (_) {}
-    this.w = null;
-  }
-  batti() { try { this.w && this.w.postMessage(0); } catch (_) {} }
-  riga(r) { try { this.w && this.w.postMessage(['r', r]); } catch (_) {} }
-  giro(testo) { try { this.w && this.w.postMessage(['g', testo]); } catch (_) {} }
-  idDiTesto(testo) {
-    let id = this.perTesto.get(testo);
-    if (!id) {
-      id = this.prossimo++;
-      this.perTesto.set(testo, id);
-      this.nomi.set(id, testo);
-      try { this.w && this.w.postMessage(['e', id, testo]); } catch (_) {}
-    }
-    return id;
-  }
-  idDi(fn, tipo) {
-    if (typeof fn !== 'function') return this.idDiTesto(tipo);
-    let id = this.perFunzione.get(fn);
-    if (!id) { id = this.idDiTesto(tipo + ': ' + andEtichettaFunzione(fn)); this.perFunzione.set(fn, id); }
-    return id;
-  }
-  idDiTimer(fn, tipo) {
-    let id = this.perFunzione.get(fn);
-    if (id) return id;
-    const utili = andPila(pdjPila(new Error().stack)).slice(0, 2);
-    id = this.idDiTesto(tipo + (utili.length ? ' (chiesto da ' + utili.join(' ⟵ ') + ')' : '') + ': ' + andEtichettaFunzione(fn));
-    this.perFunzione.set(fn, id);
-    return id;
-  }
-  entra(testo) { const id = this.idDiTesto(testo); try { this.w && this.w.postMessage(id); } catch (_) {} return id; }
-  esce(id) { try { this.w && this.w.postMessage(-id); } catch (_) {} }
-  conta(id, d) {
-    const x = this.tempi.get(id);
-    if (x) { x[0] += d; x[1]++; if (d > x[2]) x[2] = d; } else this.tempi.set(id, [d, 1, d]);
-  }
-  fotografiaTempi() { const m = new Map(); for (const [k, v] of this.tempi) m.set(k, v[0]); return m; }
-  classifica(prima, quanti = 6, minimo = 10) {
-    const fuori = [];
-    for (const [k, v] of this.tempi) { const d = v[0] - ((prima && prima.get(k)) || 0); if (d >= minimo) fuori.push([k, d]); }
-    fuori.sort((a, b) => b[1] - a[1]);
-    return fuori.slice(0, quanti).map(([k, d]) => andPulito(this.nomi.get(k) || '#' + k, 90) + ' ' + Math.round(d) + ' ms');
-  }
-  classificaFinale(quanti = 30) {
-    const fuori = [...this.tempi.entries()].filter(([, v]) => v[0] >= 20).sort((a, b) => b[1][0] - a[1][0]).slice(0, quanti);
-    if (!fuori.length) return [];
-    return ['', '## Chi ha lavorato di più in tutta la registrazione (il tempo comprende quello che chiama dentro)', '',
-      ...fuori.map(([k, v]) => '- ' + andPulito(this.nomi.get(k) || '#' + k, 110) + ' — ' + Math.round(v[0]) + ' ms in ' + v[1] + ' volte (la più lunga ' + Math.round(v[2]) + ' ms)')];
-  }
-  avvolta(id, fn) {
-    const w = this.w;
-    if (!w) return fn;
-    const io = this;
-    const nuova = function (...a) {
-      const t = performance.now();
-      w.postMessage(id);
-      try { return fn.apply(this, a); } finally { io.conta(id, performance.now() - t); w.postMessage(-id); }
-    };
-    for (const k of Object.keys(fn)) { try { nuova[k] = fn[k]; } catch (_) {} }
-    return nuova;
-  }
-  avvolgiMetodi(oggetto, chi, basi) {
-    const io = this;
-    const w = this.w;
-    let quanti = 0;
-    const visti = new Set();
-    const classe = (oggetto.constructor && oggetto.constructor.name) || '?';
-    let p = Object.getPrototypeOf(oggetto);
-    while (p && p !== Object.prototype && !basi.has(p)) {
-      for (const nome of Object.getOwnPropertyNames(p)) {
-        if (nome === 'constructor' || visti.has(nome)) continue;
-        visti.add(nome);
-        const d = Object.getOwnPropertyDescriptor(p, nome);
-        if (!d || typeof d.value !== 'function' || Object.prototype.hasOwnProperty.call(oggetto, nome)) continue;
-        const orig = d.value;
-        const id = this.idDiTesto(chi + ' · ' + classe + '.' + nome);
-        const nuovo = function (...a) {
-          const t = performance.now();
-          const fuori = io.profondita === 0;
-          io.profondita++;
-          if (fuori) w.postMessage(id);
-          try { return orig.apply(this, a); } finally { io.profondita--; io.conta(id, performance.now() - t); if (fuori) w.postMessage(-id); }
-        };
-        try { Object.defineProperty(oggetto, nome, { value: nuovo, writable: true, configurable: true, enumerable: false }); } catch (_) { continue; }
-        quanti++;
-        this.rimetti.push(() => { try { if (oggetto[nome] === nuovo) delete oggetto[nome]; } catch (_) {} });
-      }
-      p = Object.getPrototypeOf(p);
-    }
-    return quanti;
-  }
-  avvolgiTutto() {
-    const io = this;
-    const w = this.w;
-    const O = require('obsidian');
-    try {
-      const P = O.Events && O.Events.prototype;
-      const orig = P && P.tryTrigger;
-      if (typeof orig === 'function') {
-        const perRif = new WeakMap();
-        const nuovo = function (rif, args) {
-          let id = rif && perRif.get(rif);
-          if (!id && rif) { id = io.idDiTesto('evento «' + rif.name + '» → ' + andEtichettaFunzione(rif.fn)); perRif.set(rif, id); }
-          if (!id) return orig.call(this, rif, args);
-          const t = performance.now();
-          w.postMessage(id);
-          try { return orig.call(this, rif, args); } finally { io.conta(id, performance.now() - t); w.postMessage(-id); }
-        };
-        P.tryTrigger = nuovo;
-        this.rimetti.push(() => { if (P.tryTrigger === nuovo) P.tryTrigger = orig; });
-      }
-    } catch (_) {}
-    for (const [nome, tipo] of [['setTimeout', 'timer'], ['setInterval', 'timer ripetuto'], ['requestAnimationFrame', 'fotogramma']]) {
-      try {
-        const orig = window[nome];
-        if (typeof orig !== 'function') continue;
-        const nuovo = function (cb, ...resto) {
-          if (typeof cb !== 'function') return orig.call(window, cb, ...resto);
-          return orig.call(window, io.avvolta(io.idDiTimer(cb, tipo), cb), ...resto);
-        };
-        window[nome] = nuovo;
-        this.rimetti.push(() => { if (window[nome] === nuovo) window[nome] = orig; });
-      } catch (_) {}
-    }
-    try {
-      const R = O.MarkdownPreviewRenderer;
-      const lista = R && R.postProcessors;
-      const blocchi = R && R.codeBlockPostProcessors;
-      const lingua = new Map();
-      if (blocchi && typeof blocchi === 'object') for (const k of Object.keys(blocchi)) if (typeof blocchi[k] === 'function') lingua.set(blocchi[k], k);
-      if (Array.isArray(lista)) {
-        const originali = new Map();
-        for (let i = 0; i < lista.length; i++) {
-          const fn = lista[i];
-          if (typeof fn !== 'function') continue;
-          const testo = lingua.has(fn) ? 'blocco di codice «' + lingua.get(fn) + '»' : 'post-processore n. ' + i + ': ' + andEtichettaFunzione(fn);
-          const nuovo = this.avvolta(this.idDiTesto(testo), fn);
-          lista[i] = nuovo;
-          originali.set(nuovo, fn);
-        }
-        const origTogli = R.unregisterPostProcessor;
-        if (typeof origTogli === 'function') {
-          R.unregisterPostProcessor = function (fn, ...resto) {
-            for (let i = 0; i < lista.length; i++) if (originali.get(lista[i]) === fn) lista[i] = fn;
-            return origTogli.call(this, fn, ...resto);
-          };
-        }
-        this.rimetti.push(() => {
-          for (let i = 0; i < lista.length; i++) if (originali.has(lista[i])) lista[i] = originali.get(lista[i]);
-          if (typeof origTogli === 'function') R.unregisterPostProcessor = origTogli;
-        });
-      }
-      if (blocchi && typeof blocchi === 'object') {
-        const originali = new Map();
-        for (const k of Object.keys(blocchi)) {
-          const fn = blocchi[k];
-          if (typeof fn !== 'function' || (Array.isArray(lista) && lista.includes(fn))) continue;
-          const nuovo = this.avvolta(this.idDiTesto('blocco di codice «' + k + '»'), fn);
-          blocchi[k] = nuovo;
-          originali.set(k, [nuovo, fn]);
-        }
-        this.rimetti.push(() => { for (const [k, [nuovo, fn]] of originali) if (blocchi[k] === nuovo) blocchi[k] = fn; });
-      }
-    } catch (_) {}
-    this.avvolgiCodeMirror();
-    for (const [nome, tipo] of [['MutationObserver', 'osservatore di mutazioni'], ['ResizeObserver', 'osservatore di misure'], ['IntersectionObserver', 'osservatore di visibilità']]) {
-      try {
-        const Orig = window[nome];
-        if (typeof Orig !== 'function') continue;
-        const Nuovo = function (cb, ...resto) {
-          if (typeof cb !== 'function') return new Orig(cb, ...resto);
-          return new Orig(io.avvolta(io.idDi(cb, tipo), cb), ...resto);
-        };
-        Nuovo.prototype = Orig.prototype;
-        window[nome] = Nuovo;
-        this.rimetti.push(() => { if (window[nome] === Nuovo) window[nome] = Orig; });
-      } catch (_) {}
-    }
-    try {
-      const WL = O.WorkspaceLeaf && O.WorkspaceLeaf.prototype;
-      const orig = WL && WL.openFile;
-      if (typeof orig === 'function') {
-        const nuovo = function (file, ...resto) {
-          const id = io.idDiTesto('apre il file «' + ((file && file.path) || '?') + '»');
-          const t = performance.now();
-          w.postMessage(id);
-          try { return orig.call(this, file, ...resto); } finally { io.conta(id, performance.now() - t); w.postMessage(-id); }
-        };
-        WL.openFile = nuovo;
-        this.rimetti.push(() => { if (WL.openFile === nuovo) WL.openFile = orig; });
-      }
-    } catch (_) {}
-    this.avvolgiMetodiNostri();
-  }
-  avvolgiCodeMirror() {
-    const io = this;
-    const w = this.w;
-    try {
-      const fatti = this.fattiCM || (this.fattiCM = new Set());
-      for (const foglia of this.app.workspace.getLeavesOfType('markdown')) {
-        const cm = foglia.view && foglia.view.editor && foglia.view.editor.cm;
-        if (!cm) continue;
-        const vista = Object.getPrototypeOf(cm);
-        if (vista && !fatti.has(vista) && typeof vista.update === 'function') {
-          fatti.add(vista);
-          const orig = vista.update;
-          const nuovo = this.avvolta(this.idDiTesto('CodeMirror: aggiorna la vista'), orig);
-          vista.update = nuovo;
-          this.rimetti.push(() => { if (vista.update === nuovo) vista.update = orig; });
-        }
-        const primo = cm.plugins && cm.plugins[0];
-        const istanza = primo && Object.getPrototypeOf(primo);
-        if (istanza && !fatti.has(istanza) && typeof istanza.update === 'function') {
-          fatti.add(istanza);
-          const orig = istanza.update;
-          const perSpec = new WeakMap();
-          const nuovo = function (...a) {
-            if (!this.mustUpdate && this.value) return orig.apply(this, a);
-            const spec = this.spec;
-            let id = spec && perSpec.get(spec);
-            if (!id) {
-              const v = this.value;
-              const classe = v && v.constructor && v.constructor.name && v.constructor.name.length > 2 ? v.constructor.name + ' · ' : '';
-              const fn = (v && typeof v.update === 'function' && v.update) || (spec && spec.create);
-              id = io.idDiTesto('CodeMirror, plugin: ' + classe + (fn ? andEtichettaFunzione(fn) : '?'));
-              if (spec && v) perSpec.set(spec, id);
-            }
-            const t = performance.now();
-            w.postMessage(id);
-            try { return orig.apply(this, a); } finally { io.conta(id, performance.now() - t); w.postMessage(-id); }
-          };
-          istanza.update = nuovo;
-          this.rimetti.push(() => { if (istanza.update === nuovo) istanza.update = orig; });
-        }
-      }
-    } catch (_) {}
-  }
-  avvolgiMetodiNostri() {
-    const O = require('obsidian');
-    try {
-      const istanze = new Map();
-      for (const id of AND_PLUGIN_NOSTRI) { const p = this.app.plugins && pluginDi(id); if (p) istanze.set(p, id); }
-      const basi = new Set();
-      for (const v of Object.values(O)) if (typeof v === 'function' && v.prototype) basi.add(v.prototype);
-      const fatti = this.fattiMetodi || (this.fattiMetodi = new WeakSet());
-      const coda = [];
-      for (const [p, id] of istanze) coda.push([p, id, 0]);
-      this.app.workspace.iterateAllLeaves((l) => { const v = l.view; if (v && istanze.has(v.plugin)) coda.push([v, istanze.get(v.plugin), 1]); });
-      let oggetti = 0;
-      while (coda.length && oggetti < 400) {
-        const [o, chi, prof] = coda.shift();
-        if (!o || typeof o !== 'object' || fatti.has(o) || (typeof Node === 'function' && o instanceof Node)) continue;
-        fatti.add(o);
-        oggetti++;
-        this.metodiAvvolti += this.avvolgiMetodi(o, chi, basi);
-        if (prof >= 3) continue;
-        for (const k of Object.keys(o)) {
-          let v;
-          try { v = o[k]; } catch (_) { continue; }
-          const figli = Array.isArray(v) ? v.slice(0, 60) : v instanceof Map ? [...v.values()].slice(0, 60) : [v];
-          for (const f of figli) {
-            if (f && typeof f === 'object' && !fatti.has(f) && !(typeof Node === 'function' && f instanceof Node) && f.plugin && istanze.has(f.plugin)) coda.push([f, chi, prof + 1]);
-          }
-        }
-      }
-    } catch (_) {}
-  }
-  avvolgiIRitardatari() {
-    if (!this.w) return;
-    this.avvolgiCodeMirror();
-    this.avvolgiMetodiNostri();
-  }
-  static svuota(app) {
-    return new Promise((ok) => {
-      let finito = false;
-      const fine = (x) => { if (!finito) { finito = true; ok(x); } };
-      window.setTimeout(() => fine([]), 3000);
-      try {
-        const req = indexedDB.open(AndScatolaNera.nomeDb(app), 1);
-        req.onupgradeneeded = () => { try { req.result.createObjectStore('fermate', { keyPath: 'chiave' }); } catch (_) {} };
-        req.onerror = () => fine([]);
-        req.onsuccess = () => {
-          const db = req.result;
-          try {
-            const tx = db.transaction('fermate', 'readwrite');
-            const st = tx.objectStore('fermate');
-            const g = st.getAll();
-            let tutte = [];
-            g.onsuccess = () => { tutte = g.result || []; st.clear(); };
-            tx.oncomplete = () => { try { db.close(); } catch (_) {} fine(tutte); };
-            tx.onerror = () => { try { db.close(); } catch (_) {} fine(tutte); };
-          } catch (_) { try { db.close(); } catch (__) {} fine([]); }
-        };
-      } catch (_) { fine([]); }
-    });
-  }
-  static testo(fermate) {
-    if (!fermate || !fermate.length) return [];
-    const fuori = ['', '## La scatola nera — cosa girava quando l\'app si è fermata', ''];
-    for (const f of fermate.slice(-3)) {
-      const come = f.ripartita != null ? 'ripartita dopo ' + f.durata + ' ms' : 'MAI RIPARTITA (ancora ferma dopo ' + f.durata + ' ms)';
-      fuori.push('- ferma a ' + f.ferma + ' ms (ultimo battito a ' + f.ultimoBattito + ' ms) — ' + come);
-      fuori.push('  - STAVA GIRANDO, dal più esterno al più interno:' + ((f.aperte || []).length ? '' : ' niente — quindi il blocco è partito DOPO l\'ultima cosa finita qui sotto, in un pezzo che la scatola non vede (una promessa, o un osservatore nato prima della registrazione)'));
-      for (const a of f.aperte || []) fuori.push('    - ' + andPulito(a));
-      if ((f.giri || []).length) {
-        fuori.push('  - giri di mutazioni senza pause:');
-        for (const g of f.giri) fuori.push('    - ' + andPulito(g));
-      }
-      fuori.push('  - le ultime cose cominciate (→) e finite (←):');
-      for (const b of (f.briciole || []).slice(-25)) fuori.push('    - ' + andPulito(b));
-    }
-    return fuori;
-  }
-}
+const AND_AVANZI = { db: 'android-tools-scatola-nera', chiavi: ['android-tools:registrazione-in-corso', 'android-tools:registra-dall-avvio', 'android-tools:registrazione-da-recuperare'] };
 const AND_DERIVATI = [
   { chiave: "pulsanteSfondo", nome: "I bottoni: lo sfondo", sel: ".android-pulsante", var: "--pm-dv-sfondo", formula: "color-mix(in srgb, var(--pm-colore, #7c6ff0) calc(var(--pm-opacita, 0.3) * 100%), transparent)" },
   { chiave: "pulsanteBordo", nome: "I bottoni: il bordo", sel: ".android-pulsante", var: "--pm-dv-bordo", formula: "color-mix(in srgb, var(--pm-colore, #7c6ff0) 55%, transparent)" },
@@ -12912,7 +12469,6 @@ const AND_DERIVATI = [
 ];
 const AND_EREADER_CHIAVE = 'android-tools:ereader';
 const DEFAULT_SETTINGS = {
-  notaDiagnosi: 'Registrazioni di Android.md',
   tastieraSoloSulTesto: true,
   pinchEnabled: true,
   tabletMode: false,
@@ -13920,593 +13476,12 @@ const SNAP_RANGE = 0.05;
 const SAVE_DEBOUNCE_MS = 800;
 const WHEEL_SESSION_GAP_MS = 300;
 const EXCLUDE_SELECTOR = '.canvas-wrapper, .excalidraw, .excalidraw-wrapper, [data-pizzico-suo]';
-function andNomiDeiPezzi() {
-  const nome = (el) => {
-    if (!el || el === document) return '(documento)';
-    if (el === document.body) return 'body';
-    const cls = typeof el.className === 'string' ? el.className : '';
-    const interessante = cls.split(/\s+/).filter((x) => /^(cmod|pp|bs|icl|android|fm|img|nut|cst|ux)-/.test(x)).slice(0, 3).join('.');
-    return (el.tagName || '?').toLowerCase() + (interessante ? '.' + interessante : (cls ? '.' + cls.split(/\s+/).slice(0, 2).join('.') : ''));
-  };
-  const dove = (el) => {
-    const pezzi = [];
-    let n = el;
-    for (let i = 0; i < 4 && n && n !== document.body; i++) { pezzi.push(nome(n)); n = n.parentElement; }
-    return pezzi.join(' ← ');
-  };
-  const testoDelTocco = (el) => {
-    try {
-      const c = el && el.closest ? el.closest('button, a, li, .icl-cartellone, .icl-radice-nota, .nav-file-title, .tree-item-self, .clickable-icon, [aria-label]') : null;
-      if (!c) return '';
-      const t = String(c.getAttribute('aria-label') || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40).replace(/[<>`]/g, ' ');
-      return t ? ' «' + t + '»' : '';
-    } catch (_) { return ''; }
-  };
-  return { nome, dove, testoDelTocco };
-}
-function andSpiaTocchi(reg) {
-  const { segna, nome, dove, testoDelTocco } = reg;
-  let ultimoMove = 0, partenzaDito = null;
-  const spie = ['touchstart', 'touchend', 'touchcancel', 'pointerdown', 'pointerup', 'pointercancel', 'click', 'auxclick', 'contextmenu'];
-  const orecchio = (e) => {
-    if (e.type === 'touchstart') { const p = e.touches?.[0]; if (p) partenzaDito = { x: p.clientX, y: p.clientY }; }
-    if (e.type === 'click' || e.type === 'touchend') { reg.ultimoTocco = performance.now(); reg.tempiAlTocco = reg.scatola ? reg.scatola.fotografiaTempi() : null; }
-    const t = e.touches?.[0] || e.changedTouches?.[0] || e;
-    const x = Math.round(t.clientX || 0), y = Math.round(t.clientY || 0);
-    const sotto = document.elementFromPoint(x, y);
-    const scritta = e.type === 'touchstart' || e.type === 'pointerdown' || e.type === 'click' || e.type === 'contextmenu' ? testoDelTocco(e.target) : '';
-    let chi = '';
-    try {
-      if (e.type === 'pointerdown' || e.type === 'pointerup') chi = ' [' + e.pointerType + ' n.' + e.pointerId + ' · tasto ' + e.button + ' · tasti ' + e.buttons + ' · contatto ' + Math.round(e.width || 0) + 'x' + Math.round(e.height || 0) + ' · pressione ' + (e.pressure || 0).toFixed(2) + ']';
-      else if (e.type === 'touchstart') { const p = e.touches && e.touches[0]; if (p) chi = ' [tocco ' + (p.touchType || '?') + ' · raggio ' + Math.round(p.radiusX || 0) + 'x' + Math.round(p.radiusY || 0) + ' · forza ' + (p.force || 0).toFixed(2) + ' · dita ' + e.touches.length + ']'; }
-      else if (e.type === 'auxclick') chi = ' [tasto ' + e.button + ' · tasti ' + e.buttons + ']';
-      else if (e.type === 'contextmenu') {
-        const sel = document.getSelection();
-        chi = ' [' + (e.pointerType || 'senza tipo') + (e.sourceCapabilities ? (e.sourceCapabilities.firesTouchEvents ? ' · dal dito' : ' · non dal dito') : '')
-          + ' · testo scelto: ' + (sel && !sel.isCollapsed && String(sel).length ? String(sel).length + ' caratteri' : 'niente')
-          + ' · ' + (e.defaultPrevented ? 'ANNULLATO: il menu di Android non sale' : 'lasciato passare') + ']';
-      }
-    } catch (_) {}
-    segna(e.type + ' a ' + x + ',' + y + chi + ' su ' + dove(e.target) + scritta + (sotto && sotto !== e.target ? ' | sotto il dito: ' + nome(sotto) : ''));
-    if (e.type === 'touchstart' || e.type === 'pointerdown' || e.type === 'click') { try { reg.salva(); } catch (_) {} }
-  };
-  reg.ascolta(document, spie, orecchio);
-  const eventiInCorso = new WeakMap();
-  const tipiScatola = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'contextmenu', 'keydown', 'input'];
-  const entraEvento = (e) => { if (reg.scatola) eventiInCorso.set(e, reg.scatola.entra('tocco o tasto: ' + e.type + ' su ' + dove(e.target) + testoDelTocco(e.target))); };
-  const esceEvento = (e) => { const id = reg.scatola && eventiInCorso.get(e); if (id) reg.scatola.esce(id); };
-  reg.ascolta(window, tipiScatola, entraEvento); reg.ascolta(window, tipiScatola, esceEvento, false);
-  const mossa = (e) => {
-    const t = e.touches?.[0]; if (!t) return;
-    if (!partenzaDito) partenzaDito = { x: t.clientX, y: t.clientY };
-    const ora = performance.now();
-    if (ora - ultimoMove < 60) return;
-    ultimoMove = ora;
-    const dx = Math.round(t.clientX - partenzaDito.x), dy = Math.round(t.clientY - partenzaDito.y);
-    segna('il dito si muove: dx ' + dx + ', dy ' + dy + (Math.abs(dx) > Math.abs(dy) ? ' (più di lato)' : ' (più su/giù)') + ', annullabile: ' + (e.cancelable ? 'sì' : 'NO'));
-  };
-  reg.ascolta(document, ['touchmove'], mossa);
-  const finitoIlDito = () => { partenzaDito = null; };
-  reg.ascolta(document, ['touchend'], finitoIlDito);
-  let ultimoScroll = 0;
-  const scorrimento = (e) => {
-    const ora = performance.now();
-    if (ora - ultimoScroll < 80) return;
-    ultimoScroll = ora;
-    const el = e.target === document ? document.scrollingElement : e.target;
-    if (!el || el.scrollTop === undefined) return;
-    segna('scorre ' + nome(el) + ' a ' + Math.round(el.scrollTop || 0));
-  };
-  reg.ascolta(document, ['scroll'], scorrimento);
-}
-function andSpiaPennino(reg) {
-  const { segna, dove } = reg;
-  const tratti = new Map();
-  const bottoniDelPennino = (e) => [
-    e.buttons & 1 ? 'punta' : null,
-    e.buttons & 2 ? 'TASTO LATERALE' : null,
-    e.buttons & 4 ? 'tasto centrale' : null,
-    e.buttons & 32 ? 'GOMMA' : null,
-  ].filter(Boolean).join('+');
-  let ultimoTipoTocco = null;
-  const tipoTocco = (e) => { try { const p = e.changedTouches && e.changedTouches[0]; if (p) ultimoTipoTocco = { tipo: p.touchType || '?', quando: performance.now(), r: Math.round(Math.max(p.radiusX || 0, p.radiusY || 0)) }; } catch (_) {} };
-  reg.ascolta(document, ['touchstart'], tipoTocco);
-  const penninoGiu = (e) => {
-    if (e.pointerType === 'mouse' && !Platform.isMobile) return;
-    tratti.set(e.pointerId, {
-      tipo: e.pointerType, partito: performance.now(), punti: 1, coalescenti: 0,
-      pMin: e.pressure, pMax: e.pressure, tilt: Math.round(Math.max(Math.abs(e.tiltX || 0), Math.abs(e.tiltY || 0))),
-      bottoni: new Set([bottoniDelPennino(e) || 'niente']), grezzi: new Set([e.buttons]), primo: e.button,
-      contatto: Math.round(Math.max(e.width || 0, e.height || 0)), dita: 0, dove: dove(e.target), tocco: null,
-    });
-    if (e.pointerType === 'touch') for (const [id, s] of tratti) if (id !== e.pointerId && s.tipo === 'pen') s.dita++;
-  };
-  const penninoMuove = (e) => {
-    const s = tratti.get(e.pointerId);
-    if (!s) return;
-    s.punti++;
-    try { s.coalescenti += (e.getCoalescedEvents ? e.getCoalescedEvents().length : 1); } catch (_) { s.coalescenti++; }
-    if (e.pressure < s.pMin) s.pMin = e.pressure;
-    if (e.pressure > s.pMax) s.pMax = e.pressure;
-    s.grezzi.add(e.buttons);
-    s.contatto = Math.max(s.contatto, Math.round(Math.max(e.width || 0, e.height || 0)));
-    if (!s.tocco && ultimoTipoTocco && performance.now() - ultimoTipoTocco.quando < 400 && ultimoTipoTocco.quando >= s.partito - 5) s.tocco = ultimoTipoTocco;
-    const t = Math.round(Math.max(Math.abs(e.tiltX || 0), Math.abs(e.tiltY || 0)));
-    if (t > s.tilt) s.tilt = t;
-    const b = bottoniDelPennino(e);
-    if (b) s.bottoni.add(b);
-  };
-  const penninoSu = (e) => {
-    const s = tratti.get(e.pointerId);
-    if (!s) return;
-    tratti.delete(e.pointerId);
-    const durata = Math.max(1, Math.round(performance.now() - s.partito));
-    if (!s.tocco && ultimoTipoTocco && ultimoTipoTocco.quando >= s.partito - 5) s.tocco = ultimoTipoTocco;
-    const strano = [...s.grezzi].some((b) => b > 1) || s.primo > 0 || (s.tocco && s.tocco.tipo === 'stylus') || s.tipo === 'mouse';
-    if (s.tipo !== 'pen' && s.punti < 4 && !strano) return;
-    const alSecondo = Math.round((s.coalescenti || s.punti) / (durata / 1000));
-    const pressioneVera = s.pMax - s.pMin > 0.02;
-    segna('PENNINO (' + s.tipo + '): tratto di ' + durata + ' ms su ' + s.dove + ', ' + s.punti + ' punti'
-      + (s.coalescenti > s.punti ? ' (' + s.coalescenti + ' coi coalescenti)' : '') + ' = ' + alSecondo + ' al secondo'
-      + ' · pressione ' + s.pMin.toFixed(2) + '-' + s.pMax.toFixed(2) + (pressioneVera ? ' (VERA)' : ' (finta: non cambia)')
-      + ' · inclinazione fino a ' + s.tilt + '°'
-      + ' · tasti: ' + [...s.bottoni].join(', ') + ' (grezzi ' + [...s.grezzi].join('/') + ', il primo ' + s.primo + ')'
-      + ' · contatto fino a ' + s.contatto + ' px'
-      + (s.tocco ? ' · tocco di Chromium: ' + s.tocco.tipo + ' (raggio ' + s.tocco.r + ')' : '')
-      + (s.dita ? ' · DITA INSIEME: ' + s.dita + ' (la mano appoggiata arriva)' : ' · nessun dito insieme'));
-  };
-  reg.ascolta(document, ['pointerdown'], penninoGiu);
-  reg.ascolta(document, ['pointermove'], penninoMuove);
-  reg.ascolta(document, ['pointerup'], penninoSu);
-  reg.ascolta(document, ['pointercancel'], penninoSu);
-  let ultimaSel = 0, ultimoMouse = 0, ultimoSopra = 0;
-  const doveSel = () => {
-    try {
-      const s = document.getSelection(); if (!s || !s.rangeCount) return 'nessuna';
-      const f = s.focusNode; const testo = f && f.nodeType === 3 ? f.textContent : (f && f.textContent) || '';
-      const pezzo = String(testo).slice(Math.max(0, s.focusOffset - 8), s.focusOffset + 8).replace(/\s+/g, ' ').replace(/[<>`]/g, ' ');
-      const r2 = s.rangeCount ? s.getRangeAt(0).getBoundingClientRect() : null;
-      return (s.isCollapsed ? 'cursore' : 'selezione di ' + s.getRangeAt(0).toString().length + ' lettere') + ' · fino a «' + pezzo + '»' + (r2 ? ' · riquadro ' + Math.round(r2.left) + ',' + Math.round(r2.top) + ' ' + Math.round(r2.width) + 'x' + Math.round(r2.height) : '');
-    } catch (_) { return '?'; }
-  };
-  const suSel = () => { const ora = performance.now(); if (ora - ultimaSel < 120) return; ultimaSel = ora; segna('SELEZIONE: ' + doveSel()); };
-  const suMouse = (e) => {
-    const ora = performance.now(); if (e.type === 'mousemove' && ora - ultimoMouse < 120) return; ultimoMouse = ora;
-    segna('MOUSE ' + e.type + ' a ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' [tasto ' + e.button + ' · tasti ' + e.buttons + (e.sourceCapabilities ? ' · dal tocco: ' + !!e.sourceCapabilities.firesTouchEvents : '') + '] su ' + dove(e.target));
-  };
-  const suSopra = (e) => {
-    if (e.pointerType !== 'pen' || e.buttons & 1) return;
-    const ora = performance.now(); if (ora - ultimoSopra < 120) return; ultimoSopra = ora;
-    segna('PENNINO SOPRA LO SCHERMO a ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' [tasti ' + e.buttons + ' · pressione ' + (e.pressure || 0).toFixed(2) + ']');
-  };
-  reg.ascolta(document, ['selectionchange'], suSel);
-  reg.ascolta(document, ['mousedown', 'mousemove', 'mouseup'], suMouse);
-  reg.ascolta(document, ['pointermove'], suSopra);
-  reg.allaFine(() => tratti.clear());
-}
-function andSpiaScritto(reg) {
-  const { segna } = reg;
-  const attorno = (doc, p) => { try { const a = Math.max(0, p - 14), z = Math.min(doc.length, p + 10); return '«' + doc.sliceString(a, p).replace(/\n/g, '⏎') + '│' + doc.sliceString(p, z).replace(/\n/g, '⏎') + '»'; } catch (_) { return '?'; } };
-  reg.plugin._spiaScritto = (u, CMS) => {
-    for (const tr of u.transactions) {
-      const ev = tr.annotation(CMS.Transaction.userEvent) || '';
-      if (!tr.docChanged && !(tr.selection && (!ev || /^(select|nut)/.test(ev)))) continue;
-      const cambi = [];
-      tr.changes.iterChanges((fA, tA, fB, tB, ins) => cambi.push((tA > fA ? '−«' + tr.startState.doc.sliceString(fA, tA).replace(/\n/g, '⏎') + '» ' : '') + '+«' + ins.toString().replace(/\n/g, '⏎') + '» al ' + fA));
-      const h0 = tr.startState.selection.main.head, h1 = tr.state.selection.main.head;
-      segna((tr.docChanged ? 'TESTO' : 'CURSORE') + ' [' + (ev || 'senza evento') + '] ' + (cambi.join(', ') || '') + ' · cursore ' + h0 + '→' + h1 + ' ' + attorno(tr.state.doc, h1));
-    }
-  };
-  const suTastiera = (e) => {
-    try {
-      const ed = e.target && e.target.closest ? e.target.closest('.cm-editor') : null;
-      let CMV = null; try { CMV = require('@codemirror/view'); } catch (_) { CMV = null; }
-      const view = ed && CMV && CMV.EditorView.findFromDOM ? CMV.EditorView.findFromDOM(ed) : null;
-      if (!view) return;
-      const s = document.getSelection();
-      let pos = null; try { pos = s && s.focusNode ? view.posAtDOM(s.focusNode, s.focusOffset) : null; } catch (_) { pos = null; }
-      const cm = view.state.selection.main.head;
-      segna('TASTIERA ' + (e.inputType || e.type) + ' «' + String(e.data || '').replace(/\n/g, '⏎') + '» · il browser scrive al ' + pos + (pos !== cm ? ' ≠ CodeMirror ' + cm : '') + ' ' + attorno(view.state.doc, pos == null ? cm : pos)
-        + ' · nel DOM dentro a: ' + (s && s.focusNode ? String((s.focusNode.nodeType === 3 ? s.focusNode.parentElement : s.focusNode).className || s.focusNode.nodeName).slice(0, 60) : '?'));
-    } catch (_) {}
-  };
-  reg.ascolta(document, ['beforeinput'], suTastiera);
-  reg.allaFine(() => { reg.plugin._spiaScritto = null; });
-  const editorAttivo = () => { try { const v = reg.app.workspace.activeEditor; return v && v.editor && v.editor.cm ? v.editor.cm : null; } catch (_) { return null; } };
-  const intorno = (cm) => {
-    try {
-      const s = cm.state.selection.main;
-      const riga = cm.state.doc.lineAt(s.head);
-      const col = s.head - riga.from;
-      const pezzo = riga.text.slice(Math.max(0, col - 24), col) + '│' + riga.text.slice(col, col + 24);
-      return 'riga ' + riga.number + ' col ' + col + (s.empty ? '' : ' (selezione di ' + (s.to - s.from) + ')') + ' «' + pezzo.replace(/\s+/g, ' ') + '»';
-    } catch (_) { return '?'; }
-  };
-  const cancella = (tipo) => {
-    const cm = editorAttivo();
-    if (!cm) { segna('cancella (' + tipo + ') fuori da una nota'); return; }
-    const docPrima = cm.state.doc, selPrima = cm.state.selection.main.head, dove = intorno(cm);
-    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-      const cambiato = cm.state.doc !== docPrima;
-      const mosso = cm.state.selection.main.head !== selPrima;
-      segna((cambiato ? 'cancella (' + tipo + '): tolto ' + Math.max(0, docPrima.length - cm.state.doc.length) + ' caratteri' : 'CANCELLA A VUOTO (' + tipo + '): il testo non è cambiato' + (mosso ? ', il cursore sì' : '')) + ' · prima: ' + dove + (cambiato ? ' · dopo: ' + intorno(cm) : ''));
-      if (!cambiato) { try { reg.salva(); } catch (_) {} }
-    }));
-  };
-  const primaDellInput = (e) => { if (/^delete/.test(e.inputType || '')) cancella(e.inputType); };
-  const tastoCancella = (e) => { if (e.key === 'Backspace' || e.key === 'Delete') cancella('tasto ' + e.key); };
-  reg.ascolta(document, ['beforeinput'], primaDellInput);
-  reg.ascolta(document, ['keydown'], tastoCancella);
-}
-function andSpiaTastiera(reg) {
-  const { segna, nome } = reg;
-  const fuocoIn = (e) => {
-    try {
-      const t = e.target;
-      const editor = !!(t && t.classList && t.classList.contains('cm-content'));
-      segna('FUOCO a ' + nome(t) + (editor ? ' (l\'editor: qui Android mostra la tastiera)' : '') + (t && t.isContentEditable ? ' · si può scrivere' : '') + ' — chiamato da: ' + (andPila(pdjPila(new Error().stack)).slice(0, 8).join(' ⟵ ') || 'un gesto (pila vuota)'));
-      if (editor) { try { reg.salva(); } catch (_) {} }
-    } catch (_) {}
-  };
-  const fuocoVia = (e) => { try { segna('fuoco VIA da ' + nome(e.target)); } catch (_) {} };
-  reg.ascolta(document, ['focusin'], fuocoIn);
-  reg.ascolta(document, ['focusout'], fuocoVia);
-  let tastiContati = 0;
-  const tastoVisto = (e) => {
-    if (++tastiContati > 40) return;
-    const carattere = !!e.key && e.key.length === 1;
-    segna('tasto: ' + (carattere ? 'un carattere' : (e.key || '?')) + ' · code ' + (carattere ? (e.code ? 'presente' : 'vuoto') : (e.code || 'vuoto'))
-      + ' · keyCode ' + (e.keyCode === 229 ? '229 (tastiera a schermo o composizione)' : carattere ? 'vero' : e.keyCode) + (e.isComposing ? ' · in composizione' : '')
-      + (tastiContati === 40 ? ' (dal prossimo non li scrivo più)' : ''));
-  };
-  reg.ascolta(document, ['keydown'], tastoVisto);
-  const vistaVisibile = window.visualViewport || null;
-  let altezzaVisibile = vistaVisibile ? Math.round(vistaVisibile.height) : 0;
-  const tastiera = () => {
-    try {
-      const h = Math.round(vistaVisibile.height);
-      if (Math.abs(h - altezzaVisibile) < 40) return;
-      const cosa = h < altezzaVisibile ? 'TASTIERA COMPARSA (la finestra visibile si è accorciata)' : 'tastiera SPARITA (la finestra visibile si è allungata)';
-      segna(cosa + ': da ' + altezzaVisibile + ' a ' + h + ' px · fuoco su ' + nome(document.activeElement));
-      altezzaVisibile = h;
-      try { reg.salva(); } catch (_) {}
-    } catch (_) {}
-  };
-  if (vistaVisibile) reg.ascolta(vistaVisibile, ['resize'], tastiera);
-}
-function andTrappola(reg) {
-  const { segna } = reg;
-  const trappole = new Map();
-  const armaLaTrappola = (el, descr, giri) => {
-    if (!el || el.nodeType !== 1 || trappole.has(el) || trappole.size >= 3) return;
-    const t = { descr, scatti: 0, rimetti: [], armataA: giri };
-    trappole.set(el, t);
-    const spia = (cosa) => {
-      if (t.scatti >= 6) return;
-      t.scatti++;
-      const riga = 'CHI TOCCA ' + descr + ' → ' + cosa + ' (chiamato da: ' + (andPila(pdjPila(new Error().stack)).slice(0, 8).join(' ⟵ ') || 'pila vuota') + ')';
-      segna(riga);
-      if (reg.scatola) reg.scatola.giro(riga);
-      try { reg.salva(); } catch (_) {}
-    };
-    const avvolgi = (obj, metodo, etichetta) => {
-      try {
-        const orig = obj[metodo];
-        if (typeof orig !== 'function') return;
-        const nuovo = function (...a) { spia(etichetta); return orig.apply(this, a); };
-        Object.defineProperty(obj, metodo, { value: nuovo, writable: true, configurable: true, enumerable: false });
-        t.rimetti.push(() => { try { if (obj[metodo] === nuovo) delete obj[metodo]; } catch (_) {} });
-      } catch (_) {}
-    };
-    const proprieta = (obj, nomeProp) => {
-      try {
-        let p = Object.getPrototypeOf(obj), d = null;
-        while (p && !(d = Object.getOwnPropertyDescriptor(p, nomeProp))) p = Object.getPrototypeOf(p);
-        if (!d || !d.set || !d.get) return;
-        Object.defineProperty(obj, nomeProp, { get() { return d.get.call(this); }, set(v) { spia(nomeProp + ' ='); d.set.call(this, v); }, configurable: true, enumerable: false });
-        t.rimetti.push(() => { try { delete obj[nomeProp]; } catch (_) {} });
-      } catch (_) {}
-    };
-    for (const m of ['appendChild', 'insertBefore', 'removeChild', 'replaceChild', 'append', 'prepend', 'replaceChildren', 'insertAdjacentElement', 'insertAdjacentText', 'insertAdjacentHTML', 'normalize', 'setAttribute', 'removeAttribute', 'toggleAttribute', 'setText', 'empty', 'addClass', 'removeClass', 'toggleClass']) avvolgi(el, m, m + '()');
-    for (const pr of ['textContent', 'innerText', 'innerHTML', 'outerHTML', 'className']) proprieta(el, pr);
-    try { for (const m of ['add', 'remove', 'toggle', 'replace']) avvolgi(el.classList, m, 'classList.' + m + '()'); } catch (_) {}
-    for (const figlio of [...el.childNodes].slice(0, 10)) {
-      for (const m of ['remove', 'replaceWith', 'before', 'after']) avvolgi(figlio, m, 'un figlio: ' + m + '()');
-      if (figlio.nodeType !== 1) for (const pr of ['data', 'nodeValue', 'textContent']) proprieta(figlio, pr);
-    }
-    const d = el.ownerDocument;
-    segna('TRAPPOLA su ' + descr + ': ' + (el.isContentEditable ? 'si può scrivere a mano' : 'non si scrive a mano') + ', ha il fuoco: ' + (d.activeElement === el || el.contains(d.activeElement) ? 'SÌ' : 'no') + ', com\'è: ' + String(el.outerHTML || '').slice(0, 160).replace(/</g, '‹').replace(/`/g, "'"));
-  };
-  reg.allaFine(() => { for (const t of trappole.values()) for (const r of t.rimetti) { try { r(); } catch (_) {} } trappole.clear(); });
-  return { trappole, armaLaTrappola };
-}
-function andSpiaGiri(reg) {
-  const { segna, nome, dove } = reg, { trappole, armaLaTrappola } = andTrappola(reg);
-  const roba = /(modal|menu|ux-finestrella|ux-pannellino|ux-centrale|android-radiale|cst-|notice|tooltip|suggestion)/i;
-  let giri = 0, respiroInArrivo = false;
-  const conteggi = new Map();
-  const bersagli = new Map();
-  const respiro = new MessageChannel();
-  respiro.port1.onmessage = () => { giri = 0; respiroInArrivo = false; conteggi.clear(); bersagli.clear(); };
-  const testoNodo = (n) => (n && n.nodeType !== 1 ? '«' + String(n.textContent || '').slice(0, 30).replace(/[<>`]/g, ' ') + '»' : '');
-  const descrivi = (l) => (l.type === 'attributes' ? 'attributo «' + l.attributeName + '» di ' + dove(l.target)
-    : l.type === 'characterData' ? 'testo dentro a ' + dove(l.target.parentElement) + ' ' + testoNodo(l.target)
-    : 'figli di ' + dove(l.target) + (l.addedNodes[0] ? ' +' + nome(l.addedNodes[0]) + testoNodo(l.addedNodes[0]) : '') + (l.removedNodes[0] ? ' −' + nome(l.removedNodes[0]) + testoNodo(l.removedNodes[0]) : ''));
-  const bersaglioDi = (l) => (l.type === 'characterData' ? l.target.parentElement : l.target);
-  const oss = new MutationObserver((liste) => {
-    for (const l of liste) {
-      for (const n of l.addedNodes) if (n.nodeType === 1 && roba.test(n.className || '')) segna('si apre: ' + nome(n));
-      for (const n of l.removedNodes) if (n.nodeType === 1 && roba.test(n.className || '')) segna('si CHIUDE: ' + nome(n));
-    }
-    giri++;
-    if (!respiroInArrivo) { respiroInArrivo = true; respiro.port2.postMessage(0); }
-    const finestra = (giri > 950 && giri <= 1000) || (giri > 9950 && giri <= 10000) || (giri > 99950 && giri <= 100000);
-    if (!finestra) return;
-    for (let i = 0; i < liste.length && i < 20; i++) { try { const d = descrivi(liste[i]); conteggi.set(d, (conteggi.get(d) || 0) + 1); bersagli.set(d, bersaglioDi(liste[i])); } catch (_) {} }
-    if (giri === 1000 || giri === 10000 || giri === 100000) {
-      const ordinati = [...conteggi.entries()].sort((a, b) => b[1] - a[1]);
-      const piu = ordinati.slice(0, 6).map(([d, q]) => d + ' ×' + q).join(' | ');
-      const testo = giri + ' giri di mutazioni senza mai una pausa; gli ultimi 50 hanno toccato: ' + piu;
-      segna('GIRO A VUOTO? ' + testo);
-      if (reg.scatola) reg.scatola.giro(testo);
-      for (const t of trappole.values()) if (!t.scatti && giri - t.armataA >= 9000) segna('TRAPPOLA su ' + t.descr + ': in ' + (giri - t.armataA) + ' giri NESSUNA spia è scattata — lo cambia qualcosa che non è JavaScript (tastiera, correzione automatica, scrittura a mano)');
-      if (ordinati[0]) armaLaTrappola(bersagli.get(ordinati[0][0]), ordinati[0][0], giri);
-      try { reg.salva(); } catch (_) {}
-      conteggi.clear();
-    }
-  });
-  oss.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'], characterData: true });
-  reg.allaFine(() => oss.disconnect());
-  reg.allaFine(() => { respiro.port1.close(); respiro.port2.close(); });
-}
-function andSpiaSchede(reg) {
-  const { segna } = reg;
-  reg.segnaVista = (che) => {
-    const v = reg.app.workspace.getActiveViewOfType?.(require('obsidian').MarkdownView);
-    segna(che + (v ? ' — ' + (v.file?.basename || '?') + ', modo ' + (v.getMode ? v.getMode() : '?') : ''));
-  };
-  for (const [chi, ev] of [['workspace', 'active-leaf-change'], ['workspace', 'layout-change'], ['workspace', 'file-open'], ['workspace', 'resize']]) {
-    const rif = reg.app[chi].on(ev, () => {
-      reg.segnaVista(ev);
-      if (ev === 'file-open' || ev === 'active-leaf-change') { try { reg.salva(); } catch (_) {} }
-    });
-    reg.allaFine(() => reg.app[chi].offref(rif));
-  }
-  const rifUno = reg.app.metadataCache.on('resolve', () => {
-    reg.noteRilette++;
-    if (reg.primaRiletta === null) { reg.primaRiletta = Math.round(performance.now() - reg.t0); segna('INDICE DI OBSIDIAN: ha cominciato a rileggere le note'); }
-  });
-  const rifTutte = reg.app.metadataCache.on('resolved', () => segna('INDICE DI OBSIDIAN: finito — ' + reg.noteRilette + ' note rilette da quando registro (la prima a ' + reg.primaRiletta + ' ms)'));
-  for (const rif of [rifUno, rifTutte]) reg.allaFine(() => reg.app.metadataCache.offref(rif));
-}
-function andSpiaArrivo(reg) {
-  const { segna } = reg;
-  const { MarkdownView: VistaMd } = require('obsidian');
-  const cambi = new WeakMap();
-  const datiArrivati = new WeakMap();
-  const doveSta = (nome) => { let p = VistaMd && VistaMd.prototype; while (p && !Object.prototype.hasOwnProperty.call(p, nome)) p = Object.getPrototypeOf(p); return p; };
-  const protoDati = doveSta('setViewData');
-  const origDati = protoDati && protoDati.setViewData;
-  const nuovoDati = function (...a) {
-    const r = origDati.apply(this, a);
-    try { if (this instanceof VistaMd && this.file) datiArrivati.set(this, [this.file.path, performance.now()]); } catch (_) {}
-    return r;
-  };
-  if (typeof origDati === 'function') protoDati.setViewData = nuovoDati;
-  const protoCarica = doveSta('loadFile');
-  const origCarica = protoCarica && protoCarica.loadFile;
-  const nuovoCarica = function (file, ...resto) {
-    const caricato = performance.now();
-    const primaEra = this.file;
-    const r = origCarica.call(this, file, ...resto);
-    try { if (this instanceof VistaMd && file && file.extension === 'md' && primaEra !== file) seguiCambio(this, file, caricato); } catch (_) {}
-    return r;
-  };
-  if (typeof origCarica === 'function') protoCarica.loadFile = nuovoCarica;
-  const seguiCambio = (vista, file, caricato) => {
-    const dalTocco = reg.ultimoTocco !== null && caricato - reg.ultimoTocco < 3000;
-    const inizio = dalTocco ? reg.ultimoTocco : caricato;
-    const questo = { via: file.path, nome: file.basename, inizio, dalTocco, aperto: caricato, prima: dalTocco ? reg.tempiAlTocco : (reg.scatola ? reg.scatola.fotografiaTempi() : null) };
-    if (dalTocco) reg.ultimoTocco = null;
-    cambi.set(vista, questo);
-    const cambio = questo;
-    try {
-      const film = []; let ultimaRiga = '', nf = 0;
-      const fotogramma = () => {
-        try {
-          if (reg.fermato) return;
-          const c = vista.containerEl;
-          const lettura = vista.getMode && vista.getMode() === 'preview';
-          const dove = [...c.querySelectorAll(lettura ? '.markdown-reading-view' : '.markdown-source-view')].find((x) => x.getBoundingClientRect().height > 0) || c;
-          const testo = dove.querySelectorAll(lettura ? '.markdown-preview-section > div:not(.mod-header):not(.mod-footer):not(.markdown-preview-pusher)' : '.cm-content > .cm-line').length;
-          const tit = ((dove.querySelector('.inline-title') || {}).textContent || '').slice(0, 24);
-          const bot = [...dove.querySelectorAll('.fm-pagine')].filter((x) => x.getBoundingClientRect().height > 0).map((x) => Math.round(x.getBoundingClientRect().top));
-          const pezzi = dove.querySelectorAll('.pp-st-sopra, .pp-st-fila').length;
-          const riga = 'titolo «' + tit + '» · testo ' + testo + ' · bottoni ' + (bot.join(',') || '-') + ' · pezzi in cima ' + pezzi;
-          if (riga !== ultimaRiga) { film.push('+' + Math.round(performance.now() - inizio) + ' ms ' + riga); ultimaRiga = riga; }
-          if (++nf < 40 && performance.now() - inizio < 1500) requestAnimationFrame(fotogramma);
-          else if (film.length) segna('FOTOGRAMMI «' + questo.nome + '» (' + (lettura ? 'lettura' : 'scrittura') + '): ' + film.join(' → '));
-        } catch (_) {}
-      };
-      requestAnimationFrame(fotogramma);
-    } catch (_) {}
-    const guarda = () => {
-      if (cambi.get(vista) !== cambio || reg.fermato) return;
-      const ora = performance.now();
-      const d = datiArrivati.get(vista);
-      const dati = d && d[0] === questo.via && d[1] >= questo.aperto ? d[1] : null;
-      let disegnato = false;
-      try {
-        if (dati !== null && vista.file === file) {
-          if (vista.getMode() === 'preview') {
-            const R = vista.previewMode && vista.previewMode.renderer;
-            disegnato = !!R && R.text === vista.data && (((R.sections || []).length > 0) || !vista.data);
-          } else {
-            const cm = vista.editor && vista.editor.cm;
-            disegnato = !!cm && cm.state.doc.length === (vista.data || '').length;
-          }
-        }
-      } catch (_) {}
-      if (disegnato) {
-        const lavoro = reg.scatola ? reg.scatola.classifica(questo.prima, 6, 10) : [];
-        segna('NOTA ARRIVATA «' + questo.nome + '» (' + vista.getMode() + '): titolo a +' + Math.round(questo.aperto - inizio) + ' ms, testo letto a +' + Math.round(dati - inizio) + ' ms, disegnata a +' + Math.round(ora - inizio) + ' ms ' + (questo.dalTocco ? 'dal tocco' : 'da quando si è aperta'));
-        if (lavoro.length) segna('  chi ha lavorato di più in quel tempo: ' + lavoro.join(' | '));
-        cambi.delete(vista);
-        try { reg.salva(); } catch (_) {}
-        return;
-      }
-      if (ora - inizio > 20000) {
-        segna('NOTA NON ARRIVATA «' + questo.nome + '»: dopo 20 s il contenuto non è disegnato' + (dati === null ? ' (il testo non è neanche arrivato alla vista)' : ''));
-        cambi.delete(vista);
-        try { reg.salva(); } catch (_) {}
-        return;
-      }
-      reg.fotogrammaVero(guarda);
-    };
-    reg.fotogrammaVero(guarda);
-  };
-  reg.dopoLaScatola(() => {
-    if (protoDati && protoDati.setViewData === nuovoDati) protoDati.setViewData = origDati;
-    if (protoCarica && protoCarica.loadFile === nuovoCarica) protoCarica.loadFile = origCarica;
-  });
-}
-function andSpiaFermate(reg) {
-  const { segna } = reg;
-  const erroraccio = (e) => {
-    const utili = andPila(pdjPila((e.error || e.reason)?.stack || ''), true).slice(0, 2);
-    segna('ERRORE: ' + (e.message || e.reason || e).toString().slice(0, 160) + (utili.length ? ' (da: ' + andPulito(utili.join(' ⟵ '), 160) + ')' : ''));
-  };
-  reg.ascolta(window, ['error'], erroraccio);
-  reg.ascolta(window, ['unhandledrejection'], erroraccio);
-  let battitoPrima = performance.now();
-  const battito = window.setInterval(() => {
-    const ora = performance.now();
-    const fermo = ora - battitoPrima;
-    battitoPrima = ora;
-    if (reg.scatola) reg.scatola.batti();
-    if (fermo > 500) segna('FERMA ' + Math.round(fermo) + ' ms: in questo tempo l\'app non ha risposto');
-  }, 200);
-  let lunghi = null;
-  try {
-    lunghi = new PerformanceObserver((lista) => {
-      for (const e of lista.getEntries()) if (e.duration >= 500) segna('lavoro lungo: ' + Math.round(e.duration) + ' ms senza fermarsi');
-    });
-    lunghi.observe({ entryTypes: ['longtask'] });
-  } catch (_) { lunghi = null; }
-  reg.allaFine(() => { window.clearInterval(battito); lunghi?.disconnect(); });
-}
-function andSpiaFile(reg) {
-  const { segna } = reg;
-  const LAVORI_FILE = ['read', 'readBinary', 'write', 'writeBinary', 'append', 'list', 'stat', 'exists', 'remove', 'rename', 'copy', 'mkdir'];
-  const LAVORI_VAULT = ['read', 'cachedRead', 'readBinary', 'create', 'createBinary', 'modify', 'modifyBinary', 'process', 'append', 'delete', 'trash', 'rename', 'copy'];
-  const contiFile = new Map();
-  let inCodaFile = 0, codaMaxFile = 0;
-  const contaLavoro = (chiave, quanto, via) => {
-    const c = contiFile.get(chiave) || { quanto: 0, volte: 0, max: 0, dove: '' };
-    c.quanto += quanto;
-    c.volte++;
-    if (quanto > c.max) { c.max = quanto; c.dove = via; }
-    contiFile.set(chiave, c);
-  };
-  let lenti = null;
-  const svuotaLenti = () => {
-    if (!lenti) return;
-    const l = lenti;
-    lenti = null;
-    segna('FILE LENTO: ' + l.volte + ' ' + (l.volte === 1 ? 'lavoro' : 'lavori') + ' sul disco oltre il secondo (' + [...l.tipi].join(', ') + '): il più lungo ' + Math.round(l.max) + ' ms «' + l.dove + '», fino a ' + l.coda + ' insieme — chiesti da ' + andPulito([...l.chi].slice(0, 2).join(' + '), 120) + (l.nomi.length ? ', per esempio ' + l.nomi.join(', ') : ''));
-  };
-  const segnaLento = (tipo, via, quanto, coda, chi) => {
-    const nome = (String(via).split('/').pop() || String(via));
-    if (!lenti) lenti = { volte: 0, max: 0, dove: nome, coda: 0, tipi: new Set(), nomi: [], chi: new Set(), orologio: null };
-    lenti.volte++;
-    lenti.tipi.add(tipo);
-    lenti.chi.add(chi);
-    if (quanto > lenti.max) { lenti.max = quanto; lenti.dove = nome; }
-    if (coda > lenti.coda) lenti.coda = coda;
-    if (lenti.nomi.length < 3 && !lenti.nomi.includes(nome)) lenti.nomi.push(nome);
-    if (!lenti.orologio) lenti.orologio = window.setTimeout(() => { if (lenti) lenti.orologio = null; svuotaLenti(); }, 1000);
-  };
-  const avvolgiLavoro = (dove, nomeLavoro, etichetta, contaCoda) => {
-    const vero = dove[nomeLavoro];
-    if (typeof vero !== 'function') return;
-    const avvolta = function (...a) {
-      const chi = andChiChiede();
-      const primo = a[0];
-      const via = typeof primo === 'string' ? primo : (primo && primo.path) || '';
-      const partito = performance.now();
-      if (contaCoda) { inCodaFile++; if (inCodaFile > codaMaxFile) codaMaxFile = inCodaFile; }
-      const finita = () => {
-        if (contaCoda) inCodaFile--;
-        const quanto = performance.now() - partito;
-        contaLavoro(etichetta + nomeLavoro + ' ⟵ ' + chi, quanto, via);
-        if (quanto >= 1000) segnaLento(etichetta + nomeLavoro, via, quanto, inCodaFile, chi);
-      };
-      let r;
-      try { r = vero.apply(this, a); } catch (e) { finita(); throw e; }
-      if (r && typeof r.then === 'function') return r.then((x) => { finita(); return x; }, (e) => { finita(); throw e; });
-      finita();
-      return r;
-    };
-    dove[nomeLavoro] = avvolta;
-    reg.allaFine(() => { if (dove[nomeLavoro] === avvolta) dove[nomeLavoro] = vero; });
-  };
-  for (const nomeLavoro of LAVORI_FILE) avvolgiLavoro(reg.app.vault.adapter, nomeLavoro, '', true);
-  for (const nomeLavoro of LAVORI_VAULT) avvolgiLavoro(reg.app.vault, nomeLavoro, 'vault.', false);
-  reg.allaFine(() => { if (lenti && lenti.orologio) window.clearTimeout(lenti.orologio); });
-  return () => {
-    const voci = [...contiFile.entries()].sort((a, b) => b[1].quanto - a[1].quanto).slice(0, 20);
-    if (!voci.length) return [];
-    return ['', '## Chi ha letto e scritto i file (il tempo è quello che si è aspettato)', '',
-      '- al massimo ' + codaMaxFile + ' lavori sul disco tutti insieme',
-      '- l\'indice di Obsidian ha riletto ' + reg.noteRilette + ' note mentre registravo' + (reg.primaRiletta === null ? ' (mai)' : ', dalla prima a ' + reg.primaRiletta + ' ms') + '; nel vault ci sono ' + (reg.app.vault.getMarkdownFiles?.().length || '?') + ' note (' + (reg.app.vault.getFiles?.().length || '?') + ' file in tutto)',
-      ...voci.map(([k, v]) => '- ' + andPulito(k, 130) + ' — ' + Math.round(v.quanto) + ' ms in ' + v.volte + ' volte (la più lunga ' + Math.round(v.max) + ' ms' + (v.dove ? ', «' + (v.dove.split('/').pop() || v.dove) + '»' : '') + ')')];
-  };
-}
-function andTestoRegistrazione(reg, stato, classifiche = []) {
-  const CONTANO = /NOTA ARRIVATA|FOTOGRAMMI|chi ha lavorato di più|FERMA \d+ ms|GIRO A VUOTO|CHI TOCCA|ERRORE|FILE LENTO|PENNINO|INDICE DI OBSIDIAN|Obsidian è pronto|registrazione avviata|CANCELLA A VUOTO/;
-  const momenti = () => {
-    const scelte = reg.righe.filter((r) => CONTANO.test(r));
-    if (!scelte.length) return ['(niente di grosso: nessuna nota aperta, nessun blocco, nessun errore)'];
-    const TETTO_MOMENTI = 120;
-    if (scelte.length <= TETTO_MOMENTI) return scelte.map((r) => '- ' + r);
-    const meta = Math.floor(TETTO_MOMENTI / 2);
-    return [...scelte.slice(0, meta), '(… nel mezzo ne mancano ' + (scelte.length - TETTO_MOMENTI) + ': sono nel filmato qui sotto)', ...scelte.slice(-meta)].map((r) => (r.startsWith('(') ? r : '- ' + r));
-  };
-  return [
-    '# 🤖 Android — quello che è successo',
-    '',
-    '- versione del plugin: ' + (reg.plugin.manifest?.version || '?') + ' — registratore n. ' + AND_VERSIONE_REGISTRATORE,
-    '- ' + stato,
-    '- durata chiesta: ' + reg.secondi + ' secondi' + (reg.opzioni.dallAvvio ? ', partita da sola all\'avvio dell\'app' : '') + ', righe: ' + reg.righe.length + (reg.righe.length >= reg.TETTO ? ' (TETTO raggiunto: il resto non c\'è)' : ''),
-    '- cominciata: ' + reg.cominciata,
-    '',
-    '## Com\'era all\'inizio',
-    '',
-    ...reg.fotografiaInizio,
-    ...classifiche,
-    '',
-    '## I momenti importanti',
-    '',
-    ...momenti(),
-    '',
-    '## Il filmato',
-    '',
-    ...reg.righe.map((r) => '- ' + r),
-  ].join('\n');
-}
 module.exports = class AndroidToolsPlugin extends Plugin {
   async onload() {
     try { uxvAccendi(this); } catch (_) {}
     this.derivatiElenco = AND_DERIVATI;
     this.derivatiVivi = uxDerivatiVivi(this, AND_DERIVATI, () => (this.settings && this.settings.derivati) || {});
     try { uxSelettoreDelSistema(this); } catch (e) { console.error("selettore del colore", e); }
-    let dallAvvio = null;
-    try { dallAvvio = this.app.loadLocalStorage(AND_CHIAVE_DALL_AVVIO); } catch (_) {}
-    if (dallAvvio) {
-      try { this.app.saveLocalStorage(AND_CHIAVE_DALL_AVVIO, null); } catch (_) {}
-      try { const vecchia = this.app.loadLocalStorage(AND_CHIAVE_REGISTRAZIONE); if (vecchia) this.app.saveLocalStorage(AND_CHIAVE_DA_RECUPERARE, vecchia); } catch (_) {}
-      try { this.registraCosaSucede(Number(dallAvvio) || 120, { dallAvvio: true }); } catch (e) { console.error('Android: la registrazione dall\'avvio non parte', e); }
-    }
     this.coloriSync = new AndColoriSync(this);
     await this.loadSettings();
     this.app.workspace.onLayoutReady(() => { try { this.derivatiVivi.rifai(); } catch (e) { console.error('colori derivati', e); } });
@@ -14535,9 +13510,7 @@ module.exports = class AndroidToolsPlugin extends Plugin {
     this.porta = new PmPorta(this.pulsanti);
     this.register(() => this.pulsanti?.smonta());
     this.app.workspace.onLayoutReady(() => this.pulsanti?.ascolta());
-    this.seguiLaNotaDellaDiagnosi();
-    this.app.workspace.onLayoutReady(() => { void this.recuperaRegistrazioneInterrotta(); });
-    this.register(() => { try { this._fermaRegistratore?.(); } catch (_) {} });
+    this.app.workspace.onLayoutReady(() => this.togliGliAvanzi());
     this.register(() => { try { this.pulsanti?.spogliaLaCima(); } catch (_) {} });
     this.coloriSync.applica();
     this.register(() => this.coloriSync.togli());
@@ -14617,20 +13590,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
       const valori = [() => !this.settings[chiave], () => true, () => false];
       ['accendi o spegni', 'accendi', 'spegni'].forEach((come, i) => this.addCommand({ id: ids[i], name: nome + ': ' + come, icon: icone[i], callback: () => fa(valori[i]()) }));
     }
-    for (const [id, secondi, quanto] of [['registra-cosa-succede', 10, '10 s'], ['registra-cosa-succede-30', 30, '30 s'], ['registra-cosa-succede-120', 120, '2 minuti']]) {
-      this.addCommand({ id, name: 'Registra quello che succede (' + quanto + ')', icon: 'circle-dot', callback: () => this.registraCosaSucede(secondi) });
-    }
-    for (const [id, secondi] of [['registra-dall-avvio-60', 60], ['registra-dall-avvio', 120]]) {
-      this.addCommand({
-        id,
-        name: 'Registra quello che succede dal prossimo avvio (' + andDurata(secondi) + ')',
-        icon: 'circle-dot',
-        callback: () => {
-          try { this.app.saveLocalStorage(AND_CHIAVE_DALL_AVVIO, String(secondi)); } catch (_) {}
-          uxAvviso('Chiudi del tutto l\'app e riaprila: la registrazione parte da sola e dura ' + andDurata(secondi) + '.', 8000);
-        },
-      });
-    }
     this.addCommand({
       id: 'zoom-in',
       name: 'Zoom: più grande',
@@ -14650,189 +13609,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
       callback: () => this.animateTo(1.0),
     });
   }
-  registraCosaSucede(secondi = 10, opzioni = {}) {
-    if (this._registratore) { uxAvviso('Sto già registrando'); return; }
-    const pulizie = [], ultime = [];
-    const reg = {
-      app: this.app, plugin: this, secondi, opzioni: opzioni || {}, t0: performance.now(), righe: [],
-      TETTO: secondi > 30 ? 4000 : 900,
-      fotogrammaVero: window.requestAnimationFrame.bind(window),
-      scatola: null, fermato: false, ultimoTocco: null, tempiAlTocco: null, noteRilette: 0, primaRiletta: null,
-      ...andNomiDeiPezzi(),
-      quando: () => (Math.round(performance.now() - reg.t0)).toString().padStart(5, ' ') + ' ms',
-      segna: (che) => {
-        if (reg.righe.length >= reg.TETTO) return;
-        const r = reg.quando() + ' · ' + che;
-        reg.righe.push(r);
-        if (reg.scatola) reg.scatola.riga(r);
-      },
-      ascolta: (chi, nomi, fn, cattura = true) => { for (const n of nomi) { chi.addEventListener(n, fn, cattura); pulizie.push(() => chi.removeEventListener(n, fn, cattura)); } },
-      allaFine: (fn) => pulizie.push(fn),
-      dopoLaScatola: (fn) => ultime.push(fn),
-      salva: () => {
-        if (reg.righe.length === scritte) return;
-        scritte = reg.righe.length;
-        try { this.app.saveLocalStorage(AND_CHIAVE_REGISTRAZIONE, andTestoRegistrazione(reg, 'IN CORSO: salvata a ' + reg.quando().trim() + ' — se leggi questo, la registrazione non è finita')); } catch (e) {
-          if (nonSalva) return;
-          nonSalva = true;
-          console.error('Android · registrazione in memoria', e);
-          segna('NON SI SALVA in memoria mentre registra: ' + (e && e.message));
-          uxAvviso('Non riesco a salvare la registrazione mentre va avanti: se Obsidian si chiude prima della fine, si perde', 8000);
-        }
-      },
-    };
-    const { segna } = reg;
-    let scritte = -1, nonSalva = false;
-    this._rigaNelFilmato = segna;
-    andSpiaTocchi(reg);
-    andSpiaPennino(reg);
-    andSpiaScritto(reg);
-    andSpiaTastiera(reg);
-    andSpiaGiri(reg);
-    andSpiaSchede(reg);
-    andSpiaArrivo(reg);
-    andSpiaFermate(reg);
-    const classificaFile = andSpiaFile(reg);
-    reg.cominciata = new Date().toLocaleString('it-IT');
-    reg.fotografiaInizio = this.fotografiaPerLaRegistrazione();
-    const salvataggio = window.setInterval(reg.salva, 1000);
-    const scatola = reg.scatola = new AndScatolaNera(this.app, segna);
-    this._scatolaNera = scatola;
-    const statoScatola = reg.opzioni.senzaScatola ? 'spenta apposta' : scatola.accendi(reg.t0);
-    segna('registrazione avviata — ' + (Platform.isMobile ? 'telefono' : 'computer') + ', schermo ' + window.innerWidth + 'x' + window.innerHeight + (this.app.workspace.layoutReady ? '' : ', Obsidian non ancora pronto'));
-    reg.segnaVista('com\'era all\'inizio');
-    segna('scatola nera: ' + statoScatola);
-    if (!this.app.workspace.layoutReady) {
-      this.app.workspace.onLayoutReady(() => {
-        if (reg.fermato) return;
-        segna('Obsidian è pronto (layout)');
-        try { reg.fotografiaInizio = this.fotografiaPerLaRegistrazione(); } catch (_) {}
-        try { if (scatola.w) scatola.avvolgiIRitardatari(); } catch (_) {}
-        try { reg.salva(); } catch (_) {}
-      });
-    }
-    reg.salva();
-    uxAvviso((reg.opzioni.dallAvvio ? 'Registro l\'avvio per ' : 'Registro per ') + andDurata(secondi) + ': rifai adesso quello che non va', Math.min(4000, secondi * 400));
-    const stacca = () => {
-      reg.fermato = true;
-      window.clearTimeout(this._registratore);
-      this._registratore = null; this._rigaNelFilmato = null; this._fermaRegistratore = null;
-      window.clearInterval(salvataggio);
-      const via = (l) => { for (const f of l) { try { f(); } catch (_) {} } };
-      via(pulizie);
-      scatola.spegni();
-      reg.scatola = this._scatolaNera = null;
-      via(ultime);
-    };
-    this._fermaRegistratore = () => {
-      if (reg.fermato) return;
-      stacca();
-      try { this.app.saveLocalStorage(AND_CHIAVE_REGISTRAZIONE, null); } catch (_) {}
-      void AndScatolaNera.svuota(this.app);
-    };
-    this._registratore = window.setTimeout(async () => {
-      if (reg.fermato) return;
-      const classifica = scatola.classificaFinale(30);
-      let fotografiaFine = [];
-      try { fotografiaFine = this.fotografiaPerLaRegistrazione(); } catch (_) {}
-      stacca();
-      const fermate = await AndScatolaNera.svuota(this.app);
-      const testo = [andTestoRegistrazione(reg, 'finita', [...AndScatolaNera.testo(fermate), ...classifica, ...classificaFile()]), '', '## Com\'era alla fine', '', ...fotografiaFine].join('\n');
-      this.mettiDaParte(testo);
-      const dove = await this.scriviLaRegistrazione('finita', testo, 'registrazione.md');
-      uxAvviso('Registrazione finita, ' + reg.righe.length + ' righe: ' + dove, 8000);
-      try { navigator.vibrate?.([220, 120, 220]); } catch (_) {}
-    }, secondi * 1000);
-  }
-  fotografiaPerLaRegistrazione() {
-    const fuori = [];
-    const r = (s) => fuori.push('- ' + String(s).replace(/</g, '‹').replace(/`/g, "'"));
-    const prova = (nome, fn) => { try { fn(); } catch (e) { r(nome + ': non letto (' + String((e && e.message) || e).slice(0, 80) + ')'); } };
-    const elemento = (el) => (el ? (el.tagName || '?').toLowerCase() + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.') : '') : 'niente');
-    prova('il dispositivo', () => {
-      const flag = ['isMobileApp', 'isMobile', 'isPhone', 'isTablet', 'isAndroidApp', 'isIosApp', 'isDesktopApp'].filter((k) => Platform[k]).join(', ');
-      const vv = window.visualViewport;
-      r('dispositivo: ' + (flag || 'niente') + ' · finestra ' + window.innerWidth + 'x' + window.innerHeight + ' · schermo ' + screen.width + 'x' + screen.height + ' · densità ' + window.devicePixelRatio
-        + (vv ? ' · vista ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + (vv.scale !== 1 ? ' (zoom ' + vv.scale + ')' : '') + (vv.offsetTop ? ', spostata ' + Math.round(vv.offsetTop) : '') : '')
-        + ' · orientamento ' + ((screen.orientation && screen.orientation.type) || '?'));
-      r('memoria: ' + (navigator.deviceMemory ? navigator.deviceMemory + ' GB' : '?') + ' · processori ' + (navigator.hardwareConcurrency || '?') + (performance.memory ? ' · JavaScript usa ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB su ' + Math.round(performance.memory.jsHeapSizeLimit / 1048576) : '') + ' · in linea: ' + (navigator.onLine ? 'sì' : 'no'));
-      r('col fuoco: ' + elemento(document.activeElement) + ' · navigatore: ' + navigator.userAgent.slice(0, 150));
-    });
-    prova('puntatori e tastiera', () => {
-      const mq = (q) => (window.matchMedia(q).matches ? 'sì' : 'no');
-      r('puntatori: principale fine ' + mq('(pointer: fine)') + ', grosso ' + mq('(pointer: coarse)') + ' · uno qualunque fine ' + mq('(any-pointer: fine)') + ' · col passaggio sopra ' + mq('(hover: hover)') + ', uno qualunque ' + mq('(any-hover: hover)')
-        + ' · tocchi insieme ' + (navigator.maxTouchPoints ?? '?') + ' · navigator.keyboard ' + (navigator.keyboard ? 'c\'è' : 'no'));
-      const C = window.Capacitor;
-      r('le parti dell\'app (Capacitor): ' + (C && C.Plugins ? Object.keys(C.Plugins).join(', ') || 'nessuna' : 'niente Capacitor') + (C && typeof C.getPlatform === 'function' ? ' · piattaforma ' + C.getPlatform() : ''));
-    });
-    prova('Obsidian', () => {
-      const O = require('obsidian');
-      const css = this.app.customCss;
-      r('Obsidian: API ' + (O.apiVersion || '?') + ' · vault «' + this.app.vault.getName() + '» · tema ' + (document.body.classList.contains('theme-dark') ? 'scuro' : 'chiaro') + ' «' + ((css && css.theme) || 'predefinito') + '» · snippet accesi ' + ((css && css.enabledSnippets && css.enabledSnippets.size) ?? '?') + ' · pronto: ' + (this.app.workspace.layoutReady ? 'sì' : 'NO'));
-      r('classi sul body: ' + [...document.body.classList].join(' ').slice(0, 500));
-      const accesi = Object.values(this.app.plugins.plugins).map((p) => p.manifest.id + ' ' + p.manifest.version);
-      r('plugin accesi (' + accesi.length + '): ' + accesi.join(', '));
-    });
-    prova('le schede', () => {
-      const ws = this.app.workspace;
-      const lato = (s) => (s ? (s.collapsed ? 'chiuso' : 'aperto') + (typeof s.isPinned === 'function' ? (s.isPinned() ? ', fissato' : ', non fissato') : '') : 'assente');
-      r('pannello sinistro: ' + lato(ws.leftSplit) + ' · destro: ' + lato(ws.rightSplit));
-      const attiva = ws.getMostRecentLeaf ? ws.getMostRecentLeaf() : null;
-      ws.iterateAllLeaves((l) => {
-        const v = l.view;
-        let modo = '';
-        try { if (v && v.getMode) modo = v.getMode() === 'preview' ? 'lettura' : (v.getState && v.getState().source ? 'sorgente' : 'live preview'); } catch (_) {}
-        let scorre = '';
-        try { if (v && v.getMode) scorre = v.getMode() === 'preview' ? ' · scorsa a ' + Math.round(v.previewMode.getScroll()) : ' · scorsa a ' + Math.round(v.editor.cm.scrollDOM.scrollTop) + ' px'; } catch (_) {}
-        const stato = l.isDeferred && l.getViewState ? l.getViewState().state || {} : null;
-        r('scheda ' + andDoveSta(this.app, l) + ': ' + (v && v.getViewType ? v.getViewType() : '?') + (v && v.file ? ' «' + v.file.path + '»' : stato && stato.file ? ' «' + stato.file + '»' : '') + (modo ? ', ' + modo : '') + scorre + (l.isDeferred ? ', NON CARICATA' : '') + (l === attiva ? ', ATTIVA' : '') + (l.pinned ? ', fissata' : '') + (v && v.containerEl && typeof v.containerEl.isShown === 'function' && !v.containerEl.isShown() ? ', nascosta' : ''));
-      });
-    });
-    for (const id of ['android-tools', ...AND_PLUGIN_NOSTRI]) {
-      const p = pluginDi(id);
-      if (!p) { r(id + ': spento'); continue; }
-      if (typeof p.statoPerLaRegistrazione !== 'function') { r(id + ' ' + p.manifest.version); continue; }
-      prova(id, () => {
-        const righe = [].concat(p.statoPerLaRegistrazione() || []);
-        r(id + ' ' + p.manifest.version + ':');
-        for (const x of righe.slice(0, 60)) fuori.push('  - ' + String(x).replace(/</g, '‹').replace(/`/g, "'").slice(0, 400));
-      });
-    }
-    return fuori;
-  }
-  statoPerLaRegistrazione() {
-    const s = this.settings || {};
-    const pm = this.pulsanti;
-    const righe = [];
-    righe.push('zoom col pizzico: ' + (s.pinchEnabled ? 'acceso' : 'spento') + ' · modalità tablet forzata: ' + (s.tabletMode ? 'sì' : 'no') + ' · pulsanti mobili: ' + (pm && pm.radice && pm.radice.isConnected ? 'montati' : 'non montati') + ' · barra in basso nascosta: ' + (s.pulsantiMobili && s.pulsantiMobili.barraNascosta ? 'sì' : 'no') + ' · schede aperte: ' + (pm && pm.contaSchedeAperte ? pm.contaSchedeAperte() : '?'));
-    const barra = document.querySelector('.mobile-navbar');
-    if (barra) {
-      const tasti = [...barra.querySelectorAll('[aria-label]')].map((t) => t.getAttribute('aria-label')).slice(0, 12);
-      const tasto = typeof this.tastoSchedeDellaBarra === 'function' ? this.tastoSchedeDellaBarra() : null;
-      righe.push('barra in basso di Obsidian: alta ' + Math.round(barra.getBoundingClientRect().height) + ' px, display ' + getComputedStyle(barra).display + ' · tasti: ' + (tasti.join(', ') || 'nessuno') + ' · tasto delle schede riconosciuto: ' + (tasto ? 'sì' : 'NO'));
-    } else righe.push('barra in basso di Obsidian: non c\'è');
-    try { righe.push('stati delle icone adesso: ' + JSON.stringify(pm && pm.leggiStati ? pm.leggiStati() : {}) + ' · in memoria: ' + JSON.stringify((pm && pm.stati) || {})); } catch (_) {}
-    return righe;
-  }
-  cartellaSua() { return (this.manifest.dir || this.app.vault.configDir + '/plugins/' + this.manifest.id) + '/'; }
-  viaDellaDiagnosi() {
-    const via = normalizePath(String(this.settings.notaDiagnosi || '').trim() || DEFAULT_SETTINGS.notaDiagnosi);
-    return /\.md$/i.test(via) ? via : via + '.md';
-  }
-  nomeDellaDiagnosi() { return this.viaDellaDiagnosi().split('/').pop().replace(/\.md$/i, ''); }
-  async notaDellaDiagnosi() {
-    const via = this.viaDellaDiagnosi();
-    const c = this.app.vault.getAbstractFileByPath(via);
-    if (c) return c;
-    const nome = via.split('/').pop(), uguali = this.app.vault.getMarkdownFiles().filter((f) => f.name === nome);
-    if (uguali.length === 1) { this.settings.notaDiagnosi = uguali[0].path; void this.saveSettings(); return uguali[0]; }
-    const cartella = via.includes('/') ? via.slice(0, via.lastIndexOf('/')) : '';
-    if (cartella && !this.app.vault.getAbstractFileByPath(cartella)) return null;
-    try { return await this.app.vault.create(via, ''); } catch (_) { return null; }
-  }
-  seguiLaNotaDellaDiagnosi() {
-    this.registerEvent(this.app.vault.on('rename', (f, prima) => { if (prima === this.viaDellaDiagnosi()) { this.settings.notaDiagnosi = f.path; void this.saveSettings(); } }));
-  }
   segnaLoStatoDiSync() {
     const corpo = document.body;
     const togli = () => { delete corpo.dataset.andSync; delete corpo.dataset.andSyncFrase; };
@@ -14851,92 +13627,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
     segna();
     try { this.registerEvent(sync.on('status-change', segna)); } catch (_) {}
     this.register(togli);
-  }
-  mettiDaParte(testo) {
-    try {
-      this.app.saveLocalStorage(AND_CHIAVE_DA_RECUPERARE, testo);
-      if (!this._registratore) this.app.saveLocalStorage(AND_CHIAVE_REGISTRAZIONE, null);
-    } catch (e) { console.error('Android · registrazione messa da parte', e); }
-  }
-  async scriviLaRegistrazione(titolo, testo, nome) {
-    let nelFile = false;
-    try { await this.app.vault.adapter.write(this.cartellaSua() + nome, testo); nelFile = true; } catch (e) { console.error('Android · ' + nome, e); }
-    const nellaNota = await this.scriviDiagnosiNelQuaderno(titolo, testo);
-    if (nelFile || nellaNota) {
-      try { this.app.saveLocalStorage(AND_CHIAVE_DA_RECUPERARE, null); } catch (_) {}
-    }
-    if (nellaNota) return 'è nella nota «' + this.nomeDellaDiagnosi() + '»';
-    return 'NON sono riuscito a scriverla nella nota «' + this.viaDellaDiagnosi() + '», ' + (nelFile ? 'è nel file ' + nome + ' della cartella del plugin' : 'e nemmeno nella cartella del plugin: resta in memoria, ci riprovo quando riapri Obsidian');
-  }
-  async recuperaRegistrazioneInterrotta() {
-    let testo = null;
-    try { testo = this.app.loadLocalStorage(AND_CHIAVE_DA_RECUPERARE); } catch (_) { testo = null; }
-    if (!testo) {
-      if (this._registratore) return false;
-      try { testo = this.app.loadLocalStorage(AND_CHIAVE_REGISTRAZIONE); } catch (_) { testo = null; }
-    }
-    if (!testo) return false;
-    const fermate = await AndScatolaNera.svuota(this.app);
-    const dentro = [String(testo || '').replace(/^- IN CORSO:[^\n]*/m, '- INTERROTTA: l\'app si è bloccata o è stata chiusa prima della fine; l\'ultima riga è l\'ultima cosa salvata'), ...AndScatolaNera.testo(fermate)].join('\n');
-    this.mettiDaParte(dentro);
-    const finita = /^- finita$/m.test(dentro);
-    const dove = await this.scriviLaRegistrazione(finita ? 'finita' : 'INTERROTTA', dentro, finita ? 'registrazione.md' : 'registrazione-interrotta.md');
-    uxAvviso((finita ? 'Ho ritrovato una registrazione non ancora scritta' : 'Ho trovato una registrazione rimasta a metà') + ': ' + dove, 8000);
-    return true;
-  }
-  async scriviDiagnosiNelQuaderno(titolo, testo) {
-    const file = await this.notaDellaDiagnosi();
-    if (!file) return false;
-    const corpo = String(testo || '').split('\n').map((r) => '> ' + r).join('\n');
-    const quando = new Date().toLocaleString('it-IT');
-    const nReg = (String(testo || '').match(/registratore n\. (\d+)/) || [])[1] || String(AND_VERSIONE_REGISTRATORE);
-    const intestazione = '> [!bug]- 🔧 ' + quando + ' · registratore n. ' + nReg + ' · ' + titolo;
-    const blocco = [intestazione, corpo].join('\n');
-    const fineFront = (tutte) => {
-      if (tutte[0] !== '---') return 0;
-      for (let i = 1; i < tutte.length; i++) if (tutte[i].trim() === '---') return i + 1;
-      return 0;
-    };
-    const conLaPrecedente = (vecchie) => {
-      const i = vecchie.findIndex((r) => /^> \[!bug\]/.test(r));
-      if (i < 0) return [blocco, ''];
-      let j = i + 1;
-      while (j < vecchie.length && vecchie[j].startsWith('>')) j++;
-      let prima = vecchie.slice(i, j);
-      const filmato = prima.findIndex((r) => /^> ## Il filmato/.test(r));
-      if (filmato > 0) prima = [...prima.slice(0, filmato), '> (… di questa registrazione tengo solo il riassunto: il filmato era nella diagnosi di prima)'];
-      while (prima.join('\n').length > 6000 && prima.length > 4) prima = [...prima.slice(0, prima.length - 2), '> (… il resto di questa è nel file registrazione.md)'];
-      return [blocco, '', ...prima, ''];
-    };
-    const rifai = (vecchio) => {
-      const tutte = vecchio.split('\n'), da = fineFront(tutte);
-      return [...tutte.slice(0, da), '', ...conLaPrecedente(tutte.slice(da))].join('\n');
-    };
-    const eSulFile = async () => { try { return (await this.app.vault.adapter.read(file.path)).includes(intestazione); } catch (_) { return false; } };
-    for (const leaf of this.app.workspace.getLeavesOfType('markdown')) {
-      const v = leaf.view;
-      if (!v || !v.file || v.file.path !== file.path || !v.editor) continue;
-      if (typeof v.getMode === 'function' && v.getMode() !== 'source') {
-        try { if (v.dirty) await v.save(); } catch (_) {}
-        continue;
-      }
-      const ed = v.editor;
-      const vecchio = ed.getValue();
-      const nuovo = rifai(vecchio);
-      if (nuovo !== vecchio) {
-        let a = 0;
-        while (a < vecchio.length && a < nuovo.length && vecchio[a] === nuovo[a]) a++;
-        let z = 0;
-        while (z < vecchio.length - a && z < nuovo.length - a && vecchio[vecchio.length - 1 - z] === nuovo[nuovo.length - 1 - z]) z++;
-        if (a > 0 && /[\uD800-\uDBFF]/.test(vecchio[a - 1])) a--;
-        if (z > 0 && /[\uDC00-\uDFFF]/.test(vecchio[vecchio.length - z])) z--;
-        ed.replaceRange(nuovo.slice(a, nuovo.length - z), ed.offsetToPos(a), ed.offsetToPos(vecchio.length - z));
-      }
-      try { await v.save(); } catch (_) {}
-      return await eSulFile();
-    }
-    try { await this.app.vault.process(file, (vecchio) => rifai(vecchio)); } catch (_) { return false; }
-    return await eSulFile();
   }
   registerPinchHandlers() {
     const target = document.body;
@@ -15024,12 +13714,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
     this.scriviInterruttoreLocale('pinchEnabled');
     this.pulsanti?.aggiornaStati();
     this.updateIndicator(true);
-  }
-  tastoSchedeDellaBarra() {
-    const barra = document.querySelector('.mobile-navbar');
-    if (!barra) return null;
-    const tasti = Array.from(barra.querySelectorAll('.mobile-navbar-action, button, [role="button"]'));
-    return tasti.find((t) => /^\s*\d+\s*$/.test(t.textContent || '')) || tasti.find((t) => /tab|sched/i.test(t.getAttribute('aria-label') || '')) || null;
   }
   apriSceltaSchede() {
     if (!this.foglioSchede) this.foglioSchede = new FoglioSchede(this);
@@ -15344,6 +14028,7 @@ module.exports = class AndroidToolsPlugin extends Plugin {
   async loadSettings() {
     const data = (await this.loadData()) || {};
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data);
+    delete this.settings.notaDiagnosi;
     if (!this.settings.derivati || typeof this.settings.derivati !== 'object' || Array.isArray(this.settings.derivati)) this.settings.derivati = {};
     this.settings.ribbonTelefono = Object.assign({}, AND_RIBBON_TEL_PARTENZA, (data && typeof data.ribbonTelefono === 'object' && data.ribbonTelefono) || {});
     const zoomLocale = this.leggiZoomLocale();
@@ -15501,7 +14186,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
       this.registerEditorExtension([
         CMV.EditorView.domEventHandlers({ beforeinput: (e, view) => this.backspaceSicuro(e, view) }),
         CMS.EditorState.transactionFilter.of((tr) => this.filtraCancellazioneDiBlocco(tr, CMS)),
-        CMV.EditorView.updateListener.of((u) => { const f = this._spiaScritto; if (f) { try { f(u, CMS); } catch (_) {} } }),
       ]);
     } catch (e) { console.error("Android: backspace sicuro", e); }
   }
@@ -15566,7 +14250,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
       let from, to;
       if (indietro) { if (h <= 0) return tr; from = h - 1; to = h; }
       else { if (h >= doc.length) return tr; from = h; to = h + 1; }
-      try { this._rigaNelFilmato?.("BACKSPACE SICURO: fermata una cancellazione di " + (a - da) + " caratteri (" + evento + (indietro ? ", indietro" : "") + ")"); } catch (_) {}
       return [{ changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: indietro ? "delete.backward" : "delete.forward", scrollIntoView: true }];
     } catch (err) { console.error("Android: filtro cancellazione", err); return tr; }
   }
@@ -15589,7 +14272,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
       const nonEditabile = vicino.getAttribute("contenteditable") === "false" || !!vicino.querySelector('[contenteditable="false"]');
       if (!nonEditabile) return false;
       e.preventDefault();
-      try { this._rigaNelFilmato?.("BACKSPACE SICURO: fermato davanti a " + String(vicino.className).slice(0, 60) + (indietro ? " (indietro)" : "")); } catch (_) {}
       const tasto = indietro ? { key: "Backspace", code: "Backspace", keyCode: 8 } : { key: "Delete", code: "Delete", keyCode: 46 };
       view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", Object.assign({ bubbles: true, cancelable: true }, tasto)));
       return true;
@@ -15604,6 +14286,10 @@ module.exports = class AndroidToolsPlugin extends Plugin {
       this.scriviInterruttoreLocale(k);
     }
     await this.saveData(daScrivere);
+  }
+  togliGliAvanzi() {
+    try { window.indexedDB.deleteDatabase(AND_AVANZI.db + ':' + (this.app.appId || 'vault')); } catch (_) {}
+    for (const k of AND_AVANZI.chiavi) { try { this.app.saveLocalStorage(k, null); } catch (_) {} }
   }
   leggiInterruttoreLocale(k) {
     try { const v = this.app.loadLocalStorage(AND_INTERRUTTORI_LOCALI[k]); return v === 'si' ? true : v === 'no' ? false : null; } catch (_) { return null; }
@@ -15827,7 +14513,7 @@ function pmCorpoDelGesto(casa, pm, st, dopo) {
     const campo = uxlCasella(fila, { id: 'comando-casella', valore: pmNomeDelComando(app, v) || v.comando || '', segnaposto: 'cerca un comando…', su: () => { campo.value = pmNomeDelComando(app, v) || v.comando || ''; } });
     new PdjComandi(app, campo, (k) => { if (k.id !== v.comando) cambia({ comando: k.id, nome: k.name, icona: k.icon || '', etichetta: '', sottoIcona: '' }); }).suggestEl.addClass('android-comandi');
     campo.addEventListener('focus', () => campo.addEventListener('click', () => campo.select(), { once: true }));
-    if (v.comando) uxlTasto(fila, { id: 'comando-togli', icona: 'x', veste: 'icona', aiuto: 'Togli il comando', su: () => cambia({ comando: '', nome: '', icona: '', etichetta: '', sottoIcona: '' }) });
+    if (v.comando) uxlTasto(fila, { id: 'comando-togli', icona: 'x', veste: 'icona', aiuto: 'Elimina il comando', su: () => cambia({ comando: '', nome: '', icona: '', etichetta: '', sottoIcona: '' }) });
     const aspetto = uxlFila(lato, { id: 'aspetto' });
     uxlIcona(aspetto, { app, id: 'gesto-icona', icona: v.icona, aiuto: "Cambia l'icona", su: (n) => cambia({ icona: n }) });
     uxlSpazio(aspetto, { id: 'aspetto-spazio' });
@@ -16218,7 +14904,7 @@ class AndColoriSync {
   }
 }
 } },
-{ id: "icone-lucide", manifest: {"id":"icone-lucide","name":"🪩 Icone lucide","version":"2.7.184","minAppVersion":"1.4.0","author":"Jengisss","description":"La libreria delle icone: il selettore, la ricerca, e le icone dentro al testo delle note. Le icone delle cartelle e il Cartellone stanno in Pannelli pazzi.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "icone-lucide", manifest: {"id":"icone-lucide","name":"🪩 Icone lucide","version":"2.7.185","minAppVersion":"1.4.0","author":"Jengisss","description":"La libreria delle icone: il selettore, la ricerca, e le icone dentro al testo delle note. Le icone delle cartelle e il Cartellone stanno in Pannelli pazzi.","isDesktopOnly":false}, avvia: function (module, exports) {
 const { Plugin, setIcon } = require("obsidian");
 let getIconIds = null;
 try { ({ getIconIds } = require("obsidian")); } catch (_) {}
@@ -16956,7 +15642,6 @@ module.exports = class IconeLucide extends Plugin {
       "--icl-testo-grandezza": Number(s.testoGrandezza) > 0 && Number(s.testoGrandezza) !== 1 ? String(Number(s.testoGrandezza)) : "",
       "--icl-testo-spessore": Number(s.testoSpessore) > 0 && Number(s.testoSpessore) !== 2 ? String(Number(s.testoSpessore)) : "",
       "--icl-testo-alzata": Number.isFinite(Number(s.testoAlzata)) && Number(s.testoAlzata) !== -0.15 ? Number(s.testoAlzata) + "em" : "",
-      "--icl-testo-colore": /^#[0-9a-f]{6}$/i.test(s.testoColore || "") ? s.testoColore : "",
     };
     for (const d of docs) for (const [k, v] of Object.entries(val)) { if (v) d.body.style.setProperty(k, v); else d.body.style.removeProperty(k); }
   }
@@ -16988,7 +15673,7 @@ module.exports = class IconeLucide extends Plugin {
   }
   onunload() {
     document.querySelectorAll(".icl-selettore").forEach((el) => el.remove());
-    for (const k of ["--icl-testo-grandezza", "--icl-testo-spessore", "--icl-testo-alzata", "--icl-testo-colore"]) { try { document.body.style.removeProperty(k); } catch (_) {} }
+    for (const k of ["--icl-testo-grandezza", "--icl-testo-spessore", "--icl-testo-alzata"]) { try { document.body.style.removeProperty(k); } catch (_) {} }
   }
   sostitutaLucide(nomeOriginale) {
     const senzaSigla = String(nomeOriginale || "")
@@ -17249,7 +15934,7 @@ module.exports = class IconeLucide extends Plugin {
       {
         iconeNelTesto: true,
         suggerimenti: true,
-        testoGrandezza: 1, testoSpessore: 2, testoAlzata: -0.15, testoColore: "",
+        testoGrandezza: 1, testoSpessore: 2, testoAlzata: -0.15,
         simboliPreferiti: [], simboliPresi: false,
       },
       await this.loadData()
@@ -17825,7 +16510,7 @@ module.exports = class MirinoPlugin extends Plugin {
   }
 };
 } },
-{ id: "immagini-grigliate", manifest: {"id":"immagini-grigliate","name":"🖼️ Immagini grigliate","version":"0.19.208","minAppVersion":"1.4.0","author":"Jengisss","description":"Le immagini dello stesso paragrafo in griglia (senza tagli, con le misure scritte nel link), le didascalie dal testo del link scrivibili sotto all'immagine, la finestrella dei comandi in editing (anche negli editor speciali di Blocchi speciali), il trascinamento delle immagini, la rinomina automatica di quello che incolli. Progetto: PROGETTO-IMMAGINI.md.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "immagini-grigliate", manifest: {"id":"immagini-grigliate","name":"🖼️ Immagini grigliate","version":"0.19.209","minAppVersion":"1.4.0","author":"Jengisss","description":"Le immagini dello stesso paragrafo in griglia (senza tagli, con le misure scritte nel link), le didascalie dal testo del link scrivibili sotto all'immagine, la finestrella dei comandi in editing (anche negli editor speciali di Blocchi speciali), il trascinamento delle immagini, la rinomina automatica di quello che incolli. Progetto: PROGETTO-IMMAGINI.md.","isDesktopOnly":false}, avvia: function (module, exports) {
 "use strict";
 const { Plugin, Modal, MarkdownView, Platform, TFile, TFolder, normalizePath, setIcon, editorInfoField, editorLivePreviewField } = require("obsidian");
 const IMG_DERIVATI = [
@@ -18722,7 +17407,7 @@ class FoglioDaDisegno {
   }
   salva() {
     const tetto = Number(this.plugin.settings.annotazioni.tetto) || 0;
-    if (tetto > 0 && !this._tettoDetto && this.dati.tratti.length > tetto) { this._tettoDetto = true; uxAvviso("Questo foglio ha più di " + tetto + " tratti: diventa pesante da aprire e da sincronizzare. Il limite si cambia nelle impostazioni: «Avvisa se un disegno ha troppi tratti»."); }
+    if (tetto > 0 && !this._tettoDetto && this.dati.tratti.length > tetto) { this._tettoDetto = true; uxAvviso("Questo foglio ha più di " + tetto + " tratti: diventa pesante da aprire e da sincronizzare. Il limite si cambia nelle impostazioni: «Quanti tratti può avere un disegno prima dell'avviso»."); }
     const copia = uxClona(this.dati);
     this.coda = this.coda.then(async () => { if (typeof this.tf.nasce === "function") this.tf = await this.tf.nasce(); return this.plugin.ann.scrivi(this.tf, copia); }).catch((err) => {
       console.error("Immagini grigliate · foglio", err);
@@ -19094,7 +17779,7 @@ Object.assign(FoglioDaDisegno.prototype, {
       s.classList.add("e-cassetto");
       const corpo = s.createDiv({ cls: "img-foglio-cassetto" });
       chip(corpo, "scan", "Scegli tutto", false, () => { this.sottoAperta = false; this.scegliTutto(); }, "tutto");
-      if (this.selezione) chip(corpo, "trash-2", "Togli i scelti", false, () => { this.sottoAperta = false; this.eliminaScelti(); }, "togli-scelti");
+      if (this.selezione) chip(corpo, "trash-2", "Elimina i tratti scelti", false, () => { this.sottoAperta = false; this.eliminaScelti(); }, "togli-scelti");
       chip(corpo, "trash-2", "Cancella tutto…", false, () => { this.sottoAperta = false; void this.cancellaTutto(); }, "cancella-tutto");
     } else if (this.attrezzo === "testo") {
       s.classList.add("e-testo");
@@ -19437,7 +18122,7 @@ Object.assign(FoglioDaDisegno.prototype, {
     colori.forEach((c, i) => {
       const cella = pal.createDiv({ cls: "img-foglio-proprieta-colore", attr: { "data-colore": c, "aria-label": c } }); cella.style.setProperty("--c", c);
       cella.addEventListener("pointerdown", (e) => this.riordinaColore(e, cella, pal));
-      if (colori.length > 1) imgTasto(cella, "img-foglio-proprieta-via", "x", "Togli " + c, () => this.salvaPalette(this.palette().filter((_, k) => k !== i)));
+      if (colori.length > 1) imgTasto(cella, "img-foglio-proprieta-via", "x", "Elimina " + c, () => this.salvaPalette(this.palette().filter((_, k) => k !== i)));
     });
     this.tastoPiuColore(pal);
   },
@@ -19522,7 +18207,7 @@ Object.assign(FoglioDaDisegno.prototype, {
     });
     const fila = p.createDiv({ cls: "img-foglio-sistema-tasti" });
     annChip(fila, "move-horizontal", "Prende tutto il posto che resta", () => metti(riempi ? "5" : "riempi"), { attivo: riempi });
-    annChip(fila, "x", "Togli lo spazio", () => { s.remove(); this.scegliPezzo(null); this.segnaBordi(); this.salvaBarra(); this.dopoLaBarra(); }, { cls: "img-foglio-spazio-via" });
+    annChip(fila, "x", "Elimina lo spazio", () => { s.remove(); this.scegliPezzo(null); this.segnaBordi(); this.salvaBarra(); this.dopoLaBarra(); }, { cls: "img-foglio-spazio-via" });
     p.createDiv({ cls: "img-foglio-sistema-testo", text: "La larghezza è una parte dello schermo: se lo schermo è piccolo, lo spazio si stringe" });
   },
   posizionaProprieta() {
@@ -21461,7 +20146,7 @@ class Ritaglio extends Modal {
   onClose() { this._chiuso = true; this._smetti?.(); this.contentEl.empty(); }
 }
 } },
-{ id: "funzioni-mistiche", manifest: {"id":"funzioni-mistiche","name":"🪄 Funzioni mistiche","version":"0.31.54","minAppVersion":"1.8.0","author":"Jengisss","description":"Le funzioni che cambiano il MODO di usare Obsidian: la super nota (le pagine come note vere) e la ricerca nostra dentro alla nota, che trova anche dentro ai callout chiusi, alle linguette, agli embed e alle altre pagine.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "funzioni-mistiche", manifest: {"id":"funzioni-mistiche","name":"🪄 Funzioni mistiche","version":"0.31.55","minAppVersion":"1.8.0","author":"Jengisss","description":"Le funzioni che cambiano il MODO di usare Obsidian: la super nota (le pagine come note vere) e la ricerca nostra dentro alla nota, che trova anche dentro ai callout chiusi, alle linguette, agli embed e alle altre pagine.","isDesktopOnly":false}, avvia: function (module, exports) {
 const { Plugin, MarkdownView, Modal, FuzzySuggestModal, setIcon, Keymap, Menu, WorkspaceLeaf, parseLinktext, resolveSubpath, Platform, Component, getFrontMatterInfo, getIcon, getLinkpath, editorInfoField, editorLivePreviewField, parseFrontMatterAliases } = require("obsidian");
 let EditorView = null;
 let Decoration = null;
@@ -21739,7 +20424,7 @@ const FM_TIENI_VOLANTE = { verso: "su", id: "volante", icona: "picture-in-pictur
 const FM_TIENI_MENU = { verso: "giu", id: "menu", icona: "square-menu", righe: ["Menu del", "tasto destro"] };
 const FM_TIENI_INSERISCI = { verso: "giu", id: "inserisci", icona: "circle-plus", righe: ["Inserisci"] };
 class FmTieniPremuto {
-  constructor(plugin) { this.plugin = plugin; this.app = plugin.app; this.presa = null; this.finita = -Infinity; this.storia = []; }
+  constructor(plugin) { this.plugin = plugin; this.app = plugin.app; this.presa = null; this.finita = -Infinity; }
   installa() {
     if (!Platform.isMobile) return;
     this.plugin.registerDomEvent(window, "touchstart", (e) => { try { this.giu(e); } catch (x) { console.error("tenere premuto", x); this.lascia(); } }, { capture: true, passive: true });
@@ -21747,7 +20432,6 @@ class FmTieniPremuto {
     this.plugin.register(() => this.lascia());
   }
   get scelte() { return this.plugin.settings.tieni; }
-  segna(cosa) { const p = this.presa; if (p) this.storia = [...this.storia.slice(-11), Math.round(performance.now() - p.t) + " ms " + cosa]; }
   giu(e) {
     this.finita = -Infinity;
     if (this.presa) { const sulla = this.presa.casa?.contains(e.target); if (sulla && this.presa.resta) return; this.lascia(); }
@@ -21786,7 +20470,7 @@ class FmTieniPremuto {
     this.scegli(p.accesa);
   }
   preso() {
-    const p = this.presa; this.segna("Android si prende il dito");
+    const p = this.presa;
     if (!p.casa || !p.cm) { this.lascia(); return; }
     this.accendi(null);
     p.via.abort(); p.via = new AbortController();
@@ -21802,7 +20486,6 @@ class FmTieniPremuto {
     const p = this.presa;
     if (!p.cm) { this.ePerNoi(e); return; }
     if (!e.isTrusted) return;
-    this.segna("menu di Android");
     if (p.casa || p.cm.contentDOM !== e.target.closest?.(".cm-content")) return;
     if (!window.getSelection()?.isCollapsed || !pluginDi("interfaccia-nutellosa")?.apriInserisci) return;
     const dove = p.cm.posAtCoords({ x: p.x0, y: p.y0 }, false);
@@ -21810,7 +20493,6 @@ class FmTieniPremuto {
     this.compaiono([{ ...FM_TIENI_INSERISCI, fa: () => pluginDi("interfaccia-nutellosa").apriInserisci(p.cm, dove) }]);
   }
   ePerNoi(e) {
-    this.segna(e.type);
     if (!this.presa.casa) { window.clearTimeout(this.presa.orologio); this.sulLink(); }
     if (this.presa?.casa) { e.preventDefault(); e.stopImmediatePropagation(); }
   }
@@ -21864,7 +20546,6 @@ class FmTieniPremuto {
     p.larga = Math.max(...pillole.map((x) => x.voce.offsetWidth));
     if (!p.cm) for (let x = p.toccato; x; x = x.parentElement) if (x.scrollHeight > x.clientHeight && /auto|scroll/.test(getComputedStyle(x).overflowY)) { p.fermi.push([x, x.style.overflowY]); x.style.overflowY = "hidden"; }
     this.metti();
-    this.segna("compaiono " + pillole.map((x) => x.id).join(" e "));
   }
   metti() {
     const p = this.presa, corpo = getComputedStyle(document.body), n = (v) => parseFloat(corpo.getPropertyValue(v)) || 0, F = FM_TIENI;
@@ -21884,7 +20565,7 @@ class FmTieniPremuto {
     p.accesa = quale;
     for (const x of p.pillole) { x.el.toggleClass("is-accesa", x === quale); x.el.toggleClass("is-spenta", !!quale && x !== quale); }
   }
-  scegli(quale) { this.segna(quale ? "parte " + quale.id : "niente scelto"); this.lascia(); this.finita = -Infinity; quale?.fa(); this.finita = performance.now(); }
+  scegli(quale) { this.lascia(); this.finita = -Infinity; quale?.fa(); this.finita = performance.now(); }
   lascia() {
     const p = this.presa; if (!p) return;
     this.presa = null;
@@ -23390,22 +22071,6 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
       },
     });
   }
-  statoPerLaRegistrazione() {
-    const sn = this.settings.superNota;
-    const righe = ["titolo delle pagine: " + sn.titolo.modo + " · barra delle pagine: " + sn.barra.dove + " · nell'indice: " + sn.indice.dove + " · separatore «" + sn.separatore + "» · pagine in coda per il prefisso: " + (this._daSistemare ? this._daSistemare.size : 0)];
-    const f = this.app.workspace.getActiveFile();
-    if (f) {
-      const s = this.superNotaDi(f);
-      if (!s) righe.push("nota aperta «" + f.basename + "»: non è una super nota");
-      else {
-        const pagine = this.pagineDi(s.indice);
-        const senza = pagine.filter((p) => !p.basename.startsWith(s.indice.basename + sn.separatore)).map((p) => p.basename);
-        righe.push("nota aperta «" + f.basename + "»: " + (this.eIndiceSuperNota(f) ? "INDICE" : "pagina") + " della super nota «" + s.indice.basename + "», " + pagine.length + " pagine" + (senza.length ? ", SENZA prefisso: " + senza.join(", ") : ""));
-      }
-    }
-    if (this.tieniPremuto.storia.length) righe.push("tenendo premuto col dito, dall'ultimo in su: " + this.tieniPremuto.storia.join(" · "));
-    return righe;
-  }
   fileDiAdesso() {
     const f = this.app.workspace.getActiveFile();
     if (f) return f;
@@ -24867,7 +23532,7 @@ module.exports = class FunzioniMistichePlugin extends Plugin {
   }
 };
 } },
-{ id: "interfaccia-nutellosa", manifest: {"id":"interfaccia-nutellosa","name":"🍫 Interfaccia nutellosa","version":"0.24.38","minAppVersion":"1.8.0","author":"Jengisss","description":"L'interfaccia di Obsidian più semplice e pulita possibile. Oggi: il Cubotto, l'editor dentro ai blocchi (celle, linguette, callout), che gli altri plugin richiamano; e le proprietà nascoste in cima alle note mentre scrivi.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "interfaccia-nutellosa", manifest: {"id":"interfaccia-nutellosa","name":"🍫 Interfaccia nutellosa","version":"0.24.39","minAppVersion":"1.8.0","author":"Jengisss","description":"L'interfaccia di Obsidian più semplice e pulita possibile. Oggi: il Cubotto, l'editor dentro ai blocchi (celle, linguette, callout), che gli altri plugin richiamano; e le proprietà nascoste in cima alle note mentre scrivi.","isDesktopOnly":false}, avvia: function (module, exports) {
 const { Plugin, Scope, ItemView, MarkdownView, Menu, Platform, getAllTags, getIcon, setIcon } = require("obsidian");
 let NUT_LIVE = null;
 try { NUT_LIVE = require("obsidian").editorLivePreviewField; } catch (_) { NUT_LIVE = null; }
@@ -26214,14 +24879,13 @@ function nutAltezzeVere() {
     }
   });
 }
-function nutPrimaPitturaCompleta(plugin) {
+function nutPrimaPitturaCompleta() {
   if (!CM6) return [];
   const TETTO_MS = 250;
   const inAttesa = new WeakSet();
   const letto = (view) => CM6.syntaxTree(view.state).length >= view.viewport.to;
   return CM6.EditorView.updateListener.of((u) => {
     try {
-      if (plugin.settings.primaPittura === false) return;
       if (!u.docChanged && !u.viewportChanged) return;
       const view = u.view;
       if (inAttesa.has(view) || letto(view)) return;
@@ -26230,9 +24894,7 @@ function nutPrimaPitturaCompleta(plugin) {
         inAttesa.delete(view);
         try {
           if (letto(view)) return;
-          const t0 = performance.now();
-          const fatto = CM6.forceParsing(view, view.viewport.to, TETTO_MS);
-          plugin._ultimaPrimaPittura = { ms: Math.round(performance.now() - t0), fino: view.viewport.to, letto: CM6.syntaxTree(view.state).length, fatto, quando: Date.now() };
+          CM6.forceParsing(view, view.viewport.to, TETTO_MS);
         } catch (e) { console.error("Nutellosa · prima pittura", e); }
       });
     } catch (_) {}
@@ -27099,7 +25761,6 @@ function nutEstensioneGlassata(plugin) {
   plugin._spentoGlassato = spento;
   plugin._effettoSpento = effettoSpento;
   plugin._effettoPremuto = effettoPremuto;
-  plugin._campiGlassato = { campo, campoTitoli };
   return [riassettoInsieme, unioneScrivendo, campoFuoco, campoPremuto, campo, campoTitoli, cursoreNelTitolo, tastoHDentro, spento, cursoreDentro, cursoreResta, scriviSpento, spazioFuori, svuota, pulizia, avvoltoDaFuori, soloTesto, aCapoDentro, barretta, tasti, copia, menuTagRottoGuardia, guardiaDellaScelta];
 }
 function nutSegniDi(pezzi) { return pezzi.flatMap((p) => [p.apre, p.chiude]).filter((s) => s.a > s.da); }
@@ -28123,7 +26784,7 @@ function nutDvDisegna(app, corpo, testo, scrivi, stato) {
       const inGruppo = () => { g.figli[k] = { tipo: g.tipo === "e" ? "o" : "e", figli: [r], parentesi: true }; cambia(); };
       if (r.tipo) { gruppo(dentro, r, quale === "FROM" ? "che" : "in cui", livello + 1, quale, cambia, togli, n); return; }
       const f = riga(dentro); f.addClass("nutdv-condizione"); numero(f, n);
-      condizione(f, r, quale, cambia, [...(g.figli.length > 1 ? [["gruppo", "Mettila in un gruppo", false, inGruppo]] : []), ["togli", "Togli la condizione", true, togli]]);
+      condizione(f, r, quale, cambia, [...(g.figli.length > 1 ? [["gruppo", "Mettila in un gruppo", false, inGruppo]] : []), ["togli", "Elimina la condizione", true, togli]]);
     });
     aggiungiTasto(box, "Aggiungi una condizione", (t) => aggiungi(t, quale, (testo) => { g.figli.push({ testo }); cambia(); }));
   };
@@ -28228,10 +26889,10 @@ function nutDvDisegna(app, corpo, testo, scrivi, stato) {
       const semplice = c && chiuso && /^(\S+)(\s+AS\s+\S+)?$/i.exec(c.corpo.trim());
       const mano = () => apri("gruppo"), togli = () => via(c);
       if (!c) pezzo(f, "nessun gruppo", "", null, () => perQuale((v) => { nuova("GROUP BY", { corpo: v }); salva(); }));
-      else if (detto) { const q = pezzo(f, detto, "", null, () => menu(q, [["prop", "Raggruppa per una proprietà…"], ["mano", "Scrivilo a mano"], ["togli", "Togli il raggruppamento", true]], (v) => { if (v === "prop") perQuale((x) => rifai(c, x)); else if (v === "mano") mano(); else togli(); })); }
+      else if (detto) { const q = pezzo(f, detto, "", null, () => menu(q, [["prop", "Raggruppa per una proprietà…"], ["mano", "Scrivilo a mano"], ["togli", "Elimina il raggruppamento", true]], (v) => { if (v === "prop") perQuale((x) => rifai(c, x)); else if (v === "mano") mano(); else togli(); })); }
       else if (semplice && nutDvCampoSemplice(semplice[1])) pezzo(f, nutDvNomeCampo(semplice[1]), "nutdv-prop", null, () => perQuale((v) => rifai(c, v + (semplice[2] || ""))));
       else aMano(f, c.corpo, (v) => rifai(c, v));
-      if (c) altro(fila, [["mano", "Scrivila a mano", false, mano], ["togli", "Togli il raggruppamento", true, togli]]);
+      if (c) altro(fila, [["mano", "Scrivila a mano", false, mano], ["togli", "Elimina il raggruppamento", true, togli]]);
     }
     {
       const c = clausola("SORT");
@@ -28246,9 +26907,9 @@ function nutDvDisegna(app, corpo, testo, scrivi, stato) {
           const fila = rigaColFilo(), f = fila.createDiv({ cls: "nutdv-pezzi" }); parole(f, i ? "poi per" : "in ordine di");
           pezzo(f, nutDvNomeCampo(m[1]), "nutdv-prop", null, () => perQuale((v) => { m[1] = v; riordina(); }));
           const q = pezzo(f, verso(m) === "DESC" ? "dalla Z alla A" : "dalla A alla Z", "", null, () => menu(q, [["ASC", "dalla A alla Z (dal più piccolo, dal più vecchio)"], ["DESC", "dalla Z alla A (dal più grande, dal più nuovo)"]], (v) => { m[2] = v; riordina(); }, verso(m)));
-          altro(fila, [["poi", "Poi per un'altra proprietà", false, () => proprieta("Poi per quale proprietà?", (v) => { voci.push([null, v, "ASC"]); riordina(); })], ["mano", "Scrivilo a mano", false, () => apri("ordine")], ["togli", "Togli quest'ordine", true, () => { voci.splice(i, 1); if (voci.length) riordina(); else via(c); }]]);
+          altro(fila, [["poi", "Poi per un'altra proprietà", false, () => proprieta("Poi per quale proprietà?", (v) => { voci.push([null, v, "ASC"]); riordina(); })], ["mano", "Scrivilo a mano", false, () => apri("ordine")], ["togli", "Elimina quest'ordine", true, () => { voci.splice(i, 1); if (voci.length) riordina(); else via(c); }]]);
         });
-      } else { const f = rigaColFilo(); parole(f, "in ordine di"); parole(f, "(scritto a mano)"); casella(f, c.corpo, (v) => rifai(c, v)); altro(f, [["togli", "Togli l'ordine", true, () => via(c)]]); }
+      } else { const f = rigaColFilo(); parole(f, "in ordine di"); parole(f, "(scritto a mano)"); casella(f, c.corpo, (v) => rifai(c, v)); altro(f, [["togli", "Elimina l'ordine", true, () => via(c)]]); }
     }
     {
       const c = clausola("LIMIT");
@@ -28442,7 +27103,7 @@ module.exports = class InterfacciaNutellosaPlugin extends Plugin {
     this.register(() => this.fogli.togli());
     this.coloreLink.avvia();
     nutMonta(this, "altezze delle righe", nutAltezzeVere);
-    nutMonta(this, "prima pittura", () => nutPrimaPitturaCompleta(this));
+    nutMonta(this, "prima pittura", () => nutPrimaPitturaCompleta());
     nutMonta(this, "font glassato", () => nutEstensioneGlassata(this));
     nutMonta(this, "spazi del Cubotto", nutSpaziDelCubotto);
     nutMonta(this, "trascinare fra i pezzi", nutTrascinaFraPezzi);
@@ -28729,7 +27390,7 @@ module.exports = class InterfacciaNutellosaPlugin extends Plugin {
     while (fine > r.a && /\s/.test(doc.sliceString(fine - 1, fine))) fine--;
     const chiusura = enfasi ? doc.sliceString(r.da, r.a) : "</" + r.tag + ">";
     const cambia = (changes, userEvent) => () => { if (view.state.doc !== doc) return; view.dispatch({ changes, userEvent }); view.focus(); };
-    const voci = [{ id: "tag-rotto-togli", testo: "Toglilo", icona: "eraser", su: cambia({ from: r.da, to: r.a }, "delete.nut-tag-rotto") }];
+    const voci = [{ id: "tag-rotto-togli", testo: "Eliminalo", icona: "eraser", su: cambia({ from: r.da, to: r.a }, "delete.nut-tag-rotto") }];
     if (aperto && fine > r.a) voci.unshift({ id: "tag-rotto-chiudi", testo: "Chiudilo " + (tabella && fine < riga.to ? "a fine cella" : "a fine riga"), icona: "arrow-right-to-line",
       su: cambia({ from: fine, insert: chiusura }, "input.nut-tag-rotto") });
     this.chiudiMenuTagRotto();
@@ -28842,21 +27503,6 @@ module.exports = class InterfacciaNutellosaPlugin extends Plugin {
       for (let n = 1; n <= 6; n++) sotto.addItem((v) => v.setTitle("Titolo " + n).setIcon("heading-" + n).setChecked(n === adesso).onClick(() => cambia(n)).dom.dataset.riga = "nut-titolo-" + n);
     });
   }
-  statoPerLaRegistrazione() {
-    const campi = this._campiGlassato;
-    const righe = ["Font glassato: " + (this.settings?.glassato?.acceso ? "acceso" : "SPENTO") + " · estensione dell'editor: " + (campi ? "montata" : "NON montata")];
-    try {
-      const v = this.app.workspace.getMostRecentLeaf()?.view, stato = v?.file && v.editor?.cm?.state;
-      if (stato) {
-        const { mode, source } = v.getState(), modo = mode === "preview" ? "lettura" : source ? "sorgente" : "live preview";
-        const leggi = (campo, cosa) => { const x = campo && stato.field(campo, false); return x == null ? "campo assente" : cosa(x); };
-        const titoli = (stato.doc.toString().match(/^#{1,6}[ \t]\S/gm) || []).length;
-        righe.push("nella nota aperta («" + v.file.basename + "», " + modo + ", live per l'editor: " + leggi(NUT_LIVE, String) + "): titoli " + titoli + ", cancelletti nascosti " + leggi(campi?.campoTitoli, (t) => t.segni.size)
-          + ", vestiti " + leggi(campi?.campo, (p) => (p.pezzi || []).length) + ", bottoncino del livello a schermo " + v.containerEl.querySelectorAll(".nut-titolo-h").length);
-      }
-    } catch (e) { righe.push("errore nel racconto: " + e.message); }
-    return righe;
-  }
   guardiaDelloScarico() {
     const plugin = this;
     const avvolgi = (nome, quando) => this.register(uxAvvolgi(MarkdownView.prototype, { [nome]: (vera) => function (...argomenti) {
@@ -28946,16 +27592,17 @@ module.exports = class InterfacciaNutellosaPlugin extends Plugin {
     const menuTesto = { ...oggetto(salvate.menuTesto) };
     menuTesto.iconcina = menuTesto.iconcina !== false;
     const menu = uxmSano(salvate.menu);
-    const primaPittura = salvate.primaPittura !== false;
     const iconeBarre = nutIconeSane(salvate.iconeBarre), prese = await nutPrendiDaCommander(this.app, iconeBarre);
     const link = await this.coloreLink.leggi(salvate.linkRegole);
-    this.settings = { cubotto: c, proprieta: pr, incolla, glassato: g, derivati, menuNota, menuTesto, menu, primaPittura, iconeBarre, linkRegole: link.regole, ...this.fogli.leggi(salvate) };
+    this.settings = { cubotto: c, proprieta: pr, incolla, glassato: g, derivati, menuNota, menuTesto, menu, iconeBarre, linkRegole: link.regole, ...this.fogli.leggi(salvate) };
     return prese || link.prese;
   }
   async onExternalSettingsChange() { await this.caricaImpostazioni(); this.derivatiVivi?.rifai(); this.applicaAspetto(); this.fogli.applica(); this.coloreLink.riguarda(); this.iconeBarre?.rinfresca(); }
   vestiLink(el, file, parte) { this.coloreLink.vestiPezzo(el, file, parte); }
   editorBarretta(casa) { nutEditorBarretta(this, casa); }
   editorTavolozza(casa, quale) { nutEditorTavolozza(this, casa, quale); }
+  barrettaDEsempio(casa, quale) { return nutBarrettaDEsempio(this, casa, quale); }
+  rifaiBarrettaDEsempio() { this._barrettaDEsempio?.(); }
   async salva() {
     await this.saveData(this.settings);
     this.applicaAspetto();
@@ -30535,7 +29182,7 @@ module.exports = class InterfacciaNutellosaPlugin extends Plugin {
 function nutEditorBarretta(plugin, corpo) {
   const g = plugin.settings.glassato;
   const riga = corpo.createDiv({ cls: "nut-ed" });
-  const salva = async (lista) => { g.barraTasti = nutTastiSistemati(lista); await plugin.salva(); disegna(); };
+  const salva = async (lista) => { g.barraTasti = nutTastiSistemati(lista); await plugin.salva(); disegna(); plugin.rifaiBarrettaDEsempio(); };
   const tasto = (dove, id) => {
     const d = NUT_TASTI_BARRA[id];
     const b = uxlTasto(dove, { id: "ed-" + id, icona: d.icona, aiuto: d.nome, veste: "icona" });
@@ -30569,7 +29216,7 @@ function nutEditorBarretta(plugin, corpo) {
       nome.addEventListener("change", () => { m.nome = nome.value.trim() || "Altro"; void salva(lista); });
       const suoi = zonaDiTasti(s, "menu:" + m.menu);
       for (const id of m.dentro) tasto(suoi, id);
-      uxlTasto(s, { id: "ed-via-" + m.menu, icona: "trash-2", aiuto: "Togli il sottomenu: i suoi tasti tornano sulla barretta", veste: "icona", su: () => {
+      uxlTasto(s, { id: "ed-via-" + m.menu, icona: "trash-2", aiuto: "Elimina il sottomenu: i suoi tasti tornano sulla barretta", veste: "icona", su: () => {
         const i = lista.indexOf(m);
         if (i >= 0) lista.splice(i, 1, ...m.dentro);
         void salva(lista);
@@ -30581,7 +29228,7 @@ function nutEditorBarretta(plugin, corpo) {
     cassetto.createDiv({ cls: "nut-ed-etichetta", text: "Non usati" });
     const zona = zonaDiTasti(cassetto, "cassetto", "nut-barretta nut-ed-cassetto-dentro");
     for (const id of Object.keys(NUT_TASTI_BARRA)) if (!usati.has(id)) tasto(zona, id);
-    if (!zona.childElementCount) zona.createSpan({ cls: "nut-ed-vuoto", text: "Porta qui un tasto per toglierlo" });
+    if (!zona.childElementCount) zona.createSpan({ cls: "nut-ed-vuoto", text: "Porta qui i tasti che non vuoi" });
     const azioni = riga.createDiv({ cls: "nut-ed-azioni" });
     uxlTasto(azioni, { id: "ed-piu-sottomenu", icona: "plus", testo: "Sottomenu", aiuto: "Aggiunge un sottomenu in fondo alla barretta: poi ci trascini dentro i tasti", su: () => { lista.push({ menu: "m" + (lista.filter((x) => typeof x === "object").length + 1), icona: "ellipsis", nome: "Altro", dentro: [] }); void salva(lista); } });
     uxlTasto(azioni, { id: "ed-piu-divisore", icona: "plus", testo: "Divisore", aiuto: "Aggiunge una riga verticale in fondo: poi la trascini dove serve", su: () => { lista.push("divisore"); void salva(lista); } });
@@ -30665,6 +29312,54 @@ function nutEditorTavolozza(plugin, corpo, quale) {
     },
   });
   ridisegna();
+}
+function nutBarrettaDEsempio(plugin, casa, quale) {
+  const st = { grassetto: true, corsivo: false, sottolineato: false, apice: false, pedice: false, colFont: null, colMark: null, get daTogliere() { return Object.keys(st).some((k) => k !== "daTogliere" && st[k]); } };
+  casa.addClass("nut-esempio");
+  const nota = casa.createDiv({ cls: "nut-esempio-nota markdown-rendered" });
+  nota.createEl("h3", { text: "Titolo" });
+  const testo = nota.createEl("p", { text: "Questo è un testo d'esempio, lungo abbastanza da riempire qualche riga della nota, così si vede quanto ne copre la barretta quando compare. Qui in mezzo c'è una " });
+  const scelta = testo.createSpan({ cls: "nut-esempio-scelta" });
+  testo.appendText(", e poi il testo continua ancora per un po', come in una nota vera: due o tre righe bastano.");
+  const barra = casa.createDiv();
+  const vista = { dom: casa, focus() {}, state: { selection: { main: { empty: false, from: 0, to: 6, head: 6 } } } };
+  const applica = (_, c) => {
+    if (c.tipo === "togli") for (const k of Object.keys(st)) { if (k !== "daTogliere") st[k] = null; }
+    else if (c.tipo === "interruttore") { const k = Object.values(NUT_TASTI_BARRA).find((d) => d.cosa === c.cosa).stato; st[k] = !st[k]; }
+    else st[c.tipo === "colore" ? "colFont" : "colMark"] = c.valore;
+    disegna();
+  };
+  const suo = Object.assign(Object.create(plugin), { applica, statoDellaSelezione: () => st, modoDi: () => "live", apriMenuDelTesto() {},
+    app: Object.create(plugin.app, { commands: { value: { commands: plugin.app.commands.commands, executeCommandById() {} } } }) });
+  const posa = () => {
+    if (!barra.isConnected || barra.hasClass("nut-in-fondo")) return;
+    const c = casa.getBoundingClientRect(), p = scelta.getBoundingClientRect(), b = barra.getBoundingClientRect(), { distanza } = plugin.settings.glassato.barra;
+    barra.style.left = Math.max(4, Math.min(p.left + p.width / 2 - b.width / 2 - c.left, c.width - b.width - 4)) + "px";
+    barra.style.top = (barra.hasClass("e-sotto") ? p.bottom - c.top + distanza : p.top - c.top - distanza - b.height) + "px";
+  };
+  const disegna = () => {
+    if (!casa.isConnected && barra.hasChildNodes()) return;
+    const vera = plugin.dovePerLaBarretta(), q = quale?.(), dove = q === "fondo" || (!q && vera === "fondo") ? "fondo" : vera === "sotto" ? "sotto" : "sopra";
+    scelta.empty();
+    let el = scelta;
+    for (const [k, tag] of [["colMark", "mark"], ["colFont", "font"], ["grassetto", "strong"], ["corsivo", "em"], ["sottolineato", "u"], ["apice", "sup"], ["pedice", "sub"]]) if (st[k]) el = el.createEl(tag);
+    el.setText("parola selezionata");
+    if (st.colMark) scelta.querySelector("mark").style.background = st.colMark;
+    if (st.colFont) scelta.querySelector("font").setAttribute("color", st.colFont);
+    barra.empty();
+    barra.className = "ux-pannellino nut-barretta nut-esempio-barra " + (dove === "fondo" ? "nut-in-fondo" : "e-" + dove);
+    barra.removeAttribute("style");
+    barra.toggle(plugin.settings.glassato.barretta !== false);
+    const corpo = uxlFila(barra, { id: "comandi" });
+    corpo.addClass("nut-barretta-corpo");
+    suo.disegnaComandiGlassato(corpo, vista);
+    posa();
+  };
+  disegna();
+  const occhio = new ResizeObserver(posa);
+  occhio.observe(casa); occhio.observe(barra);
+  plugin._barrettaDEsempio = disegna;
+  return () => { occhio.disconnect(); suo.chiudiLaTavolozza(); if (plugin._barrettaDEsempio === disegna) plugin._barrettaDEsempio = null; };
 }
 function nutFraSegni(testo, pezzi, da0, a0, cosa, base) {
   const { da, a } = nutAllargaAiPezziInteri(testo, da0, a0), scelto = a > da;
@@ -31249,7 +29944,7 @@ function nutEditorBarre(M, dove, { posti, vista, aperta = "" }) {
     } else dice(siSposta ? "È di Obsidian o di un altro plugin." : "È di Obsidian o di un altro plugin, e non ha un comando: può stare solo qui.");
     const tasti = uxlFila(box, { id: "tasti" });
     if (siSposta) { const b = uxlTasto(tasti, { id: "metti", icona: "arrow-left-right", testo: "Mettilo in…", su: () => nutMettiIn(M, b, posto, r, { sposta: (a) => vai(posto, r, a), dopo: () => { if (casa.isConnected) fatto(); } }) }); }
-    if (voce) uxlTasto(tasti, { id: "togli", icona: "trash-2", testo: "Togli", veste: "pericolo", su: () => { M.dati[posto] = M.dati[posto].filter((x) => x.id !== voce.id); fatto(); } });
+    if (voce) uxlTasto(tasti, { id: "togli", icona: "trash-2", testo: "Elimina", veste: "pericolo", su: () => { M.dati[posto] = M.dati[posto].filter((x) => x.id !== voce.id); fatto(); } });
     if (!tasti.childElementCount) tasti.remove();
   };
   const voceDi = (zona, posto, r) => {
@@ -31708,7 +30403,7 @@ function nutLkNelTesto(lk) {
     }
     return segni.get(v);
   };
-  const { metadataCache, vault } = lk.app, campo = require("obsidian").editorInfoField;
+  const { metadataCache } = lk.app, campo = require("obsidian").editorInfoField;
   const notaDi = (scritto, da, indirizzo) => {
     const nome = scritto.split("#")[0];
     if (!nome) return null;
@@ -31753,7 +30448,7 @@ function nutLkNelTesto(lk) {
   }, { decorations: (p) => p.decorations }));
 }
 } },
-{ id: "blocchi-speciali", manifest: {"id":"blocchi-speciali","name":"✨ Blocchi speciali","version":"1.70.3","minAppVersion":"1.8.0","author":"Jengisss","description":"Blocchi Markdown interattivi a linguette e tabelle modificabili visivamente in Live Preview.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "blocchi-speciali", manifest: {"id":"blocchi-speciali","name":"✨ Blocchi speciali","version":"1.70.4","minAppVersion":"1.8.0","author":"Jengisss","description":"Blocchi Markdown interattivi a linguette e tabelle modificabili visivamente in Live Preview.","isDesktopOnly":false}, avvia: function (module, exports) {
 const {
   MarkdownRenderer,
   MarkdownRenderChild,
@@ -36707,7 +35402,7 @@ class BlocchiSpecialiPlugin extends Plugin {
       { const voci = bsBibFiltroVoci(t.dataset.filtroVoci), nascosti = vociDi(voci, i).filter((k) => voci[k].nascosto);
         if (nascosti.length) menu.addItem((it) => it.setTitle(nascosti.length === 1 ? "Rimetti il valore nascosto" : "Rimetti i " + nascosti.length + " valori nascosti").setIcon("eye").onClick(() => { for (const k of nascosti) voci[k].nascosto = false; this.sceltaScaffale(t, bsBibNome(t), "filtro-voci", bsBibFiltroVociTesto(voci) || null); })); }
       menu.addSeparator();
-      menu.addItem((it) => { it.setTitle("Togli il filtro").setIcon("trash-2").onClick(() => this.filtriScaffale(t, bsBibNome(t), fl.filter((_, j) => j !== i))); if (typeof it.setWarning === "function") it.setWarning(true); else it.dom?.classList?.add("is-warning"); });
+      menu.addItem((it) => { it.setTitle("Elimina il filtro").setIcon("trash-2").onClick(() => this.filtriScaffale(t, bsBibNome(t), fl.filter((_, j) => j !== i))); if (typeof it.setWarning === "function") it.setWarning(true); else it.dom?.classList?.add("is-warning"); });
       sottoA(menu, ancoraN);
     };
     const BB_NON_FILTRI = /^(tags|tag|aliases|alias|cssclasses|cssclass|adesivi|position|pagina-di|pagine|super-nota|icona|colore foglietto)$/i;
@@ -37436,7 +36131,7 @@ class BlocchiSpecialiPlugin extends Plugin {
       if (r.orfana) {
         menu.addSeparator();
         for (const l of ripiani.filter((x) => x.senzaRiga)) menu.addItem((i) => i.setTitle("Ricollega a «" + l.nome + "»").setIcon("link").onClick(() => void this.ricollegaScaffale(file, nome, l.nome)));
-        menu.addItem((i) => i.setTitle("Togli dalla nota").setIcon("trash-2").setWarning(true).onClick(() => void this.togliRipiano(file, r)));
+        menu.addItem((i) => i.setTitle("Elimina dalla nota").setIcon("trash-2").setWarning(true).onClick(() => void this.togliRipiano(file, r)));
       }
     }
     menu.showAtPosition({ x: evento.clientX, y: evento.clientY });
@@ -37738,7 +36433,7 @@ class BlocchiSpecialiPlugin extends Plugin {
         uxlTesto(riga, { id: "ripiano-" + i + "-orfano-avviso", testo: "non trovata", spiega: false }).addClass("bs-bib-orfano-avviso");
         const tr = uxlTasto(riga, { id: "ripiano-" + i + "-ricollega", icona: "link", veste: "icona", spento: !liberi.length, aiuto: liberi.length ? "Ricollega: questa riga (con le sue scelte) passa a una cartella che non ha ancora uno scaffale" : "Non ci sono cartelle senza scaffale a cui ricollegarlo",
           su: () => uxMenu({ app: this.app, ancora: tr, chiave: "lego-biblioteca-ricollega", voci: liberi.map((n) => ({ testo: n, icona: "folder", valore: n })), su: async (n) => { await this.ricollegaScaffale(file, r.nome, n); rifai(); } }) });
-        uxlTasto(riga, { id: "ripiano-" + i + "-togli", icona: "trash-2", veste: "icona", aiuto: "Togli questa riga dalla nota (la sua cartella non c'è più)", su: async () => { await this.togliRipiano(file, r); rifai(); } });
+        uxlTasto(riga, { id: "ripiano-" + i + "-togli", icona: "trash-2", veste: "icona", aiuto: "Elimina questa riga dalla nota (la sua cartella non c'è più)", su: async () => { await this.togliRipiano(file, r); rifai(); } });
         return;
       }
       let fatto = r.nome;
@@ -39351,16 +38046,6 @@ class BlocchiSpecialiPlugin extends Plugin {
     return p[dispositivo];
   }
   m(chiave) { return (uxTascaSua(this.settings.perDispositivo, bsDispositivo(), chiave) || this.settings)[chiave]; }
-  statoPerLaRegistrazione() {
-    const righe = ["misure del dispositivo: " + bsDispositivo() + " · strisciata fra le linguette: " + (this.settings?.gestoStrisciata ? "accesa" : "spenta")];
-    const vista = this.app.workspace.getActiveViewOfType(MarkdownView);
-    if (vista) {
-      const c = vista.containerEl;
-      const conta = (sel) => c.querySelectorAll(sel).length;
-      righe.push("nella nota aperta («" + (vista.file ? vista.file.basename : "?") + "», " + vista.getMode() + "): blocchi tab " + conta(".bs-tabs") + ", tabelle " + conta(".bs-table-block") + ", callout " + conta(".callout") + " (coi tastini " + conta(".callout[data-bs-callout]") + ")");
-    }
-    return righe;
-  }
   async scriviMisura(chiave, valore, dispositivo) {
     const tasca = this.tascaDi(dispositivo);
     if (tasca) tasca[chiave] = valore;
@@ -44723,7 +43408,7 @@ class BlocchiSpecialiPlugin extends Plugin {
 }
 module.exports = BlocchiSpecialiPlugin;
 } },
-{ id: "cornici-modulari", manifest: {"id":"cornici-modulari","name":"🎨 Cornici modulari","version":"0.19.36","minAppVersion":"1.6.0","author":"Jengisss","description":"Le targhe dei titoli H1-H6 e i Blocchi H1, uguali in editing e in lettura: ogni titolo con le stesse manopole e il costruttore della forma (forma, bordo, linee, sfondo, effetti); il blocco dall'H1 al prossimo H1 con bordo, sfondo e colore per nome. Più la larghezza della pagina e gli embed.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "cornici-modulari", manifest: {"id":"cornici-modulari","name":"🎨 Cornici modulari","version":"0.19.37","minAppVersion":"1.6.0","author":"Jengisss","description":"Le targhe dei titoli H1-H6 e i Blocchi H1, uguali in editing e in lettura: ogni titolo con le stesse manopole e il costruttore della forma (forma, bordo, linee, sfondo, effetti); il blocco dall'H1 al prossimo H1 con bordo, sfondo e colore per nome. Più la larghezza della pagina e gli embed.","isDesktopOnly":false}, avvia: function (module, exports) {
 const { Plugin, MarkdownView, Platform, setIcon, editorLivePreviewField } = require("obsidian");
 const { ViewPlugin, Decoration, EditorView, WidgetType, layer, BlockType } = require("@codemirror/view");
 const { RangeSetBuilder, Prec } = require("@codemirror/state");
@@ -45480,9 +44165,6 @@ module.exports = class CorniciModulariPlugin extends Plugin {
   async onload() {
     try { uxvAccendi(this); } catch (e) { console.error("il vestito", e); }
     try { uxSelettoreDelSistema(this); } catch (e) { console.error("selettore del colore", e); }
-    this._t0 = Date.now();
-    this._diario = [];
-    this.segna("l'avvio comincia (versione " + (this.manifest?.version || "?") + ")");
     this._pronti = false;
     this._noteArrivatePresto = new Set();
     this._memoLettura = { testo: null, blocchi: [] };
@@ -45490,10 +44172,7 @@ module.exports = class CorniciModulariPlugin extends Plugin {
     this.register(() => this._osservatore.disconnect());
     this.registerMarkdownPostProcessor((el, ctx) => {
       if (!this._pronti) {
-        if (ctx?.sourcePath) {
-          if (!this._noteArrivatePresto.has(ctx.sourcePath)) this.segna("Obsidian disegna «" + ctx.sourcePath + "» e noi non siamo ancora pronti");
-          this._noteArrivatePresto.add(ctx.sourcePath);
-        }
+        if (ctx?.sourcePath) this._noteArrivatePresto.add(ctx.sourcePath);
         return;
       }
       const effL = this.impostazioniEffettive();
@@ -45507,16 +44186,13 @@ module.exports = class CorniciModulariPlugin extends Plugin {
       this.frecceNeiContenitori(el, ctx);
       this.vestiSezione(el, ctx);
     });
-    this.segna("giro della lettura in lista; adesso si aspettano le impostazioni");
     this.settings = sistemaImpostazioni(await this.loadData());
-    this.segna("impostazioni arrivate");
     this.generazione = 0;
     this._effettive = null;
-    try { this.applicaVariabili(); } catch (e) { this.segna("INCIAMPO nelle variabili: " + e.message); }
+    try { this.applicaVariabili(); } catch (e) { console.error("le variabili di Cornici", e); }
     this._pronti = true;
-    try { this.registerEditorExtension(creaEstensioneEditor(this)); } catch (e) { this.segna("INCIAMPO nel registrare l'estensione dell'editor: " + e.message); }
-    try { this.app.workspace.updateOptions(); } catch (e) { this.segna("INCIAMPO in updateOptions: " + e.message); }
-    this.segna("pronti: estensione dell'editor registrata e updateOptions chiamata");
+    try { this.registerEditorExtension(creaEstensioneEditor(this)); } catch (e) { console.error("l'estensione dell'editor", e); }
+    try { this.app.workspace.updateOptions(); } catch (e) { console.error("updateOptions", e); }
     document.body.classList.add("cmod-attivo");
     this.registerEvent(this.app.workspace.on("layout-change", () => this.giroDelleViste()));
     const porta = uxPorta(this);
@@ -45529,61 +44205,18 @@ module.exports = class CorniciModulariPlugin extends Plugin {
     this.registerEvent(this.app.metadataCache.on("changed", (file) => { for (const leaf of this.app.workspace.getLeavesOfType("markdown")) { const v = leaf.view; if (v instanceof MarkdownView && v.file === file) this.applicaLarghezza(v); } }));
     this.app.workspace.onLayoutReady(() => {
       try {
-        this.segna("il workspace è pronto — " + this.raccontaSchede());
         this.app.workspace.updateOptions();
         this.giroDelleViste();
-        this.segna("dopo il primo giro — " + this.raccontaSchede());
-      } catch (e) { this.segna("INCIAMPO quando il workspace è pronto: " + e.message); }
+      } catch (e) { console.error("il primo giro delle viste", e); }
     });
     this.registerInterval(window.setInterval(() => { if (this._curaInCorso) this.ridisegnaLettureRimaste(); }, 400));
     this.ridisegnaLettureRimaste();
-    this.segna("l'avvio è finito — " + this.raccontaSchede());
-  }
-  segna(che) {
-    if (!this._diario) return;
-    if (this._diario.length >= 300) {
-      if (this._diario.length === 300) this._diario.push("(il diario si ferma qui: troppe righe)");
-      return;
-    }
-    const quando = ((Date.now() - (this._t0 || Date.now())) / 1000).toFixed(2);
-    this._diario.push(quando + "s — " + che);
-  }
-  raccontaSchede() {
-    const pezzi = [];
-    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
-      const v = leaf.view;
-      const stato = leaf.getViewState?.()?.state || {};
-      if (!(v instanceof MarkdownView)) { pezzi.push((stato.file || "?").split("/").pop() + ": addormentata (" + (stato.mode || "?") + ")"); continue; }
-      const nome = (v.file?.path || "?").split("/").pop();
-      const modo = v.getMode ? v.getMode() : "?";
-      if (modo === "preview") {
-        const sizer = v.previewMode?.containerEl?.querySelector(".markdown-preview-sizer");
-        const sezioni = sizer ? cmodSezioniDisegnate(v, sizer) : [];
-        const viste = sezioni.filter((el) => el.dataset.cmodVisto !== undefined).length;
-        pezzi.push(nome + ": lettura, " + sezioni.length + " sezioni, " + viste + " vestite");
-      } else {
-        pezzi.push(nome + ": scrittura, " + v.contentEl.querySelectorAll(".cmod-targa").length + " targhe disegnate");
-      }
-    }
-    return pezzi.length ? pezzi.join(" | ") : "nessuna scheda markdown";
-  }
-  statoPerLaRegistrazione() {
-    const righe = [];
-    righe.push("pronto a vestire le note: " + (this._pronti ? "sì" : "NO") + " · note arrivate prima: " + ([...(this._noteArrivatePresto || [])].join(", ") || "nessuna") + " · misure del dispositivo: " + cmodDispositivo());
-    righe.push("le schede adesso: " + this.raccontaSchede());
-    const diario = this._diario || [];
-    if (diario.length) {
-      righe.push("la scatola nera dell'avvio (" + diario.length + " righe" + (diario.length > 40 ? ", le ultime 40" : "") + "):");
-      for (const r of diario.slice(-40)) righe.push("  " + r);
-    }
-    return righe;
   }
   ridisegnaLettureRimaste() {
     if (!this._pronti) return;
-    try { this.curaLeLetture(); } catch (e) { this._curaInCorso = false; this.segna("INCIAMPO nella cura delle letture: " + e.message); console.error("la cura delle letture", e); }
+    try { this.curaLeLetture(); } catch (e) { this._curaInCorso = false; console.error("la cura delle letture", e); }
   }
   curaLeLetture() {
-    const presto = (Date.now() - (this._t0 || 0)) < 60000;
     if (!this._letturaGuardata) this._letturaGuardata = new WeakMap();
     let daCurare = false;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
@@ -45594,12 +44227,10 @@ module.exports = class CorniciModulariPlugin extends Plugin {
       if (!sizer) continue;
       const sezioni = cmodSezioniDisegnate(v, sizer);
       const path = v.file.path;
-      const nome = path.split("/").pop();
-      if (!sezioni.length) { if (presto) this.segna("«" + nome + "» non è ancora disegnata: si riguarda al giro dopo"); daCurare = daCurare || this._noteArrivatePresto.has(path); continue; }
+      if (!sezioni.length) { daCurare = daCurare || this._noteArrivatePresto.has(path); continue; }
       const memo = this._letturaGuardata.get(v);
       const gia = memo && memo.path === path ? memo : null;
       if (sezioni.some((el) => el.dataset.cmodVisto !== undefined)) {
-        if (gia && gia.tentativi) this.segna("«" + nome + "» adesso è vestita (al tentativo " + gia.tentativi + ")");
         this._letturaGuardata.set(v, { path, tentativi: 0 });
         this._noteArrivatePresto.delete(path);
         continue;
@@ -45609,25 +44240,19 @@ module.exports = class CorniciModulariPlugin extends Plugin {
         const attese = ((gia && gia.attese) || 0) + 1;
         if (attese <= CMOD_ATTESE_DISEGNO) { this._letturaGuardata.set(v, { path, tentativi: gia ? gia.tentativi : 0, attese }); daCurare = true; continue; }
       }
-      const segnata = this._noteArrivatePresto.has(path);
       const tentativi = (gia ? gia.tentativi : 0) + 1;
       this._letturaGuardata.set(v, { path, tentativi });
       this._noteArrivatePresto.delete(path);
-      if (tentativi > CMOD_CURE_LETTURA) {
-        if (tentativi === CMOD_CURE_LETTURA + 1) this.segna("«" + nome + "» non si veste nemmeno dopo " + CMOD_CURE_LETTURA + " tentativi: mi fermo");
-        continue;
-      }
+      if (tentativi > CMOD_CURE_LETTURA) continue;
       daCurare = true;
       if (tentativi === 1) {
-        this.segna("ridisegno «" + nome + "»: il giro della lettura non c'era passato" + (segnata ? " ed era arrivata troppo presto" : ""));
-        try { v.previewMode.rerender(true); } catch (e) { this.segna("INCIAMPO nel ridisegno di «" + nome + "»: " + e.message); }
+        try { v.previewMode.rerender(true); } catch (e) { console.error("il ridisegno di «" + path + "»", e); }
       } else {
-        this.segna("il ridisegno di «" + nome + "» non ha attaccato: rimetto il testo (tentativo " + tentativi + ")");
         try {
           const dove = v.previewMode.getScroll();
           v.previewMode.set(v.getViewData(), true);
           if (typeof dove === "number" && dove > 0) v.previewMode.applyScroll(dove);
-        } catch (e) { this.segna("INCIAMPO nel rimettere il testo di «" + nome + "»: " + e.message); }
+        } catch (e) { console.error("il testo di «" + path + "»", e); }
       }
     }
     this._curaInCorso = daCurare;
@@ -46224,7 +44849,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.3.4",
+ "versione": "1.4.0",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,
@@ -46347,11 +44972,9 @@ const PDJ_PARTENZA = {
   },
   "pannelli-pazzi/assegnazioni": {
    "aspettoCartelle": {
-    "colore": "",
     "misura": 20
    },
    "aspettoFile": {
-    "colore": "",
     "misura": 18
    }
   },
@@ -46888,7 +45511,6 @@ const PDJ_PARTENZA = {
   "icone-lucide/testoGrandezza": 1,
   "icone-lucide/testoSpessore": 2,
   "icone-lucide/testoAlzata": -0.15,
-  "icone-lucide/testoColore": "",
   "icone-lucide/derivati": {},
   "immagini-grigliate/versione": 1,
   "immagini-grigliate/griglia": {
@@ -47360,7 +45982,6 @@ const PDJ_PARTENZA = {
    "ordine": {},
    "nascoste": {}
   },
-  "interfaccia-nutellosa/primaPittura": true,
   "blocchi-speciali/defaultTabColor": "#8c8c8c",
   "blocchi-speciali/defaultTabTextColor": "#000000",
   "blocchi-speciali/borderWidth": 1,
@@ -48399,7 +47020,7 @@ const PDJ_PARTENZA = {
 const PDJ_CHIAVE_BOTTONI = "android-tools/pulsantiMobili", PDJ_LATI_BOTTONI = ["sinistra", "destra", "sinistraInterno", "destraInterno"];
 const PDJ_ASPETTO = "orpelli-aspetto", PDJ_DI_PRIMA = "/aspetto-di-prima.json", PDJ_OBSIDIAN_CHIESTO = "orpelli-multifunzione:obsidian-chiesto";
 const PDJ_DEL_VAULT = new RegExp("^(?:[^/]+|" + [
-  "android-tools/notaDiagnosi", "mirino/.*", "icone-lucide/(?:simboli.*|icone|cartelleAspetto)", "blocchi-speciali/(?:biblioteca.*|calloutPresi)",
+  "mirino/.*", "icone-lucide/(?:simboli.*|icone|cartelleAspetto)", "blocchi-speciali/(?:biblioteca.*|calloutPresi)",
   "funzioni-mistiche/(?:homepage|vuote)", "interfaccia-nutellosa/linkRegole",
   "pannelli-pazzi/(?:contextButtons|blocks|compatibilita|coloriTagNumeri|coloriTagScelti)",
 ].join("|") + ")$");
@@ -48435,7 +47056,7 @@ const PDJ_COME_NASCE = { accentColor: "", baseFontSize: 16, mobileNativeInterfac
 const PDJ_DI_OBSIDIAN = [
   { id: "colore", chiavi: ["accentColor"], nome: "Colore principale", vale: (o) => /^#[0-9a-f]{6}$/i.test(o.accentColor) },
   { id: "testo", chiavi: ["baseFontSize"], nome: "Grandezza del testo", vale: (o) => o.baseFontSize >= 10 && o.baseFontSize <= 30 },
-  { id: "barre", chiavi: ["mobileNativeInterface", "floatingNavigation", "autoFullScreen"], nome: "Le nostre barre al posto di quelle di Android", vale: (o) => o.mobileNativeInterface === false, soloMobile: true },
+  { id: "barre", chiavi: ["mobileNativeInterface", "floatingNavigation", "autoFullScreen"], nome: "Le barre di Obsidian al posto di quelle di Android", vale: (o) => o.mobileNativeInterface === false, soloMobile: true },
 ];
 const pdjDiObsidian = (app) => Object.fromEntries(Object.entries(PDJ_COME_NASCE).map(([k, nasce]) => [k, app.vault.getConfig(k) ?? nasce]));
 function pdjMettiInObsidian(app, scelte) {
@@ -48519,9 +47140,9 @@ class PdjAspetto {
     const s = this.unico.moduli["android-tools"]?.settings.pulsantiMobili;
     if (!s?.acceso || !document.body.hasClass("has-native-chrome")) return;
     const vuoti = PDJ_LATI_BOTTONI.every((l) => Object.values(s[l]).every((g) => !g.comando));
-    this.finestra({ titolo: "Togliere la barra di Android?", conferma: "Togli la barra", sempre: true,
-      spiega: "È quella in basso, con le schede, la ricerca e il «+». Copre i tuoi pulsanti rapidi. Togliendola, anche le impostazioni e i pannelli laterali non si aprono più in una pagina a parte. Puoi cambiare idea da «Interfaccia › Barre in alto, in basso e di lato».",
-      righe: vuoti ? [{ id: "comandi", nome: "Metti comandi e icone nei bottoni", aiuto: "Adesso sono vuoti. Li cambi quando vuoi." }] : [],
+    this.finestra({ titolo: "Nascondere la barra di Android?", conferma: "Nascondi la barra", sempre: true,
+      spiega: "È quella in basso, con le schede, la ricerca e il «+». Copre i tuoi pulsanti rapidi. Se la nascondi, le impostazioni e i pannelli laterali non si aprono più in una pagina a parte. Puoi cambiare idea da «Interfaccia › Barre in alto, in basso e di lato».",
+      righe: vuoti ? [{ id: "comandi", nome: "Metti comandi e icone nei pulsanti", aiuto: "Adesso sono vuoti. Li cambi quando vuoi." }] : [],
       cambia: (si) => {
         this.app.vault.setConfig("mobileNativeInterface", false);
         if (si.has("comandi")) void this.metti({ [PDJ_CHIAVE_BOTTONI]: PDJ_PARTENZA.scelte[PDJ_CHIAVE_BOTTONI] });
@@ -48543,7 +47164,7 @@ class PdjAspetto {
   chiediDiObsidian(obsidian, nuovo = false) {
     const ora = pdjDiObsidian(this.app), gruppi = this.pannelliDaAprire();
     const righe = PDJ_DI_OBSIDIAN.filter((r) => r.vale(obsidian) && r.chiavi.some((k) => k in obsidian && obsidian[k] !== ora[k]) && (!r.soloMobile || PDJ_OBSIDIAN.Platform.isMobile));
-    if (gruppi.length) righe.push({ id: "pannelli", nome: "I nostri pannelli a sinistra e a destra", chiavi: [] });
+    if (gruppi.length) righe.push({ id: "pannelli", nome: "I pannelli di questo plugin, a sinistra e a destra", chiavi: [] });
     if (!righe.length) return false;
     this.finestra({ titolo: "Vuoi cambiare anche Obsidian?",
       spiega: (nuovo ? "L'aspetto di Orpelli multifunzione c'è già, e lo cambi quando vuoi dalle sue impostazioni, in «Interfaccia»." : "L'aspetto è cambiato.") + " Queste cose invece sono di Obsidian: scegli quali cambiare.",
@@ -48580,6 +47201,7 @@ class PdjAspetto {
 const PDJ_DI = {};
 const pdjDi = (id) => ({ leggi: (P, k) => pdjLeggi(P.settings, k), scrivi: (P, k, v) => pdjScrivi(P.settings, k, v), applica: [],
   tasche: (P) => P.settings.perDispositivo, nellaTasca: (k) => k, ...PDJ_DI[id] });
+const pdjChiuso = (linguetta, nome, righe, altro) => ({ box: nome, linguetta, titolo: nome, righe, ...altro });
 const pdjLeggi = (o, k) => k.split(".").reduce((x, c) => (x == null ? undefined : x[c]), o);
 function pdjScrivi(o, k, v) {
   const c = k.split("."), ultima = c.pop();
@@ -48597,7 +47219,7 @@ function pdjScordaLeSue(tasche, comincia = "") {
   const sue = tasche && tasche[pdjQui()];
   if (sue) for (const k of Object.keys(sue)) if (k.startsWith(comincia)) delete sue[k];
 }
-const PDJ_DISPOSITIVI = { pc: "sul PC", tablet: "sul tablet", telefono: "sul telefono" };
+const PDJ_DISPOSITIVI = { pc: "sul computer", tablet: "sul tablet", telefono: "sul telefono" };
 function pdjAltrove(P, di, r, k) {
   const base = pdjLeggi(P.settings, k), tasche = di.tasche(P), chiave = di.nellaTasca(k);
   if (!uxTascaSua(tasche, "tablet", chiave) && !uxTascaSua(tasche, "telefono", chiave)) return "";
@@ -48613,7 +47235,7 @@ function pdjAltrove(P, di, r, k) {
   for (const d of Object.keys(PDJ_DISPOSITIVI)) if (d !== pdjQui() && detto(d) !== qui) altri.set(detto(d), [...(altri.get(detto(d)) || []), PDJ_DISPOSITIVI[d]]);
   return [...altri].map(([v, dove]) => dove.join(" e ").replace("s", "S") + ": " + v + ".").join(" ");
 }
-const pdjLuceSat = (luce, sat, nome, altro = "") => ({ t: "cursore", nome, i: "Luce: + più chiaro, − più scuro. Saturazione: 100 = com'è, di più = colore più vivo, 0 = grigio." + altro, coppia: [
+const pdjLuceSat = (luce, sat, nome, altro = "") => ({ t: "cursore", nome, i: "Questo colore nasce da un altro: qui lo ritocchi. Luce: sopra lo 0 è più chiaro, sotto è più scuro. Saturazione: 100 = com'è, di più = più vivo, 0 = grigio." + altro, coppia: [
   { k: luce, sigla: "Luce", min: -50, max: 50, passo: 2, da: 0 }, { k: sat, sigla: "Saturazione", min: 0, max: 200, passo: 5, da: 100 }] });
 const pdjColoreNato = (chiave, nome, se) => ({ ...pdjLuceSat("derivati." + chiave + "Luce", "derivati." + chiave + "Sat", nome + ": luce e saturazione"), se });
 const PDJ_TRATTI = { solid: "Continuo", dashed: "A trattini", dotted: "A puntini" };
@@ -48648,13 +47270,13 @@ const pdjColoreApp = (dove, k, nome, dopo, altro) => ({ k: dove + "." + k + ".{t
     scheda.salvaPresto(P);
   }, ...altro });
 const pdjVoci = (voci, v) => (v == null || v === "" || String(v) in voci ? voci : { [v]: String(v), ...voci });
-const PDJ_PESI = { 400: "Normale", 500: "Medio", 600: "Semigrassetto", 700: "Grassetto", 800: "Extra grassetto", 900: "Grassetto massimo" };
+const PDJ_PESI = { 400: "Normale", 500: "Un po' più spesso", 600: "Semigrassetto", 700: "Grassetto", 800: "Extra grassetto", 900: "Grassetto massimo" };
 const PDJ_LINEE = { solid: "Continua", dashed: "A trattini", dotted: "A puntini", double: "Doppia", none: "Nessuna" };
 const pdjTitolo = (scheda) => scheda.titolo || "h1";
 const PDJ_ST = "proprieta.strutturali.";
 function pdjMetti(di, P, k, v, scheda) {
   di.scrivi(P, k, v);
-  for (const [dove, fa] of di.applica) if (dove.test(k)) fa(P, scheda);
+  for (const [dove, fa] of di.applica) if (dove.test(k)) fa(P, scheda, k);
   scheda.salvaPresto(P);
 }
 const pdjPerTema = (r) => !!r.perTema || (r.righe || []).some(pdjPerTema);
@@ -48755,7 +47377,7 @@ const PDJ_LARGHI = {
           if (r.percorso) pdjPercorso(t.inputEl);
           if (nuovo && sotto) t.inputEl.focus();
         });
-        if (!nuovo) s.addExtraButton((b) => b.setIcon("x").setTooltip("Togli").onClick(() => metti(nomi.filter((_, j) => j !== i))));
+        if (!nuovo) s.addExtraButton((b) => b.setIcon("x").setTooltip("Elimina").onClick(() => metti(nomi.filter((_, j) => j !== i))));
       }
     };
     disegna();
@@ -48782,7 +47404,7 @@ const PDJ_LARGHI = {
     }
   },
   figure(casa, r, o) {
-    const el = casa.createDiv({ cls: "pdj-figure" + (Object.values(r.voci).some((v) => v.dice) ? " con-frase" : ""), attr: { role: "radiogroup", "aria-label": r.nome } });
+    const el = casa.createDiv({ cls: "pdj-figure" + (Object.values(r.voci).some((v) => v.dice) ? " con-frase" : "") + (r.vetri ? " con-vetri" : ""), attr: { role: "radiogroup", "aria-label": r.nome } });
     for (const [valore, voce] of Object.entries(r.voci)) {
       const b = el.createEl("button", { cls: valore === o.vale() ? "is-active" : "", attr: { type: "button", role: "radio", "aria-checked": String(valore === o.vale()), "data-voce": valore } });
       r.disegno(b.createDiv({ cls: "pdj-figura" }), valore);
@@ -48867,11 +47489,11 @@ function pdjDisegnaVoce(casa, r, o, { voce, i, voci, riponi, chi }) {
       for (const k of r.senza || []) delete c[k];
       return riponi([...voci.slice(0, i + 1), c, ...voci.slice(i + 1)], c);
     }));
-    if (voci.length > (r.minimo || 0) && !(r.ferma && r.ferma(voce))) PDJ_A_MANO.tasto(gesti, { scritta: r.togli ? "Togli" : "Elimina", conferma: "Tocca ancora per " + (r.togli ? "togliere" : "eliminare"), fa: togli }, o);
+    if (voci.length > (r.minimo || 0) && !(r.ferma && r.ferma(voce))) PDJ_A_MANO.tasto(gesti, { scritta: "Elimina", conferma: "Tocca ancora per eliminare", fa: togli }, o);
   };
   intesta();
   if (r.accesa) testa.addToggle((t) => t.setValue(voce[r.accesa] !== false).onChange((v) => { voce[r.accesa] = v; intesta(); return o.fatto(); }));
-  if (r.inTesta) testa.addExtraButton((b) => b.setIcon("trash-2").setTooltip(r.togli ? "Togli" : "Elimina").onClick(togli));
+  if (r.inTesta) testa.addExtraButton((b) => b.setIcon("trash-2").setTooltip("Elimina").onClick(togli));
   const apre = () => { riempi(); if (r.tessera) for (const x of casa.querySelectorAll(":scope > .pdj-voce:not(.e-chiuso)")) if (x !== box) x.firstElementChild.click(); };
   if (r.tessera) scheda.freccia(null, strada, { box, testa: testa.settingEl, apre });
   else testa.addExtraButton((b) => scheda.freccia(b, strada, { box, testa: testa.settingEl, apre }));
@@ -48981,8 +47603,8 @@ function pdjDisegnaCompatto(casa, r, o, { voci, leggi, riponi, dopo }) {
         spunte.set(x, fa);
         fa();
       }
-      const via = riga.createEl("button", { cls: "clickable-icon pdj-togli", attr: { type: "button", "aria-label": "Togli" } });
-      const chiede = (si) => { riga.toggleClass("e-chiede", si); via.setAttribute("aria-label", si ? "Tocca ancora per togliere" : "Togli"); if (si) via.setText("Tocca ancora per togliere"); else icona(via, "trash-2"); };
+      const via = riga.createEl("button", { cls: "clickable-icon pdj-togli", attr: { type: "button", "aria-label": "Elimina" } });
+      const chiede = (si) => { riga.toggleClass("e-chiede", si); via.setAttribute("aria-label", si ? "Tocca ancora per eliminare" : "Elimina"); if (si) via.setText("Tocca ancora per eliminare"); else icona(via, "trash-2"); };
       chiede(false);
       via.addEventListener("click", () => {
         if (sue && !riga.hasClass("e-chiede")) { chiede(true); via.focus(); return; }
@@ -49013,8 +47635,10 @@ function pdjDisegnaRighe(corpo, righe, c) {
     }
   };
   for (const x of righe) {
+    if (x.t === "titoletto") { new PDJ_OBSIDIAN.Setting(corpo).setName(x.nome).setHeading().setClass("pdj-titoletto"); continue; }
     const s = new PDJ_OBSIDIAN.Setting(corpo).setName(x.nome), sotto = pdjSotto(x.i, x.stato ? x.stato(voce, P) : "");
     if (sotto) s.setDesc(sotto);
+    if (x.cls) s.settingEl.addClass(x.cls);
     const da = (y = x) => (typeof y.da === "function" ? y.da(voce, P) : y.da);
     const vale = (y = x) => { const v = y.leggi ? y.leggi(voce, P) : pdjLeggi(voce, y.k); return y.t === "colore" ? v || da(y) : v ?? da(y); };
     const metti = async (v, y = x) => {
@@ -49034,7 +47658,7 @@ function pdjDisegnaRighe(corpo, righe, c) {
   }
   sistema();
 }
-const PDJ_VALGONO = { "AND": "Tutte queste condizioni", "OR": "Almeno una di queste", "!OR": "Nessuna di queste", "!AND": "Non tutte insieme" };
+const PDJ_VALGONO = { "AND": "Tutte queste condizioni", "OR": "Almeno una di queste", "!OR": "Nessuna di queste", "!AND": "Almeno una di queste non vale" };
 const PDJ_GUARDA = { folder: "La cartella", path: "Il percorso", name: "Il nome della nota", tag: "I tag", property: "Una proprietà", dataview: "Un'espressione di Dataview" };
 const PDJ_CONFRONTI = { inside: "è dentro a", "not-inside": "non è dentro a", equals: "è uguale a", "not-equals": "è diverso da", contains: "contiene", "not-contains": "non contiene", "starts-with": "comincia con", "ends-with": "finisce con", exists: "c'è", "not-exists": "non c'è", greater: "è maggiore di", less: "è minore di", regex: "corrisponde all'espressione regolare" };
 const PDJ_CONFRONTI_DI = {
@@ -49051,7 +47675,7 @@ function pdjDisegnaRegole(casa, r, o) {
     if (g.children.length || sopra) {
       const testa = new PDJ_OBSIDIAN.Setting(box).setClass("pdj-condizione");
       testa.addDropdown((d) => d.addOptions(PDJ_VALGONO).setValue((g.negate ? "!" : "") + (g.op || "AND")).onChange((v) => { g.negate = v[0] === "!"; g.op = v.replace("!", ""); return cambia(); }));
-      if (sopra) testa.addExtraButton((b) => b.setIcon("x").setTooltip("Togli il gruppo").onClick(() => togli(sopra, g)));
+      if (sopra) testa.addExtraButton((b) => b.setIcon("x").setTooltip("Elimina il gruppo").onClick(() => togli(sopra, g)));
     }
     if (!g.children.length) box.createDiv({ cls: "pdj-stato", text: sopra ? "Nessuna condizione: il gruppo vale sempre." : "In tutte le note." });
     for (const x of g.children) if (x.kind === "group") gruppo(box, x, g); else condizione(box, x, g);
@@ -49074,7 +47698,7 @@ function pdjDisegnaRegole(casa, r, o) {
       s.addDropdown((d) => d.addOptions(Object.fromEntries(suoi.map((k) => [k, PDJ_CONFRONTI[k]]))).setValue(x.operator || "equals").onChange((v) => { x.operator = v; return cambia(true); }));
       if (!/exists$/.test(x.operator)) casella("value", "che cosa", guarda === "folder" ? "cartelle" : "");
     }
-    s.addExtraButton((b) => b.setIcon("x").setTooltip("Togli la condizione").onClick(() => togli(g, x)));
+    s.addExtraButton((b) => b.setIcon("x").setTooltip("Elimina la condizione").onClick(() => togli(g, x)));
   };
   const g = pdjLeggi(o.padre, r.k);
   if (!g) pdjScrivi(o.padre, r.k, F.group("AND", []));
@@ -49101,9 +47725,9 @@ const pdjPrimaDopo = (prima, dopo) => pdjSvg(300, 74, pdjDetto("Prima", 68, 11, 
 const pdjTabellina = (x, y, alta) => pdjRett("griglia", x, y, 112, alta * 3, 0) + pdjLinea(`M${x} ${y + alta}h112M${x} ${y + alta * 2}h112M${x + 56} ${y}v${alta * 3}`, "griglia") + [0, 1, 2].map((r) => pdjRighe(x + 6, y + r * alta + alta / 2 - 2, [[36, 30, 40][r]]) + pdjRighe(x + 62, y + r * alta + alta / 2 - 2, [[28, 40, 24][r]])).join("");
 const PDJ_FIGURE = {
   link: () => pdjSvg(300, 104,
-    pdjRett("foglio", 2, 2, 296, 100, 6) + pdjRighe(14, 20, [52]) + pdjDetto("Appunti", 74, 26, { cls: "tinta" }) + pdjRighe(134, 20, [150])
-    + pdjRighe(14, 50, [30]) + `<g class="verde">${pdjRett("segno senza-filo", 50, 42, 104, 19, 5)}${pdjDetto("🌿 Botanica", 102, 56, { cls: "tinta", dove: "middle" })}</g>` + pdjRighe(162, 50, [122])
-    + pdjRighe(14, 80, [70]) + `<g class="rosso">${pdjDetto("Da scrivere", 92, 86, { cls: "tinta" })}${pdjLinea("M92 92H154", "tratti")}</g>` + pdjRighe(172, 80, [98])),
+    pdjRett("foglio", 2, 2, 296, 100, 6) + pdjRighe(14, 20, [52]) + pdjDetto("Un link", 74, 26, { cls: "tinta" }) + pdjRighe(134, 20, [150])
+    + pdjRighe(14, 50, [30]) + `<g class="verde">${pdjRett("segno senza-filo", 50, 42, 104, 19, 5)}${pdjDetto("🌿 Una regola", 102, 56, { cls: "tinta", dove: "middle" })}</g>` + pdjRighe(162, 50, [122])
+    + pdjRighe(14, 80, [70]) + `<g class="rosso">${pdjDetto("Da creare", 92, 86, { cls: "tinta" })}${pdjLinea("M92 92H146", "tratti")}</g>` + pdjRighe(172, 80, [98])),
   barre: () => pdjSvg(300, 176,
     pdjRett("telefono", 64, 4, 84, 168, 12) + pdjRett("segno", 69, 17, 74, 16) + pdjRett("segno", 69, 148, 74, 16) + pdjTondi([[78, 25], [82, 156], [98, 156], [114, 156], [130, 156]])
     + pdjRett("numero", 114, 19, 13, 12, 3) + '<text class="cifra" x="120.500" y="28.500" text-anchor="middle">3</text>' + pdjRighe(76, 45, [40, 60, 55, 58, 30, 0, 56, 60, 44], 10.5)
@@ -49126,9 +47750,9 @@ const PDJ_FIGURE = {
     + `<g class="pdj-gesto-vuoto">${pdjRett("tratteggiato", 162, 12, 126, 24, 6)}${pdjDetto("Copia · Incolla", 225, 28, { cls: "muta", dove: "middle" })}<g class="verde">${pdjTastino("Inserisci", 158, 94, 134, { a: 24, r: 12 })}</g></g>`
     + `<g class="pdj-gesto-giu verde">${pdjTastino("Inserisci", 158, 94, 134, { a: 24, r: 12, pieno: true })}</g><g class="pdj-gesto-dito">${PDJ_DITO}</g>`)),
   nomiImmagini: () => pdjPrimaDopo(
-    pdjFoto(9, 30, 36, 26) + '<text><tspan x="51" y="40">Pasted image</tspan><tspan x="51" y="55">20270101.png</tspan></text>', pdjFoto(173, 30, 36, 26) + pdjDetto("Ricette-1.jpg", 215, 47, { cls: "forte" })),
+    pdjFoto(9, 30, 36, 26) + '<text><tspan x="51" y="40">Pasted image</tspan><tspan x="51" y="55">20270101.png</tspan></text>', pdjFoto(173, 30, 36, 26) + pdjDetto("Titolo-1.jpg", 215, 47, { cls: "forte" })),
   incolla: () => pdjPrimaDopo(
-    '<text><tspan x="12" y="40">https://it.wikipedia</tspan><tspan x="12" y="55">.org/wiki/Tiramisù</tspan></text>', pdjDetto("Tiramisù", 232, 47, { cls: "tinta", dove: "middle" }) + pdjLinea("M207 52H257", "tratti pieni")),
+    '<text><tspan x="12" y="40">https://un-sito.it/</tspan><tspan x="12" y="55">una-pagina</tspan></text>', pdjDetto("Titolo della pagina", 232, 47, { cls: "tinta", dove: "middle" }) + pdjLinea("M180 52H284", "tratti pieni")),
   tabelleNormali: () => pdjPrimaDopo(
     pdjTabellina(12, 24, 13), pdjRett("fascia", 176, 24, 112, 13, 0) + pdjRett("velo", 176, 50, 112, 13, 0) + pdjTabellina(176, 24, 13)),
   larghezza: () => pdjSvg(300, 92,
@@ -49138,68 +47762,65 @@ const PDJ_FIGURE = {
     pdjRett("foglio", 4, 4, 292, 38, 6) + '<text x="14" y="28"><tspan class="muta">**</tspan><tspan class="forte">forte</tspan><tspan class="muta">** e &lt;mark&gt;</tspan>evidenziato<tspan class="muta">&lt;/mark&gt;</tspan></text>'
     + pdjLinea("M150 46V56m-4 -5l4 6l4 -6")
     + pdjRett("foglio", 4, 60, 292, 34, 6) + pdjRett("segno", 60, 68, 74, 18, 3) + '<text x="14" y="82"><tspan class="forte">forte</tspan> e</text>' + pdjDetto("evidenziato", 97, 82, { dove: "middle" })),
-  barretta: () => pdjSvg(300, 92,
-    pdjRett("foglio", 4, 4, 292, 84, 6) + pdjRett("segno", 78, 14, 138, 26, 7) + pdjDetto("B", 92, 32, { cls: "forte", dove: "middle" }) + '<text x="116" y="32" text-anchor="middle" font-style="italic">I</text>'
-    + '<circle class="pieno" cx="140" cy="27" r="6"/>' + pdjRett("pieno", 158, 22, 14, 10, 2) + pdjDetto("⋯", 198, 31, { dove: "middle" })
-    + pdjDetto("Una", 40, 66) + pdjRett("segno", 66, 52, 118, 20, 2) + pdjDetto("parola selezionata", 125, 66, { dove: "middle" }) + pdjDetto("qui.", 190, 66)),
   riquadro: () => pdjSvg(300, 96,
     [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => pdjRett("foglio", 4 + c * 66, 6 + r * 28, 66, 28, 0))).join("") + pdjRighe(12, 18, [44]) + pdjRighe(78, 18, [40]) + pdjRighe(144, 18, [46]) + pdjRighe(12, 46, [36]) + pdjRighe(12, 74, [40])
     + pdjRett("segno", 68, 32, 70, 32, 3) + pdjDetto("Scrivi|", 78, 52) + pdjFreccia("Riquadro", 236, 138, 48)),
   cerca: () => pdjSvg(300, 104,
-    pdjRett("foglio", 4, 4, 292, 96, 6) + pdjRett("pannello", 14, 14, 200, 44, 5) + pdjDetto("Callout chiuso", 24, 28, { cls: "forte" }) + pdjRighe(24, 42, [30]) + pdjRett("pieno", 60, 36, 40, 16, 3) + pdjDetto("caffè", 80, 48, { cls: "sopra", dove: "middle" })
-    + pdjFreccia("Trovato", 240, 102, 44) + pdjRett("segno", 14, 70, 272, 22, 6) + pdjDetto("caffè", 24, 85) + pdjDetto("1 di 3", 276, 85, { cls: "muta", dove: "end" })),
+    pdjRett("foglio", 4, 4, 292, 96, 6) + pdjRett("pannello", 14, 14, 200, 44, 5) + pdjDetto("Callout chiuso", 24, 28, { cls: "forte" }) + pdjRighe(24, 42, [30]) + pdjRett("pieno", 60, 36, 40, 16, 3) + pdjDetto("parola", 80, 48, { cls: "sopra", dove: "middle" })
+    + pdjFreccia("Trovato", 240, 102, 44) + pdjRett("segno", 14, 70, 272, 22, 6) + pdjDetto("parola", 24, 85) + pdjDetto("1 di 3", 276, 85, { cls: "muta", dove: "end" })),
   spaziTitolo: () => pdjSvg(300, 120,
     pdjRighe(80, 6, [150, 110]) + pdjRett("segno", 80, 42, 140, 36, 6) + pdjRett("foglio", 104, 52, 92, 16, 2) + pdjDetto("Un titolo", 150, 64, { dove: "middle" }) + pdjRighe(80, 98, [150, 120])
     + pdjFreccia("Spazio|fuori", 56, 80, 32) + pdjFreccia("Spazio|fuori", 56, 80, 88) + pdjFreccia("Spazio|dentro", 240, 208, 60)),
   coloriPerNome: () => pdjSvg(300, 76,
-    [["Diagnosi", 4, "blu"], ["Terapia", 156, "verde"]].map(([nome, x, c]) => `<g class="${c}">` + pdjRett("segno", x, 6, 140, 64, 8) + pdjRett("pieno", x, 6, 140, 20, 8) + pdjDetto(nome, x + 70, 20, { cls: "sopra", dove: "middle" }) + pdjRighe(x + 12, 38, [104, 84]) + "</g>").join("")),
+    [["Titolo A", 4, "blu"], ["Titolo B", 156, "verde"]].map(([nome, x, c]) => `<g class="${c}">` + pdjRett("segno", x, 6, 140, 64, 8) + pdjRett("pieno", x, 6, 140, 20, 8) + pdjDetto(nome, x + 70, 20, { cls: "sopra", dove: "middle" }) + pdjRighe(x + 12, 38, [104, 84]) + "</g>").join("")),
   bottoniPagine: () => pdjSvg(300, 88,
-    pdjRett("foglio", 4, 4, 292, 80, 6) + pdjTastino("Ingredienti", 14, 14, 78, { pieno: true }) + pdjTastino("Preparazione", 98, 14, 86) + pdjTastino("Note", 190, 14, 44) + pdjRett("tratteggiato", 246, 14, 24, 18, 5) + pdjDetto("+", 258, 27, { cls: "forte", dove: "middle" })
+    pdjRett("foglio", 4, 4, 292, 80, 6) + pdjTastino("Pagina 1", 14, 14, 78, { pieno: true }) + pdjTastino("Pagina 2", 98, 14, 86) + pdjTastino("Altra", 190, 14, 44) + pdjRett("tratteggiato", 246, 14, 24, 18, 5) + pdjDetto("+", 258, 27, { cls: "forte", dove: "middle" })
     + pdjLinea("M53 48V36m-4 5l4 -6l4 6") + pdjDetto("La pagina aperta", 14, 62) + pdjLinea("M258 48V36m-4 5l4 -6l4 6") + pdjDetto("Nuova pagina", 286, 62, { dove: "end" })),
   embed: () => pdjSvg(300, 124,
-    pdjFoglio(4, 4, 216, 116, [180, 150]) + pdjRett("segno", 16, 40, 192, 60, 6) + pdjDetto("Tiramisù", 26, 56, { cls: "forte" }) + pdjRighe(26, 64, [160, 140, 90], 10) + pdjLinea("M20 95H204", "tratti") + pdjRighe(14, 108, [150])
+    pdjFoglio(4, 4, 216, 116, [180, 150]) + pdjRett("segno", 16, 40, 192, 60, 6) + pdjDetto("Titolo", 26, 56, { cls: "forte" }) + pdjRighe(26, 64, [160, 140, 90], 10) + pdjLinea("M20 95H204", "tratti") + pdjRighe(14, 108, [150])
     + pdjFreccia("Nota|inserita", 238, 208, 58) + pdjFreccia("Continua", 238, 206, 95)),
   callout: () => pdjSvg(300, 82,
-    pdjRett("segno", 72, 6, 150, 70, 6) + pdjRett("fascia", 73, 7, 148, 22, 5) + pdjTondi([[86, 18]], 4) + pdjDetto("Attenzione", 98, 22, { cls: "forte" }) + pdjRighe(84, 42, [122, 104, 80])
+    pdjRett("segno", 72, 6, 150, 70, 6) + pdjRett("fascia", 73, 7, 148, 22, 5) + pdjTondi([[86, 18]], 4) + pdjDetto("Titolo callout", 98, 22, { cls: "forte" }) + pdjRighe(84, 42, [122, 104, 80])
     + pdjFreccia("Titolo|e icona", 56, 72, 18) + pdjFreccia("Sfondo", 56, 72, 54) + pdjFreccia("Fascia", 240, 222, 18) + pdjFreccia("Bordo", 240, 223, 54)),
   card: () => pdjSvg(300, 82,
-    [["blu", "Lunedì", [70, 52, 64]], ["verde", "Martedì", [62, 72]], ["arancio", "Mercoledì", [72, 44, 58]]].map(([c, nome, righe], i) => `<g class="${c}">` + pdjRett("foglio", 4 + i * 99, 6, 94, 70, 6) + pdjRett("fascia", 4 + i * 99, 6, 94, 20, 6)
+    [["blu", "Card 1", [70, 52, 64]], ["verde", "Card 2", [62, 72]], ["arancio", "Card 3", [72, 44, 58]]].map(([c, nome, righe], i) => `<g class="${c}">` + pdjRett("foglio", 4 + i * 99, 6, 94, 70, 6) + pdjRett("fascia", 4 + i * 99, 6, 94, 20, 6)
       + pdjDetto(nome, 51 + i * 99, 20, { dove: "middle" }) + pdjRighe(14 + i * 99, 36, righe) + "</g>").join("")),
   popnote: () => pdjSvg(300, 100,
     pdjRett("foglio", 4, 4, 292, 92, 6) + pdjRighe(14, 18, [96]) + pdjRett("segno", 116, 11, 18, 18, 5) + pdjTondi([[121, 20], [125, 20], [129, 20]], 1.500) + pdjRighe(142, 18, [130]) + pdjRighe(14, 82, [220])
     + pdjRett("segno", 92, 36, 150, 38, 6) + pdjRighe(102, 48, [126, 90]) + pdjFreccia("Si apre qui", 82, 92, 54)),
   timeline: () => pdjSvg(300, 122,
-    pdjLinea("M86 8V116", "asta") + pdjRett("pieno", 52, 6, 68, 18, 5) + pdjDetto("Estate", 86, 19, { cls: "sopra", dove: "middle" }) + '<circle class="pieno" cx="86" cy="50" r="5"/><circle class="pieno" cx="86" cy="94" r="5"/>'
-    + pdjRett("segno", 104, 34, 118, 32, 5) + pdjDetto("3 giugno", 112, 49, { cls: "forte" }) + pdjRighe(112, 57, [96]) + pdjRett("segno", 104, 78, 118, 32, 5) + pdjDetto("12 luglio", 112, 93, { cls: "forte" }) + pdjRighe(112, 101, [80])
+    pdjLinea("M86 8V116", "asta") + pdjRett("pieno", 52, 6, 68, 18, 5) + pdjDetto("Titolo", 86, 19, { cls: "sopra", dove: "middle" }) + '<circle class="pieno" cx="86" cy="50" r="5"/><circle class="pieno" cx="86" cy="94" r="5"/>'
+    + pdjRett("segno", 104, 34, 118, 32, 5) + pdjDetto("Evento 1", 112, 49, { cls: "forte" }) + pdjRighe(112, 57, [96]) + pdjRett("segno", 104, 78, 118, 32, 5) + pdjDetto("Evento 2", 112, 93, { cls: "forte" }) + pdjRighe(112, 101, [80])
     + pdjFreccia("Periodo", 138, 120, 15) + pdjFreccia("Evento", 240, 222, 50)),
   mappa: () => pdjSvg(300, 104,
     pdjLinea("M72 52C92 52 86 20 106 20M72 52H106M72 52C92 52 86 84 106 84M176 20C192 20 188 12 204 12M176 20C192 20 188 32 204 32", "ramo")
-    + pdjTastino("Cucina", 8, 41, 64, { a: 22, pieno: true }) + pdjTastino("Primi", 106, 10, 62, { a: 20 }) + pdjTastino("Secondi", 106, 42, 62, { a: 20 }) + pdjTastino("Dolci", 106, 74, 62, { a: 20 })
-    + pdjTastino("Pasta", 204, 3, 54) + pdjTastino("Riso", 204, 25, 54) + '<circle class="pieno" cx="176" cy="20" r="4"/><circle class="numero" cx="176" cy="52" r="4"/><circle class="numero" cx="176" cy="84" r="4"/>' + pdjFreccia("Chiuso", 200, 181, 84)),
-  biblioteca: () => pdjSvg(300, 112,
-    [[70, 26, 74], [98, 22, 66], [122, 30, 78], [154, 24, 70], [180, 28, 62]].map(([x, l, a], i) => pdjRett(i % 2 ? "segno" : "pieno", x, 96 - a, l, a, 3) + pdjRett("riga", x + l / 2 - 2, 96 - a + 10, 4, a - 36, 2)).join("")
-    + pdjRett("telefono", 62, 97, 154, 6, 2) + '<path class="stella" d="M194 72l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/>' + pdjFreccia("Adesivo", 236, 210, 80) + pdjFreccia("Dorso", 52, 70, 50) + pdjFreccia("Scaffale", 236, 217, 100)),
+    + pdjTastino("Centro", 8, 41, 64, { a: 22, pieno: true }) + pdjTastino("Ramo 1", 106, 10, 62, { a: 20 }) + pdjTastino("Ramo 2", 106, 42, 62, { a: 20 }) + pdjTastino("Ramo 3", 106, 74, 62, { a: 20 })
+    + pdjTastino("Voce 1", 204, 3, 54) + pdjTastino("Voce 2", 204, 25, 54) + '<circle class="pieno" cx="176" cy="20" r="4"/><circle class="numero" cx="176" cy="52" r="4"/><circle class="numero" cx="176" cy="84" r="4"/>' + pdjFreccia("Chiuso", 200, 181, 84)),
+  biblioteca: () => {
+    const dorso = (tinta, titolo, x, y) => `<g class="${tinta}">` + pdjRett("segno", x, y, 104, 20, 2) + pdjRett("foglio", x + 6, y + 4, 74, 12, 1) + pdjDetto(titolo, x + 11, y + 14, { cls: "piccola" }) + "</g>"
+      + `<path class="stella" d="M${x + 92} ${y + 4}l2 4 4 .6-3 2.800.8 4.200-3.800-2-3.800 2 .8-4.200-3-2.800 4-.6z"/>`;
+    return pdjSvg(300, 124, pdjRett("telefono", 2, 2, 234, 116, 4)
+      + pdjDetto("Scaffale 1", 12, 18, { cls: "forte" }) + dorso("blu", "Fonte 1", 10, 26) + dorso("rosso", "Fonte 2", 122, 26) + pdjRett("riga", 5, 48, 228, 5, 1)
+      + pdjDetto("Scaffale 2", 12, 71, { cls: "forte" }) + dorso("verde", "Fonte 3", 10, 79) + dorso("arancio", "Fonte 4", 122, 79) + pdjRett("riga", 5, 101, 228, 5, 1)
+      + pdjFreccia("Dorso", 255, 227, 30).replace("end", "start") + pdjFreccia("Scaffale", 249, 234, 51) + pdjFreccia("Adesivo", 249, 220, 89));
+  },
+  noteVuote: () => {
+    const riga = (nome, y, acceso) => pdjDetto(nome, 50, y + 4) + pdjRett(acceso ? "pieno" : "griglia", 214, y - 7, 26, 14, 7) + `<circle class="numero" cx="${acceso ? 233 : 221}" cy="${y}" r="5"/>`;
+    return pdjSvg(300, 132, pdjRett("finestra", 36, 2, 220, 128, 8) + pdjDetto("Senza niente dentro (3)", 50, 24, { cls: "forte" })
+      + riga("Nota 1", 44, true) + riga("Nota 2", 65, true) + riga("Nota 3", 86, false) + pdjTastino("Cestina 2 note", 138, 103, 104, { a: 20, pieno: true }));
+  },
   folderNote: () => pdjSvg(300, 80,
-    pdjRett("segno", 8, 18, 120, 40, 6) + pdjDetto("Ricette", 58, 42, { cls: "forte", dove: "middle" }) + pdjRett("pieno", 100, 30, 16, 16, 4) + pdjDetto("Segno", 108, 73, { dove: "middle" }) + pdjLinea("M132 38H166m-5 -4l6 4l-6 4") + pdjFoglio(176, 6, 112, 64) + pdjDetto("Ricette", 186, 26, { cls: "forte" }) + pdjRighe(186, 36, [90, 74, 82], 10)),
-  evidenziatore: () => pdjSvg(300, 144,
-    pdjFoglio(4, 4, 126, 120) + pdjDetto("Ingredienti", 14, 50, { cls: "forte" }) + pdjRighe(14, 18, [90, 76]) + pdjRighe(14, 58, [100, 84]) + pdjDetto("Preparazione", 14, 92, { cls: "forte" }) + pdjRighe(14, 100, [96, 70], 10)
-    + pdjRett("telefono", 168, 4, 128, 120, 8) + pdjDetto("Storia", 182, 26) + pdjRett("segno", 174, 36, 116, 46, 7) + pdjDetto("Ingredienti", 182, 54, { cls: "forte" }) + pdjDetto("Preparazione", 182, 74, { cls: "forte" }) + pdjDetto("Varianti", 182, 100) + pdjDetto("La nota", 67, 140, { dove: "middle" }) + pdjDetto("Il pannello", 232, 140, { dove: "middle" }) + pdjLinea("M134 60H164m-5 -4l6 4l-6 4")),
+    pdjRett("segno", 8, 18, 120, 40, 6) + pdjDetto("Cartella", 58, 42, { cls: "forte", dove: "middle" }) + pdjRett("pieno", 100, 30, 16, 16, 4) + pdjDetto("Segno", 108, 73, { dove: "middle" }) + pdjLinea("M132 38H166m-5 -4l6 4l-6 4") + pdjFoglio(176, 6, 112, 64) + pdjDetto("Cartella", 186, 26, { cls: "forte" }) + pdjRighe(186, 36, [90, 74, 82], 10)),
   obbligatorie: () => pdjSvg(300, 96,
-    pdjRett("telefono", 60, 4, 168, 88, 8) + pdjDetto("tag", 72, 24) + pdjTastino("dolci", 144, 11, 50) + '<g class="rosso">' + pdjRett("segno", 66, 34, 156, 22, 4) + "</g>" + pdjDetto("tempo", 72, 49) + pdjDetto("+ aggiungi", 214, 49, { dove: "end" }) + '<g class="arancio">' + pdjRett("segno", 66, 62, 156, 22, 4) + "</g>" + pdjDetto("porzioni", 72, 77)
+    pdjRett("telefono", 60, 4, 168, 88, 8) + pdjDetto("stato", 72, 24) + pdjTastino("valore", 144, 11, 50) + '<g class="rosso">' + pdjRett("segno", 66, 34, 156, 22, 4) + "</g>" + pdjDetto("autore", 72, 49) + pdjDetto("+ aggiungi", 214, 49, { dove: "end" }) + '<g class="arancio">' + pdjRett("segno", 66, 62, 156, 22, 4) + "</g>" + pdjDetto("data", 72, 77)
     + pdjFreccia("Manca", 50, 65, 45) + pdjFreccia("Vuota", 50, 65, 73)),
   collegamenti: () => pdjSvg(300, 132,
     pdjRett("telefono", 90, 4, 150, 124, 8) + pdjTastino("Oggi", 98, 11, 40) + pdjTastino("Nuova", 142, 11, 48) + pdjRett("segno", 98, 36, 134, 40, 6) + pdjDetto("Link a questa nota", 165, 50, { cls: "forte", dove: "middle" }) + pdjRighe(106, 58, [86, 70], 9) + pdjRett("segno", 98, 82, 134, 40, 6) + pdjDetto("Stessa cartella", 165, 96, { cls: "forte", dove: "middle" }) + pdjRighe(106, 104, [76, 90], 9)
     + pdjFreccia("Bottoni", 80, 98, 20) + pdjFreccia("Riquadro", 80, 98, 56) + pdjFreccia("Riquadro", 80, 98, 102)),
-  modi: () => pdjSvg(300, 138,
-    [["Uno sotto|l'altro", 6], ["Uno alla|volta", 81], ["Due|insieme", 156], ["Uno|aperto", 231]].map(([nome, x]) => pdjRett("telefono", x, 4, 62, 94, 6) + nome.split("|").map((r, i) => pdjDetto(r, x + 31, 113 + i * 18, { dove: "middle" })).join("")).join("")
-    + pdjRett("pieno", 11, 10, 52, 8, 2) + pdjRighe(13, 24, [40, 34], 8) + pdjRett("pieno", 11, 42, 52, 8, 2) + pdjRighe(13, 56, [44, 30], 8) + pdjRett("pieno", 11, 74, 52, 8, 2) + pdjRighe(13, 88, [38])
-    + pdjRett("pieno", 86, 10, 52, 8, 2) + pdjRighe(88, 26, [40, 34, 44, 30], 9) + pdjLinea("M96 80H128m-5 -4l6 4l-6 4M101 76l-6 4l6 4")
-    + pdjRett("pieno", 161, 10, 52, 8, 2) + pdjRighe(163, 24, [40, 34], 8) + pdjLinea("M158 51H216") + pdjRett("pieno", 161, 57, 52, 8, 2) + pdjRighe(163, 71, [44, 30], 8)
-    + pdjRett("segno", 236, 10, 52, 10, 2) + pdjRett("pieno", 236, 24, 52, 8, 2) + pdjRighe(238, 38, [40, 34, 44], 9) + pdjRett("segno", 236, 68, 52, 10, 2) + pdjRett("segno", 236, 82, 52, 10, 2)),
   griglia: () => pdjSvg(300, 74,
     [8, 104, 200].map((x) => pdjFoto(x, 6, 92, 62)).join("")),
   didascalia: () => pdjSvg(300, 104,
-    pdjFoto(90, 4, 120, 74) + pdjDetto("Il mare a Camogli", 150, 96, { cls: "muta", dove: "middle" }) + pdjFreccia("Didascalia", 78, 96, 92)),
+    pdjFoto(90, 4, 120, 74) + pdjDetto("Un testo corto", 150, 96, { cls: "muta", dove: "middle" }) + pdjFreccia("Didascalia", 78, 96, 92)),
   disegno: () => pdjSvg(300, 92,
     pdjFoto(8, 6, 110, 76) + pdjDetto("+", 136, 50, { cls: "grande", dove: "middle" }) + pdjRett("vuoto", 154, 6, 138, 76, 5) + pdjLinea("M176 58C190 20 214 20 222 44S252 66 268 28") + pdjDetto("Il tuo disegno", 223, 76, { dove: "middle" })),
 };
@@ -49240,9 +47861,9 @@ const PDJ_TESSERE = {
     fusi: () => pdjRett("segno", 8, 3, 104, 12, 4) + pdjRett("pieno", 8, 3, 46, 12, 4) + pdjRett("segno", 8, 20, 104, 22, 4),
   },
   titolo: {
-    riga: () => pdjDetto("Pasta → Sugo", 60, 27, { cls: "forte", dove: "middle" }),
-    sopra: () => pdjDetto("Pasta", 60, 18, { cls: "forte", dove: "middle" }) + pdjDetto("Sugo", 60, 36, { cls: "forte", dove: "middle" }),
-    briciola: () => `<text class="muta piccola" x="60" y="15" text-anchor="middle">Pasta</text>` + pdjDetto("Sugo", 60, 35, { cls: "grande forte", dove: "middle" }),
+    riga: () => pdjDetto("Nota → Pagina", 60, 27, { cls: "forte", dove: "middle" }),
+    sopra: () => pdjDetto("Nota", 60, 18, { cls: "forte", dove: "middle" }) + pdjDetto("Pagina", 60, 36, { cls: "forte", dove: "middle" }),
+    briciola: () => `<text class="muta piccola" x="60" y="15" text-anchor="middle">Nota</text>` + pdjDetto("Pagina", 60, 35, { cls: "grande forte", dove: "middle" }),
   },
   h1: {
     "bordo-sfondo": () => pdjRett("segno", 8, 4, 104, 36, 5) + pdjRighe(18, 14, [60, 78]),
@@ -49332,7 +47953,7 @@ const PDJ_STATI_ADESIVO = { k: "stati", t: "elenco", nome: "Stati", i: "Uno solo
   },
   righe: [
     { k: "nome", t: "testo", nome: "Come si chiama", vuota: "da fare" },
-    { k: "parola", t: "testo", nome: "Cosa si scrive dopo il nome", i: "Si scrive nella proprietà «adesivi» di una fonte. Se la cambi, le fonti che ce l'hanno si aggiornano da sole. Ogni stato deve avere la sua.", vuota: "niente", uscita: true,
+    { k: "parola", t: "testo", nome: "Cosa si scrive dopo il nome", i: "Nella proprietà «adesivi» di una fonte c'è scritto il nome dell'adesivo e, subito dopo, questa parola: dice in che stato è. Ogni stato deve avere la sua. Se la cambi, le fonti si aggiornano da sole.", vuota: "niente", uscita: true,
       scrivi: (s, v, P) => {
         const def = pdjAdesivoDi(s, P), A = P.perLeImpostazioni(), parola = A.pulito(v).replace(/¦/g, "");
         if (parola !== s.parola && !def.stati.some((x) => x !== s && x.parola.toLowerCase() === parola.toLowerCase())) pdjCambiaAdesivo(P, def, () => { s.parola = parola; });
@@ -49343,9 +47964,9 @@ const PDJ_STATI_ADESIVO = { k: "stati", t: "elenco", nome: "Stati", i: "Uno solo
 const PDJ_PAGINA_BIBLIOTECA = {
   nome: "Biblioteca", icona: "library", desc: "Gli scaffali con i dorsi dei libri e delle lezioni", modulo: "blocchi-speciali",
   sezioni: [
-    { linguetta: "Adesivi", titolo: "Gli adesivi", i: "Segni da mettere sul dorso di una fonte, per esempio «da studiare». Si mettono col tasto destro; un tocco passa allo stato successivo.", righe: [
-      { t: "esempio", figura: "biblioteca", didascalia: "Uno scaffale: ogni fonte è un dorso, e può avere i suoi adesivi." },
-      { k: "bibliotecaAdesivi", t: "elenco", nome: "I tuoi adesivi", i: "Valgono in tutto il vault. Si mettono a una fonte col tasto destro sul suo dorso; un tocco sull'adesivo passa allo stato successivo. Se ne elimini uno, le fonti che ce l'hanno lo tengono, con una forma uguale per tutti e il suo nome.",
+    { linguetta: "Adesivi", titolo: "Gli adesivi", i: "Un adesivo è un segno sul dorso di una fonte, per esempio «da studiare».", righe: [
+      { t: "esempio", figura: "biblioteca", didascalia: "Gli scaffali con le tue fonti: ogni fonte è il dorso di un libro, e può avere i suoi adesivi." },
+      { k: "bibliotecaAdesivi", t: "elenco", nome: "I tuoi adesivi", i: "Valgono in tutto il vault. Per metterne uno, tasto destro sul dorso di una fonte; toccando l'adesivo si passa allo stato successivo. Se ne elimini uno, resta sulle fonti che ce l'hanno: lo vedi con un disegno neutro e il suo nome.",
         nuovo: "Nuovo adesivo", nessuna: "Nessun adesivo.", gesti: "Questo adesivo", titolo: (v) => v.nome, segno: (casa, v, P) => pdjSegnoAdesivo(casa, v, P.perLeImpostazioni().copia(v).stati, P),
         crea: (P) => ({ nome: pdjNomeLibero("Adesivo", P.perLeImpostazioni().lista().map((d) => d.nome)), tipo: "fisso", forma: "stella", colore: "", pieno: "✓", unico: false }),
         leggiVoci: (_, P) => P.perLeImpostazioni().lista(),
@@ -49361,16 +47982,16 @@ const PDJ_PAGINA_BIBLIOTECA = {
           { k: "unico", t: "si", nome: "Può averlo una sola fonte alla volta", i: "Mettendolo a una fonte, va via da quella che ce l'aveva." },
           PDJ_STATI_ADESIVO,
         ] },
-      { k: "bibliotecaAdesivoNuove", t: "testo", nome: "Adesivo delle materie nuove", vuota: "Nessuno", i: "Il nome dell'adesivo con cui nasce una materia, al suo primo stato." },
+      { k: "bibliotecaAdesivoNuove", t: "testo", nome: "Adesivo delle materie nuove", vuota: "Nessuno", i: "Scrivi il nome di uno dei tuoi adesivi: ogni materia che crei nasce con quello, al primo stato. L'adesivo deve avere almeno due stati." },
     ] },
     { linguetta: "Materie", titolo: "Le materie", righe: [
       { k: "bibliotecaFiltro", t: "testo", nome: "Dividi le materie per", vuota: "Nessuna", i: "La proprietà che divide lo scaffale delle materie, per esempio l'anno di corso. Vale dove lo scaffale non ha un filtro suo." },
       { k: "bibliotecaFiltroValori", t: "nomi", nome: "Valori possibili", i: "Diventano i tasti sopra allo scaffale; quando lo apri è acceso il primo. I numeri si vedono come 1°, 2°, 3°." },
-      { k: "bibliotecaFiltroNome", t: "testo", nome: "Nome di questa divisione", vuota: "Quello della proprietà", i: "Come si chiama in «Ordina per»." },
+      { k: "bibliotecaFiltroNome", t: "testo", nome: "Nome di questa divisione", vuota: "Quello della proprietà", i: "È il nome che leggi fra le scelte di «Ordina per», in uno scaffale." },
     ] },
     { linguetta: "Fonti nuove", titolo: "Le fonti nuove", i: "Quelle che crei con il «+» sullo scaffale.", righe: [
       { t: "vai", modulo: "pannelli-pazzi", nome: "Dove sono i tuoi libri e le tue lezioni", i: "La biblioteca prende le note dalla cartella delle fonti.", gruppo: "note", pagina: "Intestazione della nota", riga: "Cartella delle fonti" },
-      { k: "bibliotecaTag", t: "testo", nome: "Tag delle fonti nuove", vuota: "Nessuno", i: "Lo prendono le fonti che crei col «+» della biblioteca. Un suo sotto-tag, come studio/cardiologia, dice la materia di una fonte." },
+      { k: "bibliotecaTag", t: "testo", nome: "Tag delle fonti nuove", vuota: "Nessuno", i: "Lo prendono le fonti che crei col «+» della biblioteca. Un suo sotto-tag, come fonti/materia, dice la materia di una fonte." },
       { k: "bibliotecaStampinoLibro", t: "testo", percorso: true, nome: "Modello per i libri", vuota: "Nessuno", i: "Il percorso del modello di Templater usato dal «+» sullo scaffale dei libri, se lo scaffale non ne ha uno suo." },
       { k: "bibliotecaStampinoLezione", t: "testo", percorso: true, nome: "Modello per le lezioni", vuota: "Nessuno", i: "Il percorso del modello di Templater usato dal «+» su uno scaffale di lezioni senza materia, se lo scaffale non ne ha uno suo." },
     ] },
@@ -49402,32 +48023,31 @@ PDJ_DI["blocchi-speciali"] = {
     }],
   ],
 };
-const PDJ_CAT_BLOCCHI = "Blocchi che inserisci in una nota";
-const PDJ_RIAPRI = "Se hai già una nota aperta mentre scrivi, riaprila per vedere il cambiamento.";
+const PDJ_RIAPRI = "Nelle note già aperte in scrittura il cambiamento si vede quando le riapri.";
 const pdjColoreSegue = (k, nome, colore, altro) => ({ k, t: "colore", nome, da: () => uxColoreHex(colore), segue: true, ...altro });
 const PDJ_PAGINA_LINGUETTE = {
-  nome: "Linguette", icona: "folder-kanban", categoria: PDJ_CAT_BLOCCHI, scheda: "tab", desc: "Un riquadro con più schede: ne vedi una alla volta",
+  nome: "Linguette", icona: "folder-kanban", scheda: "tab", desc: "Un riquadro con più schede: ne vedi una alla volta",
   sezioni: [
     { linguetta: "Aspetto", titolo: "Come sono fatte", righe: [
       { k: "tabAspetto", ...pdjTessere("linguette"), nome: "Stile delle linguette", i: "Fogli: quella aperta e il suo riquadro sono un foglio solo. Bottoni: staccati, quello aperto è pieno. Barra unica: attaccati, in una barra sola. Per cambiare un blocco solo, usa il suo tastino delle opzioni.", voci: { fogli: "Fogli", bottoni: "Bottoni", fusi: "Barra unica" }, da: "fusi", rifai: true },
       { k: "wrapTabs", t: "si", nome: "Se sono tante, le linguette vanno a capo", i: "Così si vedono tutte, su più righe. Spento, scorrono di lato." },
-      { k: "gestoStrisciata", t: "si", nome: "Cambia linguetta strisciando col dito" },
+      { k: "gestoStrisciata", t: "si", nome: "Cambia linguetta strisciando col dito", i: "Vale anche con due dita sul touchpad. Se sotto al dito c'è una cosa che scorre di lato, come una tabella larga, prima scorre quella." },
       { k: "tabFontSize", t: "cursore", nome: "Grandezza della scritta delle linguette", min: 10, max: 24, da: 14 },
       { k: "borderWidth", t: "cursore", nome: "Spessore del bordo delle linguette", i: "Vale anche per il riquadro e per il «+».", min: 1, max: 6, da: 2 },
       { k: "tabGap", t: "cursore", nome: "Distanza fra una linguetta e l'altra", min: 0, max: 24, da: 4 },
-    ] },
-    { box: "Altri dettagli", linguetta: "Aspetto", titolo: "Altri dettagli", righe: [
-      { k: "tabFontWeight", t: "scelta", nome: "Grassetto della scritta delle linguette", voci: { 400: "Normale", 500: "Medio", 600: "Semigrassetto", 700: "Grassetto" }, da: 600 },
+      { k: "tabFontWeight", t: "scelta", nome: "Grassetto della scritta delle linguette", voci: { 400: "Normale", 500: "Un po' più spesso", 600: "Semigrassetto", 700: "Grassetto" }, da: 600 },
       { k: "tabMinWidth", t: "cursore", nome: "Larghezza minima di una linguetta", i: "Anche con una lettera sola resta larga così. 0 = nessun minimo.", min: 0, max: 160, passo: 2, da: 44 },
-      pdjColoreSegue("tabPiuColore", "Colore del «+» delle linguette", "var(--text-normal)", { i: "Il bordo tratteggiato e il segno." }),
-      { k: "tabPiuScala", t: "cursore", nome: "Grandezza del «+» delle linguette", i: "1 = come la scritta delle linguette.", min: 0.6, max: 2, passo: 0.05, da: 1 },
-      { k: "tabPiuOpacita", t: "cursore", nome: "Opacità del «+» delle linguette", i: "Senza il mouse sopra.", min: 20, max: 100, passo: 5, da: 55, centesimi: true },
       pdjIconaTastino("tabOptionsIcon", "Icona del tastino delle linguette", "delle linguette"),
     ] },
+    pdjChiuso("Aspetto", "Regola il «+» che aggiunge una linguetta", [
+      pdjColoreSegue("tabPiuColore", "Colore del «+» delle linguette", "var(--text-normal)", { i: "Il bordo tratteggiato e il segno." }),
+      { k: "tabPiuScala", t: "cursore", nome: "Grandezza del «+» delle linguette", i: "1 = come la scritta delle linguette.", min: 0.6, max: 2, passo: 0.05, da: 1 },
+      { k: "tabPiuOpacita", t: "cursore", nome: "Opacità del «+» delle linguette", i: "100 = pieno. Passandoci sopra col mouse si vede sempre pieno.", min: 20, max: 100, passo: 5, da: 55, centesimi: true },
+    ]),
     { linguetta: "Colori", titolo: "I colori", righe: [
-      { k: "defaultTabColor", t: "colore", nome: "Colore normale delle linguette", da: "#9bdff7" },
-      { k: "defaultTabTextColor", t: "colore", nome: "Colore normale della scritta delle linguette", i: "Di quelle senza un colore loro.", da: "#000000" },
-      { k: "tabPresets", t: "elenco", nome: "Colore delle linguette in base al nome", i: "Una linguetta che si chiama come una di queste voci prende il suo colore da sola. Vale anche per i titoli da H2 a H6 che ci sono dentro; se c'è un H1, da lì in poi il colore lo decide lui.", nuovo: "Aggiungi un nome", nessuna: "Nessun nome.", gesti: "Questo nome", titolo: (v) => v.nome, segno: (casa, v) => pdjSegnoColore(casa, v.colore || "#7fc4e8"),
+      { k: "defaultTabColor", t: "colore", nome: "Colore normale delle linguette", i: "Vale per le linguette a cui non hai dato un colore.", da: "#9bdff7" },
+      { k: "defaultTabTextColor", t: "colore", nome: "Colore normale della scritta delle linguette", i: "Vale per le linguette a cui non hai dato un colore.", da: "#000000" },
+      { k: "tabPresets", t: "elenco", nome: "Colore delle linguette in base al nome", i: "Una linguetta che si chiama come una di queste voci prende da sola il colore che scegli qui. Lo prendono anche i titoli da H2 a H6 che ci sono dentro, ma solo fino al primo H1: da lì in poi seguono il colore dell'H1.", nuovo: "Aggiungi un nome", nessuna: "Nessun nome.", gesti: "Questo nome", titolo: (v) => v.nome, segno: (casa, v) => pdjSegnoColore(casa, v.colore || "#7fc4e8"),
         crea: () => ({ nome: "", colore: "#7fc4e8", coloreTesto: "#000000" }), righe: [
           { k: "nome", t: "testo", nome: "Nome" },
           { k: "colore", t: "colore", nome: "Colore della linguetta", da: "#7fc4e8" },
@@ -49437,8 +48057,6 @@ const PDJ_PAGINA_LINGUETTE = {
     { linguetta: "Riquadro del testo", titolo: "Il riquadro", righe: [
       { k: "contentPaddingVertical", t: "cursore", nome: "Spazio sopra e sotto al testo nel riquadro", min: 0, max: 40, da: 16 },
       { k: "contentPaddingHorizontal", t: "cursore", nome: "Spazio ai lati del testo nel riquadro", i: "È anche quanto rientrano i titoli e i riquadri che ci stanno dentro.", min: 0, max: 40, da: 16 },
-    ] },
-    { box: "Altri dettagli", linguetta: "Riquadro del testo", titolo: "Altri dettagli", righe: [
       { k: "tabStaccoPannello", t: "cursore", nome: "Spazio attorno alle linguette", i: "Con lo stile «Fogli» non c'è.", min: 0, max: 24, da: 8, se: (P) => P.settings.tabAspetto !== "fogli" },
       { k: "borderRadius", t: "cursore", nome: "Angoli del riquadro del testo", min: 0, max: 24, da: 10 },
     ] },
@@ -49462,11 +48080,12 @@ const PDJ_INTESTAZIONE = [
   { k: "tableHeader{parte}BorderWidth", t: "cursore", nome: "Parte scelta: spessore della linea", i: PDJ_RIAPRI, min: 1, max: 10, da: 2, se: pdjConLinea },
 ];
 const PDJ_PAGINA_TABELLE = {
-  nome: "Tabelle", icona: "table-2", categoria: PDJ_CAT_BLOCCHI, desc: "Le tabelle speciali (celle, prima riga, prima colonna) e quelle normali",
+  nome: "Tabelle", icona: "table-2", desc: "Le tabelle speciali (celle, prima riga, prima colonna) e quelle normali",
   sezioni: [
     { linguetta: "Celle", titolo: "Le celle", righe: [
-      { k: "tableDefaultBackground", t: "colore", nome: "Colore dello sfondo delle celle", i: "Di quelle che non ne hanno uno loro.", da: "#111111" },
-      { k: "tableDefaultTextColor", t: "colore", nome: "Colore della scritta delle celle", i: "Di quelle che non ne hanno uno loro.", da: "#e8e8e8" },
+      { k: "tableDefaultBackground", t: "colore", nome: "Colore dello sfondo delle celle", i: "Vale per le celle a cui non hai dato un colore.", da: "#111111" },
+      { k: "tableDefaultTextColor", t: "colore", nome: "Colore della scritta delle celle", i: "Vale per le celle a cui non hai dato un colore.", da: "#e8e8e8" },
+      pdjIconaTastino("tableOptionsIcon", "Icona del tastino delle tabelle", "delle tabelle"),
       { k: "tablePresets", t: "elenco", nome: "Stili pronti per le celle", i: "Si danno a una cella, a una riga o a una colonna dal loro menu.", nuovo: "Aggiungi uno stile", nessuna: "Nessuno stile.", gesti: "Questo stile", titolo: (v) => v.nome, segno: (casa, v) => pdjSegnoTasto(casa, { icona: v.icona || "wand-2", colore: v.coloreIcona, fondo: v.sfondoTasto }),
         crea: () => ({ id: "preset-" + Date.now().toString(36), nome: "Stile nuovo", icona: "wand-2", coloreIcona: "", sfondoTasto: "", attrs: {} }), righe: [
           { k: "nome", t: "testo", nome: "Nome" },
@@ -49478,25 +48097,26 @@ const PDJ_PAGINA_TABELLE = {
           { k: "attrs.scala-testo", t: "cursore", nome: "Grandezza della scritta della cella", i: "1 = normale.", min: 0.5, max: 8, passo: 0.1, da: 1, scrivi: (v, x) => pdjMettiAttributo(v, "scala-testo", x === 1 ? "" : String(x)) },
         ] },
     ] },
-    { box: "Altri dettagli", linguetta: "Celle", titolo: "Altri dettagli", righe: [
+    pdjChiuso("Celle", "Regola bordi, spazi e larghezze", [
       { k: "tableCellPadding", t: "cursore", nome: "Spazio dentro alle celle", min: 4, max: 30, da: 12 },
       { k: "tableBorderColor", t: "colore", nome: "Colore dei bordi delle celle", da: "#5a5a5a" },
       { k: "tableBorderWidth", t: "cursore", nome: "Spessore dei bordi delle celle", min: 1, max: 5, da: 1 },
       { k: "tableBordoTenuta", t: "cursore", nome: "Attesa per spostare i bordi col dito", i: "Quanto tieni premuto un bordo prima che si muova, in millesimi di secondo: 1000 = un secondo. Così non parte mentre scorri. Col mouse si trascina subito.", min: 100, max: 1500, passo: 50, da: 300 },
+      { k: "tableMinColumnChars", t: "cursore", nome: "Larghezza minima delle colonne", i: "Si conta in lettere: 10 = lo spazio di dieci lettere. Vale nelle tabelle con le colonne in percentuale: se non ci stanno, non si stringono oltre, e la tabella scorre di lato.", min: 4, max: 40, da: 10 },
+      { k: "tableMinColumnWidth", t: "cursore", nome: "Larghezza minima delle tabelle a colonne fisse", i: "È la larghezza di tutta la tabella, non di una colonna. Vale dove hai scelto tu quanto sono larghe le colonne. " + PDJ_RIAPRI, min: 60, max: 300, passo: 10, da: 120 },
+    ]),
+    pdjChiuso("Celle", "Regola i colori di quello che selezioni", [
       { k: "tableCellSelectionColor", t: "colore", nome: "Colore delle celle selezionate", da: "#9999ff" },
       { k: "tableRowSelectionColor", t: "colore", nome: "Colore della riga selezionata", da: "#9999ff" },
       { k: "tableColumnSelectionColor", t: "colore", nome: "Colore della colonna selezionata", da: "#9999ff" },
-      { k: "tableMinColumnChars", t: "cursore", nome: "Larghezza minima delle colonne", i: "In lettere. Più strette di così non diventano: la tabella scorre di lato.", min: 4, max: 40, da: 10 },
-      { k: "tableMinColumnWidth", t: "cursore", nome: "Larghezza minima delle tabelle a colonne fisse", i: "Vale per le tabelle dove le larghezze delle colonne le hai scelte tu. È la larghezza di tutta la tabella. " + PDJ_RIAPRI, min: 60, max: 300, passo: 10, da: 120 },
-      pdjIconaTastino("tableOptionsIcon", "Icona del tastino delle tabelle", "delle tabelle"),
-    ] },
-    { linguetta: "Celle", titolo: "Tabelle normali", modulo: "interfaccia-nutellosa", i: "Quelle di Obsidian, scritte con le barre verticali (|).", righe: [{ t: "esempio", figura: "tabelleNormali", didascalia: "La stessa tabella: prima come la fa Obsidian." }, ...pdjRigheFoglio("tabelle", "Una riga chiara e una scura, prima riga in evidenza", "Lascia anche un po' più di spazio fra le righe del testo. Spento, sono come le fa Obsidian.", [])] },
+    ]),
     { linguetta: "Prima riga, prima colonna e angolo", titolo: "Prima riga, prima colonna e angolo", righe: PDJ_INTESTAZIONE },
+    { linguetta: "Tabelle normali", titolo: "Tabelle normali", modulo: "interfaccia-nutellosa", i: "Quelle di Obsidian, scritte con le barre verticali (|).", righe: [{ t: "esempio", figura: "tabelleNormali", didascalia: "La stessa tabella: prima come la fa Obsidian." }, ...pdjRigheFoglio("tabelle", "Una riga chiara e una scura, prima riga in evidenza", "Lascia anche un po' più di spazio fra le righe del testo. Spento, sono come le fa Obsidian.", [])] },
   ],
 };
 const PDJ_CARD_TINTE = { light: ["#52aaf3", "#84ecec", "#94ec8c", "#dce287", "#eeb36f", "#f18e8e", "#e677e0", "#ba8be1"], dark: ["#3496e6", "#2ec4c4", "#38ce2a", "#d2dd38", "#eb9737", "#f34242", "#e45bdd", "#b962ff"] };
 const PDJ_PAGINA_CARD = {
-  nome: "Card", icona: "layout-dashboard", categoria: PDJ_CAT_BLOCCHI, desc: "Riquadri col titolo colorato, uno accanto all'altro",
+  nome: "Card", icona: "layout-dashboard", desc: "Riquadri col titolo colorato, uno accanto all'altro",
   sezioni: [
     { titolo: "Card", righe: [
       { t: "esempio", figura: "card", didascalia: "Ogni card prende il colore successivo; dopo l'ottavo si ricomincia." },
@@ -49536,13 +48156,13 @@ const PDJ_TIPI_CALLOUT = { linguetta: "I miei callout", titolo: "I miei callout"
     riponi: (S, voci) => { const restano = new Set(voci.map((v) => v.nome)); S.calloutTipi = Object.fromEntries(Object.entries(S.calloutTipi).filter(([n]) => restano.has(n))); },
     righe: [
       { k: "nome", t: "testo", uscita: true, rifai: true, nome: "Nome del callout", i: "È la parola fra [! e ]. Se la cambi, i callout già scritti col nome vecchio tornano come li fa Obsidian." },
-      { k: "icona", t: "icona", nome: "Icona del callout", i: "Vuota, resta quella di Obsidian." },
+      { k: "icona", t: "icona", nome: "Icona del callout", i: "Se non la scegli, resta quella di Obsidian." },
       { k: "colore", t: "colore", nome: "Colore del callout", i: "Vale col tema chiaro e con quello scuro, se sotto non ne scegli un altro.", segue: true, da: (v, P) => P.tipiCallout.nudo(v.nome).colore },
-      { k: "scuro", t: "colore", nome: "Colore del callout col tema scuro", i: "Vuoto, è lo stesso colore di sopra.", segue: true, da: (v, P) => v.colore || P.tipiCallout.nudo(v.nome).colore },
+      { k: "scuro", t: "colore", nome: "Colore del callout col tema scuro", i: "Se non lo scegli, è lo stesso colore di sopra.", segue: true, da: (v, P) => v.colore || P.tipiCallout.nudo(v.nome).colore },
     ] },
 ] };
 const PDJ_PAGINA_CALLOUT = {
-  nome: "Callout", icona: "message-square-quote", categoria: PDJ_CAT_BLOCCHI, desc: "I miei callout con icona e colore, poi bordo, angoli e sfondo di tutti",
+  nome: "Callout", icona: "message-square-quote", desc: "I miei callout con icona e colore, poi bordo, angoli e sfondo di tutti",
   sezioni: [
     PDJ_TIPI_CALLOUT,
     { linguetta: "Tutti i callout", titolo: "Tutti i callout", modulo: "interfaccia-nutellosa", righe: pdjRigheFoglio("callout", "Callout col bordo e la fascia del titolo", "Spento, i callout sono quelli di Obsidian. La larghezza e il lato di ognuno si scelgono dal suo tastino delle opzioni.", [
@@ -49555,15 +48175,15 @@ const PDJ_PAGINA_CALLOUT = {
     ]) },
     { linguetta: "Colorati uno per uno", titolo: "Sfondo", i: "Vale per i callout a cui hai dato un colore nella nota, dal tastino delle opzioni. I colori dei tipi stanno in «I miei callout».", righe: [
       { t: "esempio", figura: "callout", didascalia: "Le parti di un callout che puoi schiarire o scurire." },
-      { k: "calloutSfondoQuanto", t: "cursore", nome: "Quanto è scuro lo sfondo", i: "0 = il colore che hai scelto, 100 = nero. Col tema chiaro è quanto è chiaro: 100 = bianco.", min: 0, max: 100, da: 86, segue: true },
+      { k: "calloutSfondoQuanto", t: "cursore", nome: "Quanto è scuro lo sfondo", i: "0 = il colore che hai scelto, 100 = nero. Col tema chiaro è il contrario: 100 = bianco, e più è alto più lo sfondo è chiaro.", min: 0, max: 100, da: 86, segue: true },
       pdjColoreNato("calloutSfondo", "Sfondo dei callout colorati"),
     ] },
     { linguetta: "Colorati uno per uno", titolo: "Fascia del titolo", righe: [
-      { k: "calloutTitoloQuanto", t: "cursore", nome: "Quanto è scura la fascia del titolo", i: "0 = il colore che hai scelto, 100 = nero. Col tema chiaro è quanto è chiara: 100 = bianco.", min: 0, max: 100, da: 74, segue: true },
+      { k: "calloutTitoloQuanto", t: "cursore", nome: "Quanto è scura la fascia del titolo", i: "0 = il colore che hai scelto, 100 = nero. Col tema chiaro è il contrario: 100 = bianco, e più è alto più la fascia è chiara.", min: 0, max: 100, da: 74, segue: true },
       pdjColoreNato("calloutTitolo", "Fascia dei callout colorati"),
     ] },
     { linguetta: "Colorati uno per uno", titolo: "Titolo e icona", righe: [
-      { k: "calloutScrittaQuanto", t: "cursore", nome: "Quanto sono chiari titolo e icona", i: "0 = il colore che hai scelto, 100 = bianco. Col tema chiaro è quanto sono scuri: 100 = nero.", min: 0, max: 100, da: 45, segue: true },
+      { k: "calloutScrittaQuanto", t: "cursore", nome: "Quanto sono chiari titolo e icona", i: "0 = il colore che hai scelto, 100 = bianco. Col tema chiaro è il contrario: 100 = nero, e più è alto più sono scuri.", min: 0, max: 100, da: 45, segue: true },
       pdjColoreNato("calloutScritta", "Titolo e icona dei callout colorati"),
     ] },
     { linguetta: "Colorati uno per uno", titolo: "Bordo", righe: [
@@ -49571,10 +48191,10 @@ const PDJ_PAGINA_CALLOUT = {
     ] },
   ],
 };
-const PDJ_CONTORNO_I = "Il contorno di quello che si sposta, quando il mouse è sulla maniglia di una timeline.";
+const PDJ_CONTORNO_I = "Passando sopra a un evento, alla sua sinistra compare la maniglia per trascinarlo. Col mouse sulla maniglia, questo contorno fa vedere che cosa sposterai.";
 const pdjPopnote = (P) => P.settings.popnoteAcceso !== false;
 const PDJ_PAGINA_POPNOTE = {
-  nome: "Note a comparsa (pop note)", icona: "sticky-note", categoria: PDJ_CAT_BLOCCHI, desc: "Un bottoncino nel testo che apre una nota piccola",
+  nome: "Note a comparsa (pop note)", icona: "sticky-note", desc: "Un bottoncino nel testo che apre una nota piccola",
   sezioni: [
     { righe: [
       { t: "esempio", figura: "popnote", didascalia: "Tocchi il bottoncino nel testo e la nota si apre lì." },
@@ -49601,22 +48221,22 @@ const PDJ_PAGINA_POPNOTE = {
   ],
 };
 const PDJ_PAGINA_TIMELINE = {
-  nome: "Timeline", icona: "milestone", categoria: PDJ_CAT_BLOCCHI, desc: "Eventi in ordine di data lungo una linea",
+  nome: "Timeline", icona: "milestone", desc: "Eventi in ordine di data lungo una linea",
   sezioni: [
     { titolo: "Timeline", righe: [
       { t: "esempio", figura: "timeline", didascalia: "Una linea del tempo con un periodo e i suoi eventi." },
       { k: "timelinePreset", ...pdjTessere("eventi"), nome: "Come si vedono gli eventi", i: "Vale per le timeline dove non l'hai scelto tu. " + PDJ_RIAPRI, voci: { schede: "Schede", titolo: "Titolo e descrizione, senza scheda", semplice: "Semplice" }, da: "schede" },
       { k: "timelineEre", ...pdjTessere("periodi"), nome: "Come si vedono i periodi", i: "Vale per le timeline dove non l'hai scelto tu. " + PDJ_RIAPRI, voci: { targa: "Etichetta sulla linea", fascia: "Fascia colorata di lato" }, da: "targa" },
       pdjColoreSegue("timelineColore", "Colore della linea e dei pallini", "var(--bs-tl-viola)", { i: "Vale per le timeline senza un colore loro." }),
+      pdjColoreNato("era", "Sfondo dell'etichetta di un periodo"),
+      pdjIconaTastino("timelineOptionsIcon", "Icona del tastino della timeline", "della timeline"),
     ] },
-    { box: "Altri dettagli", titolo: "Altri dettagli", righe: [
+    pdjChiuso("", "Regola linea, pallini e spazi", [
       { k: "timelineLinea", t: "cursore", nome: "Spessore della linea della timeline", min: 1, max: 8, da: 2 },
       { k: "timelinePallino", t: "cursore", nome: "Grandezza dei pallini della linea", min: 6, max: 28, da: 12 },
       { k: "timelineSpazio", t: "cursore", nome: "Spazio fra gli eventi", min: 0, max: 48, da: 14 },
       { k: "timelineRientro", t: "cursore", nome: "Distanza degli eventi dalla linea", min: 6, max: 60, da: 22 },
-      pdjColoreNato("era", "Sfondo dell'etichetta di un periodo"),
-      pdjIconaTastino("timelineOptionsIcon", "Icona del tastino della timeline", "della timeline"),
-    ] },
+    ]),
     { box: "Mentre sposti un evento", titolo: "Mentre sposti un evento", righe: [
       { k: "timelineContornoTratto", ...pdjTessere("bordo"), nome: "Tipo di contorno mentre sposti un evento", i: PDJ_CONTORNO_I, voci: PDJ_TRATTI, da: "solid" },
       pdjColoreSegue("timelineContornoColore", "Colore del contorno mentre sposti un evento", "var(--text-muted)", { i: PDJ_CONTORNO_I }),
@@ -49626,53 +48246,58 @@ const PDJ_PAGINA_TIMELINE = {
   ],
 };
 const PDJ_PAGINA_MAPPA = {
-  nome: "Mappa mentale", icona: "network", categoria: PDJ_CAT_BLOCCHI, desc: "Un elenco puntato disegnato a rami",
+  nome: "Mappa mentale", icona: "network", desc: "Un elenco puntato disegnato a rami",
   sezioni: [
     { titolo: "Mappa mentale", righe: [
       { t: "esempio", figura: "mappa", didascalia: "Ogni voce dell'elenco diventa un ramo; col pallino lo apri e lo chiudi." },
       { k: "mappaLivelli", t: "cursore", nome: "Quanti livelli sono già aperti", i: "Con 2, i rami dal terzo livello in poi sono chiusi finché non li apri. Quello che apri o chiudi a mano resta com'è, su questo dispositivo.", min: 1, max: 12, da: 2 },
       pdjColoreSegue("mappaColoreLinee", "Colore delle linee della mappa", "var(--bs-mm-tenue, var(--text-faint))", { i: "Vale per i rami senza un colore loro." }),
       pdjColoreSegue("mappaColoreBordo", "Colore del bordo dei rami", "", { i: "Dei rami senza un colore loro. Di partenza, come le linee.", da: (P) => P.settings.mappaColoreLinee || uxColoreHex("var(--bs-mm-tenue, var(--text-faint))") }),
+      { k: "mappaEsplora", t: "cursore", nome: "Grandezza della scritta della mappa a schermo intero", i: "Si rimpicciolisce da sola se la mappa non ci sta.", min: 9, max: 24, da: 13 },
+      pdjIconaTastino("mappaOptionsIcon", "Icona del tastino della mappa", "della mappa"),
     ] },
-    { box: "Altri dettagli", titolo: "Altri dettagli", righe: [
+    pdjChiuso("", "Regola i rami", [
       { k: "mappaRamoLargo", t: "cursore", nome: "Larghezza massima dei rami", i: "Oltre, il testo va a capo.", min: 80, max: 480, passo: 10, da: 240 },
       { k: "mappaSpazio", t: "cursore", nome: "Spazio fra i rami", min: 0, max: 24, da: 4 },
       { k: "mappaAngoli", t: "cursore", nome: "Angoli dei rami", min: 0, max: 20, da: 8 },
       { k: "mappaColonna", t: "cursore", nome: "Distanza fra un livello e l'altro", min: 16, max: 96, passo: 2, da: 36 },
+    ]),
+    pdjChiuso("", "Regola le linee fra i rami", [
       { k: "mappaLinea", t: "cursore", nome: "Spessore delle linee della mappa", min: 0.5, max: 4, passo: 0.5, da: 1.5 },
       { k: "mappaGomito", t: "cursore", nome: "Curva delle linee della mappa", i: "0 = ad angolo.", min: 0, max: 24, da: 10 },
-      { k: "mappaEsplora", t: "cursore", nome: "Grandezza della scritta della mappa a schermo intero", i: "Si rimpicciolisce da sola se la mappa non ci sta.", min: 9, max: 24, da: 13 },
-      pdjIconaTastino("mappaOptionsIcon", "Icona del tastino della mappa", "della mappa"),
-    ] },
+    ]),
   ],
 };
-const PDJ_PAGINA_RIQUADRO = {
-  nome: "Riquadro dove scrivi dentro ai blocchi", icona: "square-pen", categoria: PDJ_CAT_BLOCCHI, desc: "Si apre quando clicchi in una cella, in una linguetta o in un callout", modulo: "interfaccia-nutellosa",
-  sezioni: [
-    { titolo: "", righe: [
-      { t: "esempio", figura: "riquadro", didascalia: "Clicchi in una cella, e lì si apre il riquadro per scrivere." },
-      { k: "cubotto.sfondo.velo", t: "cursore", nome: "Opacità dello sfondo del riquadro", i: "100 = copre quello che sta sotto, 0 = trasparente.", min: 0, max: 100, passo: 5, da: 0 },
-      pdjColoreApp("cubotto.bordo", "colore", "Colore del bordo del riquadro", (P) => P.applicaAspetto()),
-    ] },
-    { box: "Altri dettagli", titolo: "Altri dettagli", righe: [
-      { k: "cubotto.bordo.spessore", t: "cursore", nome: "Spessore del bordo del riquadro", min: 0, max: 6, da: 2 },
-      { k: "cubotto.bordo.tipo", ...pdjTessere("bordo"), nome: "Tipo di bordo del riquadro", voci: { ...PDJ_TRATTI, double: "Doppio", none: "Nessuno" }, da: "solid" },
-      { k: "cubotto.sfondo.dalTema", t: "si", nome: "Il riquadro ha lo sfondo del tema" },
-      pdjColoreTema("cubotto.sfondo.colore", "Colore dello sfondo del riquadro", "#ffffff", "#1e1e1e", { se: (P) => P.settings.cubotto.sfondo.dalTema === false }),
-    ] },
-  ],
-};
+const PDJ_DENTRO = "Scrivere dentro ai blocchi", pdjDalTema = (P) => P.settings.cubotto.sfondo.dalTema === false;
 const PDJ_BLOCCHI = {
   id: "blocchi", nome: "Blocchi speciali", icona: "blocks", desc: "Callout, linguette, tabelle, card, note a comparsa, timeline, mappe, biblioteca", modulo: "blocchi-speciali",
-  pagine: [PDJ_PAGINA_CALLOUT, PDJ_PAGINA_LINGUETTE, PDJ_PAGINA_TABELLE, PDJ_PAGINA_CARD, PDJ_PAGINA_POPNOTE, PDJ_PAGINA_TIMELINE, PDJ_PAGINA_MAPPA, PDJ_PAGINA_BIBLIOTECA, PDJ_PAGINA_RIQUADRO],
+  linguettaPagine: "Blocchi speciali",
+  pagine: [PDJ_PAGINA_CALLOUT, PDJ_PAGINA_LINGUETTE, PDJ_PAGINA_TABELLE, PDJ_PAGINA_CARD, PDJ_PAGINA_POPNOTE, PDJ_PAGINA_TIMELINE, PDJ_PAGINA_MAPPA, PDJ_PAGINA_BIBLIOTECA],
+  sezioni: [
+    { linguetta: PDJ_DENTRO, titolo: "Il riquadro dove scrivi", modulo: "interfaccia-nutellosa", i: "È la cornice che compare quando clicchi in una cella, in una linguetta o in un callout: quello che scrivi sta lì dentro.", righe: [
+      { t: "esempio", figura: "riquadro", didascalia: "Clicchi in una cella, e lì si apre il riquadro per scrivere." },
+      { k: "cubotto.sfondo.velo", t: "cursore", nome: "Opacità dello sfondo del riquadro dove scrivi", i: "100 = copre quello che sta sotto, 0 = trasparente.", min: 0, max: 100, passo: 5, da: 0 },
+      { k: "cubotto.sfondo.dalTema", t: "si", nome: "Il riquadro dove scrivi ha lo sfondo del tema", rifai: true },
+      pdjColoreTema("cubotto.sfondo.colore", "Colore dello sfondo del riquadro dove scrivi", "#ffffff", "#1e1e1e", { se: pdjDalTema }),
+    ] },
+    { linguetta: PDJ_DENTRO, titolo: "Il bordo del riquadro", modulo: "interfaccia-nutellosa", righe: [
+      pdjColoreApp("cubotto.bordo", "colore", "Colore del bordo del riquadro dove scrivi", (P) => P.applicaAspetto()),
+      { k: "cubotto.bordo.spessore", t: "cursore", nome: "Spessore del bordo del riquadro dove scrivi", min: 0, max: 6, da: 2 },
+      { k: "cubotto.bordo.tipo", ...pdjTessere("bordo"), nome: "Tipo di bordo del riquadro dove scrivi", voci: { ...PDJ_TRATTI, double: "Doppio", none: "Nessuno" }, da: "solid" },
+    ] },
+    { linguetta: PDJ_DENTRO, titolo: "Il codice dei blocchi", righe: [
+      { t: "vai", nome: "Vedere o nascondere il codice dei blocchi", i: "Se, entrando in un blocco col cursore, vuoi vedere il suo codice.", gruppo: "note", pagina: "Nascondi i simboli mentre scrivi", riga: "Nascondi il codice dei blocchi speciali" },
+    ] },
+  ],
 };
 const pdjInPunti = (k, nome, min, max, da, i) => ({ k, t: "cursore", nome, i, min, max, da: () => da, leggi: (P) => parseFloat(pdjLeggi(P.impostazioniEffettive(), k)),
   scrivi: (P, v, scheda) => { pdjScriviMisura(P, k, v + "px"); P.applicaColoriCartelle(); scheda.salvaPresto(P); } });
 const pdjNato = (k) => (P) => pdjLeggi(P.impostazioniDiPartenza(), k);
 const PDJ_ALTO_BASSO = { alto: "In alto", basso: "In basso" }, PDJ_ALTO_CENTRO_BASSO = { alto: "In alto", centro: "Al centro", basso: "In basso" };
-const PDJ_CART_POSTI = [["chiuso", "Tutto chiuso"], ["grande", "Dentro a Ricette"], ["dentro", "Dentro a Dolci"]];
+const PDJ_CART_POSTI = [["chiuso", "Tutto chiuso"], ["grande", "Dentro a una cartella"], ["dentro", "Dentro a una sottocartella"]];
 function pdjDisegnaCartellone(casa, P, scheda) {
   casa.addClass("pdj-cartellone");
+  casa.createDiv({ cls: "pdj-anteprima-nome", text: "Anteprima: il Cartellone com'è con le scelte di questa pagina. Cartelle e note sono inventate." });
   const pagina = casa.closest(".setting-page") || casa.parentElement, righe = new Map(PDJ_CARTELLONE.flatMap((p) => p.sezioni.flatMap((s) => s.righe)).filter((r) => r.mira).map((r) => [r.nome, r.mira]));
   const mostra = (posto) => { casa.dataset.posto = posto; for (const b of scelta.querySelectorAll("button")) b.toggleClass("is-active", b.dataset.valore === posto); };
   const scelta = casa.createDiv({ cls: "pdj-cart-scelta", attr: { role: "group" } });
@@ -49722,12 +48347,13 @@ const PDJ_CART_LINGUETTE = { k: "cartelloni.voci", t: "elenco", fisso: true, nom
   leggiVoci: (S, P) => P.madriInOrdine().map((p) => pdjVoceLinguetta(P, S, p)), titolo: (v) => v.percorso, segno: (casa, v, P) => P.linguetteDEsempio(casa, v.percorso),
   righe: [
     { k: "icona", t: "icona", nome: "Icona" },
-    { k: "nome", t: "testo", nome: "Nome sulla linguetta", i: "Solo quello che si legge nel Cartellone, in tutti gli stili: la cartella non cambia nome. Vuoto: il nome della cartella.", vuota: (v) => v.percorso },
-    { k: "soloIcona", t: "si", nome: "Solo l'icona, senza il nome", i: "Vale negli stili Linguette e Rubrica. In Fisarmonica e in Una cartella alla volta il nome si vede sempre.", stato: (v) => (v.soloIcona && !v.icona ? "Adesso non ha un'icona, e il nome resta." : "") },
-    { k: "colore", t: "colore", nome: "Colore della linguetta", i: "Anche del bordo del pannello e di quello che c'è dentro alla cartella.", segue: true, da: (v, P) => P.coloreAutomatico(v.percorso) },
+    { k: "nome", t: "testo", nome: "Nome sulla linguetta", i: "Cambia quello che leggi nel Cartellone, con qualunque stile: la cartella tiene il suo nome. Se lo lasci vuoto, si legge il nome della cartella.", vuota: (v) => v.percorso },
+    { k: "soloIcona", t: "si", nome: "Solo l'icona, senza il nome", i: "Vale con gli stili «Linguette» e «Rubrica». Con «Fisarmonica» e «Una cartella alla volta» il nome si vede sempre.", stato: (v) => (v.soloIcona && !v.icona ? "Adesso non ha un'icona, e il nome resta." : "") },
+    { k: "colore", t: "colore", nome: "Colore della linguetta", i: "Lo prendono anche il bordo del pannello e quello che c'è dentro alla cartella.", segue: true, da: (v, P) => P.coloreAutomatico(v.percorso) },
     { k: "coloreTesto", t: "colore", nome: "Colore del nome quando la linguetta è aperta", da: "", se: (v, P) => pdjConLaFila(P), stato: (v) => (v.coloreTesto ? "" : "Adesso lo sceglie il plugin, perché si legga bene.") },
   ] };
 const PDJ_CART_PEZZI = { linguette: ".icl-cartelloni, .icl-rub-colonna, .icl-strada", linguetta: ".icl-cartellone", grandi: ".icl-lv2-bottone", sotto: ".icl-cart", nomi: ".icl-cart-titolo", note: ".icl-file", fuori: ".icl-radice-nota", segno: ".icl-nota-cartella" };
+const pdjIconaPannello = (k, nome, da) => ({ k: "icone." + k, t: "icona", nome, da, rifai: true });
 const PDJ_CARTELLONE = [
   { nome: "Esplora file (Cartellone): aspetto", icona: (P) => P.settings.icone?.cartellone || "layout-grid", scheda: "cartellone", desc: "Com'è fatto il pannello con le cartelle e le note: stile, posizione, colori", sezioni: [
     PDJ_CART_ESEMPIO,
@@ -49744,9 +48370,10 @@ const PDJ_CARTELLONE = [
         puntini: { nome: "Su una riga", dice: "Se non ci sta, le prime cartelle diventano tre puntini da toccare." },
         intero: { nome: "Tutta intera", dice: "Si leggono tutti i nomi. Se serve va a capo." } } },
       { k: "cartelloni.lv2Nomi", t: "cursore", nome: "Grandezza di cartelle e note", i: "I nomi, le icone e le righe, tutto insieme.", min: 8, max: 24, da: pdjNato("cartelloni.lv2Nomi"), mira: ["grande", PDJ_CART_PEZZI.grandi + ", " + PDJ_CART_PEZZI.note] },
+      pdjIconaPannello("cartellone", "Icona del Cartellone", "layout-grid"),
     ] },
     { linguetta: "Posizione", titolo: "Posizione", righe: [
-      { k: "disposizione.tutti", t: "scelta", nome: "Posizione di linguette, cartelle e note", i: "Quando le cartelle e le note non riempiono il pannello. Con «Al centro» le linguette vanno in alto.", voci: PDJ_ALTO_CENTRO_BASSO, da: "basso", se: (P) => !pdjSeparati(P) },
+      { k: "disposizione.tutti", t: "scelta", nome: "Posizione di linguette, cartelle e note", i: "Si nota quando cartelle e note non riempiono tutto il pannello. Con «Al centro» le linguette vanno in alto, le sottocartelle e le note in basso.", voci: PDJ_ALTO_CENTRO_BASSO, da: "basso", se: (P) => !pdjSeparati(P) },
       { k: "disposizione.separati", t: "si", nome: "Scegli la posizione di ogni parte", i: "Per esempio le linguette in basso e le cartelle in alto.", rifai: true },
       pdjPosto("linguette", "Posizione delle linguette", PDJ_ALTO_BASSO, ["grande", PDJ_CART_PEZZI.linguette]),
       pdjPosto("lv2", "Posizione delle cartelle grandi", { ...PDJ_ALTO_CENTRO_BASSO, sparse: "Distanziate su tutta l'altezza" }, ["grande", PDJ_CART_PEZZI.grandi], "", "linguette"),
@@ -49757,9 +48384,9 @@ const PDJ_CARTELLONE = [
     { linguetta: "Linguette", titolo: "Tutte insieme", righe: [
       pdjCartColore("linguetta", "Colore del nome nelle linguette chiuse", ["chiuso", PDJ_CART_PEZZI.linguetta], pdjConLaFila),
       { k: "cartelle.tavolozza", t: "colori", nome: "Colori delle linguette, in ordine", i: "Li prendono, uno dopo l'altro, le linguette a cui non hai dato un colore.", da: pdjNato("cartelle.tavolozza"),
-        stato: (P) => (P.madriInOrdine().every((m) => P.vociCartellone(m).colore) ? "Adesso ogni linguetta ha un colore scelto da te: per usare questi, rimettilo com'era qui sopra, in «Una per una»." : "") },
+        stato: (P) => (P.madriInOrdine().every((m) => P.vociCartellone(m).colore) ? "Adesso non si vedono: ogni linguetta ha già un colore scelto da te. Per usarli, rimetti com'era il colore di una linguetta qui sopra, in «Una per una»." : "") },
     ] },
-    { box: "Altri dettagli", linguetta: "Linguette", titolo: "Altri dettagli", righe: [
+    { box: "Regola misure e spazi delle linguette", linguetta: "Linguette", titolo: "Regola misure e spazi delle linguette", righe: [
       { k: "cartelloni.altezza", t: "cursore", nome: "Altezza delle linguette", min: 24, max: 56, da: 40, se: pdjConLaFila, mira: ["grande", PDJ_CART_PEZZI.linguetta] },
       { k: "cartelloni.raggio", t: "cursore", nome: "Angoli delle linguette", min: 0, max: 20, da: 9, se: pdjConLaFila, mira: ["grande", PDJ_CART_PEZZI.linguetta] },
       { k: "cartelloni.spazio", t: "cursore", nome: "Spazio fra una linguetta e l'altra", min: 0, max: 12, da: 3, se: pdjConLaFila, mira: ["grande", PDJ_CART_PEZZI.linguetta] },
@@ -49790,14 +48417,12 @@ const PDJ_CARTELLONE = [
     { linguetta: "Note", titolo: "Il segno delle folder note", i: "La folder note è una nota che ha lo stesso nome della sua cartella. Il segno, sulla cartella, la apre.", righe: [
       { k: "notaCartella.icona", t: "icona", nome: "Icona del segno delle folder note", da: "folder-symlink", rifai: true, mira: ["grande", PDJ_CART_PEZZI.segno] },
       { k: "notaCartella.colore", t: "colore", nome: "Colore del segno delle folder note", da: "#f1c232", mira: ["grande", PDJ_CART_PEZZI.segno] },
-    ] },
-    { box: "Altri dettagli", linguetta: "Note", titolo: "Altri dettagli", righe: [
       { k: "notaCartella.misura", t: "cursore", nome: "Grandezza del segno delle folder note", min: 10, max: 32, da: 18, mira: ["grande", PDJ_CART_PEZZI.segno] },
       { k: "cartelloni.lv2SegnoFondo", t: "cursore", nome: "Opacità del quadratino dietro al segno", i: "Vale su tutte le cartelle. 100 = pieno.", min: 20, max: 100, passo: 5, da: pdjNato("cartelloni.lv2SegnoFondo"), mira: ["grande", PDJ_CART_PEZZI.segno] },
     ] },
     { linguetta: "Sfondo e bordo", titolo: "Sfondo e bordo del pannello", righe: [
       { k: "cartelloni.coloreChiuso", t: "colore", nome: "Colore del pannello con le linguette chiuse", da: "", stato: (P) => (P.settings.cartelloni.coloreChiuso ? "" : "Adesso: nessun colore."), se: pdjConLaFila, mira: ["chiuso", ".icl-elenco"] },
-      { k: "cartelloni.intensitaBordo", t: "cursore", nome: "Opacità del bordo del pannello", i: "Vale con una linguetta aperta: il bordo ha il suo colore.", min: 0, max: 100, da: 32, se: pdjConLaFila, mira: ["grande", ".icl-p-corpo > *"] },
+      { k: "cartelloni.intensitaBordo", t: "cursore", nome: "Opacità del bordo del pannello", i: "Il bordo si vede con una linguetta aperta, e prende il colore di quella.", min: 0, max: 100, da: 32, se: pdjConLaFila, mira: ["grande", ".icl-p-corpo > *"] },
       { k: "cartelloni.nebbiaColore", t: "colore", nome: "Colore dell'ombra in cima e in fondo", i: "Compare dove ci sono altre cartelle o note da scorrere.", da: () => (pdjScuro() ? "#000000" : "#ffffff"), segue: true, mira: ["dentro", ".icl-nebbia.e-accesa"] },
       { k: "cartelloni.nebbiaForza", t: "cursore", nome: "Opacità dell'ombra in cima e in fondo", min: 10, max: 100, passo: 5, da: pdjNato("cartelloni.nebbiaForza"), mira: ["dentro", ".icl-nebbia.e-accesa"] },
     ] },
@@ -49810,9 +48435,9 @@ const PDJ_CARTELLONE = [
     ] },
     { titolo: "Cosa si vede", righe: [
       { k: "disposizione.filePrima", t: "si", nome: "Prima le note, poi le cartelle", i: "L'ordine delle note si sceglie dai tre puntini del Cartellone, in «Ordina le note…», e vale solo per questo dispositivo.", mira: ["dentro", PDJ_CART_PEZZI.note] },
-      { k: "compatibilita.cartelleNascoste", t: "nomi", nome: "Cartelle da non mostrare", i: "Solo quelle in cima al vault: spariscono da qui, ma restano dove sono.", suggerisci: "cartelle", percorso: true },
+      { k: "compatibilita.cartelleNascoste", t: "nomi", nome: "Cartelle da non mostrare", i: "Vale per le cartelle in cima al vault. Non si vedono più nel Cartellone, ma nel vault restano dove sono.", suggerisci: "cartelle", percorso: true },
     ] },
-    { titolo: "Folder note: una nota che ha lo stesso nome della cartella", i: "Se nella cartella Dolci c'è una nota Dolci, sulla cartella compare un segno: toccalo per aprirla.", righe: [
+    { titolo: "Folder note: una nota che ha lo stesso nome della cartella", i: "Se dentro a «Cartella 1» c'è una nota «Cartella 1», sulla cartella compare un segno: toccalo per aprire la nota.", righe: [
       { t: "esempio", figura: "folderNote", didascalia: "Il segno apre la nota che si chiama come la cartella." },
       { t: "vai", nome: "Icona e colore del segno", gruppo: "pannelli", pagina: "Esplora file (Cartellone): aspetto", riga: "Icona del segno delle folder note" },
     ] },
@@ -49820,36 +48445,6 @@ const PDJ_CARTELLONE = [
 ];
 const pdjIconeDate = (P) => Object.keys(P.settings.assegnazioni.icone || {}).length;
 const pdjRecenti = (P) => (P.locale.recenti || []).length;
-const pdjRegoleIcone = (cosa, nome) => {
-  const mia = (r) => [cosa, "tutti"].includes(r.cosa || "tutti");
-  return { modulo: "pannelli-pazzi", k: "assegnazioni.regole." + cosa, t: "elenco", nome, i: PDJ_REGOLE_I, nuovo: "Aggiungi una regola", nessuna: "Nessuna regola.",
-    accesa: "attiva", inTesta: true, inCima: true, titolo: (r) => r.nome || "Regola", nota: pdjRegolaDetta,
-    crea: () => ({ id: "regola-" + Date.now(), nome: "Nuova regola", attiva: false, cosa, tipo: "dentro", percorso: "", livello: 1, oPiu: false, usaColore: true, colore: "#c7c7c7", usaMisura: false, misura: 20 }),
-    leggiVoci: (S) => (S.assegnazioni.regole || []).filter(mia),
-    riponi: (S, mie) => {
-      const tutte = S.assegnazioni.regole || [], posti = tutte.filter(mia).length, prime = mie.slice(0, Math.max(0, mie.length - posti)), altre = mie.slice(prime.length);
-      S.assegnazioni.regole = [...prime, ...tutte.map((r) => (mia(r) ? altre.shift() : r)).filter(Boolean)];
-    },
-    scrivi: (P, _, scheda) => { P._effettive = null; P.aggiornaCartelloni(); scheda.salvaPresto(P); },
-    righe: [
-      { k: "nome", t: "testo", nome: "Nome della regola" },
-      { k: "tipo", t: "scelta", nome: "A cosa si applica", voci: { dentro: "Tutto quello che sta in una cartella", livello: "Le cartelle di un certo livello", tutte: "Tutto" }, da: "dentro" },
-      { k: "percorso", t: "testo", percorso: true, nome: "Quale cartella", vuota: "Progetti/Casa", suggerisci: "cartelle", se: (r) => r.tipo === "dentro" },
-      { k: "livello", t: "cursore", nome: "Quale livello", i: "1 sono le cartelle in cima, 2 quelle dentro di loro, e così via.", min: 1, max: 8, da: 1, se: (r) => r.tipo === "livello" },
-      { k: "oPiu", t: "si", nome: "Anche i livelli più in basso", se: (r) => r.tipo === "livello" },
-      { k: "usaColore", t: "si", nome: "La regola cambia il colore" },
-      { k: "colore", t: "colore", nome: "Colore delle icone", da: "#c7c7c7", se: (r) => r.usaColore },
-      { k: "usaMisura", t: "si", nome: "La regola cambia la grandezza" },
-      { k: "misura", t: "cursore", nome: "Grandezza delle icone", min: 10, max: 40, da: 20, se: (r) => r.usaMisura },
-    ] };
-};
-const pdjRegolaDetta = (r) => createFragment((f) => {
-  f.appendText(({ dentro: r.percorso ? "dentro «" + r.percorso + "»" : "cartella non ancora scelta", livello: "livello " + r.livello + (r.oPiu ? " e oltre" : "") }[r.tipo] || "tutto") + " → ");
-  if (r.usaColore) { f.appendText("colore "); f.createSpan({ cls: "pdj-pallino" }).style.background = r.colore; }
-  const misura = r.usaMisura ? "grandezza " + r.misura : "";
-  f.appendText(r.usaColore ? (misura && ", " + misura) : misura || "non cambia niente");
-});
-const PDJ_REGOLE_I = "Vale la prima regola dell'elenco che va bene. Una regola può dare solo il colore e lasciare la grandezza a una più in basso. L'icona che scegli tu su una cartella o una nota ha sempre la precedenza.";
 PDJ_DI["icone-lucide"] = { applica: [
   [/^testo/, (P) => P.applicaIconeNelTesto()],
   [/^(iconeNelTesto|suggerimenti)$/, () => uxAvviso("Riavvia Obsidian per applicare questa modifica.")],
@@ -49857,27 +48452,21 @@ PDJ_DI["icone-lucide"] = { applica: [
 const PDJ_ICONE = {
   id: "icone", nome: "Icone", icona: "shapes", desc: "Icone di cartelle e note, e dentro al testo", modulo: "icone-lucide",
   sezioni: [
-    { linguetta: "Cartelle e note", titolo: "Le cartelle", modulo: "pannelli-pazzi", righe: [
-      { k: "assegnazioni.aspettoCartelle.colore", t: "colore", nome: "Colore delle icone delle cartelle", i: "Quello di partenza si legge bene coi due temi. Le regole qui sotto hanno la precedenza.", da: () => (pdjScuro() ? "#c7c7c7" : uxColoreHex("var(--text-normal)")), segue: true },
-      { k: "assegnazioni.aspettoCartelle.misura", t: "cursore", nome: "Grandezza delle icone delle cartelle", i: "Le regole qui sotto hanno la precedenza. Più grandi della riga non diventano.", min: 10, max: 40, da: 20 },
-      pdjRegoleIcone("cartelle", "Regole per le icone delle cartelle"),
-    ] },
-    { linguetta: "Cartelle e note", titolo: "Le note", modulo: "pannelli-pazzi", righe: [
-      { k: "assegnazioni.aspettoFile.colore", t: "colore", nome: "Colore delle icone delle note", i: "Di partenza è quello del testo. Le regole qui sotto hanno la precedenza.", da: () => uxColoreHex("var(--text-normal)"), segue: true },
-      { k: "assegnazioni.aspettoFile.misura", t: "cursore", nome: "Grandezza delle icone delle note", i: "Le regole qui sotto hanno la precedenza. Più grandi della riga non diventano.", min: 10, max: 40, da: 18 },
-      pdjRegoleIcone("file", "Regole per le icone delle note"),
+    { linguetta: "Cartelle e note", titolo: "Le icone nel Cartellone", modulo: "pannelli-pazzi", righe: [
+      { t: "stato", nome: "Dare un'icona a una cartella o a una nota", stato: () => "Nel Cartellone: tasto destro sul nome, o tienilo premuto, poi «Icona…». Lì scegli anche il suo colore e la sua grandezza." },
+      { k: "assegnazioni.aspettoCartelle.misura", t: "cursore", nome: "Grandezza delle icone delle cartelle", i: "Vale per le icone a cui non hai dato una grandezza. Un'icona non diventa mai più alta della sua riga.", min: 10, max: 40, da: 20 },
+      { k: "assegnazioni.aspettoFile.misura", t: "cursore", nome: "Grandezza delle icone delle note", i: "Vale per le icone a cui non hai dato una grandezza. Un'icona non diventa mai più alta della sua riga.", min: 10, max: 40, da: 18 },
     ] },
     { linguetta: "Cartelle e note", titolo: "Se usavi Iconize", modulo: "pannelli-pazzi", righe: [
-      { t: "tasto", nome: "Importa le icone da Iconize", i: "Porta qui le icone che avevi nel plugin Iconize; di quelle che non trova prende la più somigliante, e scrive un rapporto. Si può rifare quante volte vuoi.", scritta: "Importa",
+      { t: "tasto", nome: "Importa le icone da Iconize", i: "Porta qui le icone che avevi nel plugin Iconize. Se una non c'è, mette quella che le somiglia di più. Alla fine scrive un rapporto nella cartella del plugin. Puoi rifarlo quante volte vuoi.", scritta: "Importa",
         stato: (P) => (pdjIconeDate(P) ? "Adesso le icone messe a mano sono " + pdjIconeDate(P) + "." : ""), fa: async (P, scheda) => { await P.importaDaIconize(); scheda.update(); } },
     ] },
     { linguetta: "Dentro al testo", titolo: "Dentro al testo", righe: [
-      { k: "iconeNelTesto", t: "si", nome: "Scrivi :nome-icona: per avere un'icona", i: "Col cursore dentro torna il testo, per correggerlo. Vanno bene anche le forme di Iconize (:LiHeart:)." },
-      { k: "suggerimenti", t: "si", nome: "Suggerisci le icone mentre scrivi", i: "Scrivi i due punti e una lettera per l'elenco piccolo; scrivi due volte i due punti (::) per la ricerca grande." },
+      { k: "iconeNelTesto", t: "si", nome: "Scrivi :nome-icona: per avere un'icona", i: "Per esempio, :heart: diventa un cuore. Quando ci porti il cursore torna la scritta, e la puoi correggere. Funzionano anche i nomi di Iconize, come :LiHeart:." },
+      { k: "suggerimenti", t: "si", nome: "Suggerisci le icone mentre scrivi", i: "Scrivi i due punti e una lettera, e compare un piccolo elenco da cui scegliere. Scrivi due volte i due punti (::), e si apre la ricerca grande." },
       { k: "testoGrandezza", t: "cursore", nome: "Grandezza delle icone nel testo", i: "1 = come una lettera.", min: 0.6, max: 2, passo: 0.05, da: 1 },
-      { k: "testoSpessore", t: "cursore", nome: "Spessore delle icone nel testo", i: "Nel grassetto è sempre un po' più spesso.", min: 1, max: 3.5, passo: 0.1, da: 2 },
+      { k: "testoSpessore", t: "cursore", nome: "Spessore delle icone nel testo", i: "Quanto sono spesse le linee di un'icona. Dentro a un testo in grassetto lo sono sempre un po' di più.", min: 1, max: 3.5, passo: 0.1, da: 2 },
       { k: "testoAlzata", t: "cursore", nome: "Posizione in altezza delle icone nel testo", i: "0 = appoggiate alla riga del testo; sotto lo zero scendono, sopra salgono.", min: -0.5, max: 0.3, passo: 0.01, da: -0.15 },
-      { k: "testoColore", t: "colore", nome: "Colore delle icone nel testo", i: "Di partenza, quello del testo intorno.", da: () => uxColoreHex("var(--text-normal)"), segue: true },
     ] },
     { linguetta: "Tutte le icone", titolo: "Tutte le icone", i: "Le icone sono quelle di Obsidian: non c'è niente da scaricare.", righe: [
       { t: "tasto", nome: "Sfoglia le icone e copiane una", i: "Il nome di quella che scegli finisce negli appunti, pronto da incollare nel testo.", scritta: "Apri", fa: (P, scheda, tasto) => P.sfogliaIcone(tasto) },
@@ -49917,49 +48506,57 @@ function pdjDisegnaFormato(casa, P, scheda) {
   }
 }
 const PDJ_CAT_IMMAGINI = "Foto e disegni";
+const PDJ_IN_FILA = "Affiancate", PDJ_SU_FOTO = "Tastino dei comandi", PDJ_CON_PROPOSTA = (P) => P.settings.editing.suggerimento;
 const PDJ_IMMAGINI = {
   id: "immagini", nome: "Immagini", icona: "image", desc: "Foto in fila, didascalie, disegni", modulo: "immagini-grigliate",
   pagine: [
-    { nome: "Immagini nella nota", icona: "images", categoria: PDJ_CAT_IMMAGINI, desc: "Allineamento, quante in una fila, trascinamento, nome", sezioni: [
-      { titolo: "", righe: [
+    { nome: "Immagini nella nota", icona: "images", categoria: PDJ_CAT_IMMAGINI, desc: "Affiancate, allineamento, bordo e ombra, tastino, nome", sezioni: [
+      { linguetta: PDJ_IN_FILA, titolo: "Immagini una accanto all'altra", righe: [
         { t: "esempio", figura: "griglia", didascalia: "Le immagini scritte una sotto l'altra, senza righe vuote in mezzo, si mettono in fila." },
-        { k: "griglia.allineamento", ...pdjTessere("lato"), nome: "Allineamento delle immagini", i: "Vale per la fila e per l'immagine da sola. Quello che scegli su una singola immagine ha la precedenza.", voci: PDJ_LATI_TESTO, da: "centro" },
-        { k: "editing.allinea", t: "si", nome: "Anche l'immagine da sola segue l'allineamento", i: "Mentre scrivi. Spento, resta a sinistra come in Obsidian." },
         { k: "griglia.colonne", t: "cursore", nome: "Quante immagini al massimo in una fila", min: 1, max: 8, da: 4 },
         { k: "editing.griglia", t: "si", nome: "Mostra le immagini in fila anche mentre scrivi", i: "Col cursore dentro tornano le righe normali, un'immagine per riga." },
-        { k: "editing.trascina", t: "si", nome: "Sposta le immagini trascinandole col mouse", i: "Fra due righe compare una riga colorata: l'immagine va lì. Sopra a un'altra immagine, si mettono in fila." },
-        { k: "editing.tastino", t: "si", nome: "Mostra il tastino dei comandi sulle immagini", i: "In alto a destra. Spento, restano il tasto destro e, sul telefono, tenere premuto." },
+        { k: "editing.trascina", t: "si", nome: "Sposta le immagini trascinandole col mouse", i: "Portala fra due righe di testo: una linea colorata ti dice dove andrà. Portala sopra a un'altra immagine, e si mettono in fila." },
       ] },
-      { titolo: "Nome delle immagini incollate", righe: [
-        { t: "esempio", figura: "nomiImmagini", didascalia: "Un'immagine incollata nella nota «Ricette»." },
-        { k: "rinomina.accesa", t: "si", nome: "Rinomina le immagini che incolli", i: "Prendono il nome della nota e un numero: «Ricette-1.jpg», «Ricette-2.jpg»…" },
-      ] },
-      { box: "Altri dettagli", titolo: "Altri dettagli", righe: [
-        { k: "griglia.verticale", ...pdjTessere("altezza"), nome: "Immagini di altezze diverse nella stessa fila", voci: { alto: "Allineate in alto", centro: "Allineate al centro", basso: "Allineate in basso" }, da: "alto" },
-        { k: "griglia.minimo", t: "cursore", nome: "Larghezza minima di un'immagine in fila", i: "Quelle che non ci stanno vanno a capo.", min: 60, max: 800, passo: 10, da: 200 },
+      pdjChiuso(PDJ_IN_FILA, "Regola spazi e larghezza delle immagini affiancate", [
         { k: "griglia.distanza", t: "cursore", nome: "Distanza fra le immagini", min: 0, max: 60, da: 8 },
+        { k: "griglia.minimo", t: "cursore", nome: "Larghezza minima di un'immagine in fila", i: "Se non c'è spazio le immagini non si stringono più di così: quelle che non ci stanno vanno a capo.", min: 60, max: 800, passo: 10, da: 200 },
+      ]),
+      { linguetta: "Allineamento", titolo: "A sinistra, al centro o a destra della nota", righe: [
+        { k: "griglia.allineamento", ...pdjTessere("lato"), nome: "Allineamento delle immagini", i: "Vale per le immagini in fila e per quelle da sole. Se per un'immagine ne hai scelto uno suo, ha la precedenza quello.", voci: PDJ_LATI_TESTO, da: "centro" },
+        { k: "editing.allinea", t: "si", nome: "Anche l'immagine da sola segue l'allineamento", i: "Conta solo mentre scrivi: quando leggi lo segue sempre. Spento, mentre scrivi resta a sinistra come in Obsidian." },
+        { k: "griglia.verticale", ...pdjTessere("altezza"), nome: "Immagini di altezze diverse nella stessa fila", voci: { alto: "Allineate in alto", centro: "Allineate al centro", basso: "Allineate in basso" }, da: "alto" },
+      ] },
+      { linguetta: "Bordo e ombra", titolo: "Angoli, bordo e ombra", i: "Di tutte le immagini: affiancate e da sole.", righe: [
         { k: "griglia.angoli", t: "cursore", nome: "Angoli delle immagini", min: 0, max: 40, da: 4 },
         { k: "griglia.bordo.spessore", t: "cursore", nome: "Spessore del bordo delle immagini", min: 0, max: 10, passo: 0.5, da: 0 },
         pdjColoreTema("griglia.bordo.colore", "Colore del bordo delle immagini", "#c8c8c8", "#555555", { se: pdjBordata("griglia") }),
-        { k: "griglia.ombra.accesa", t: "si", nome: "Ombra sotto alle immagini" },
+        { k: "griglia.ombra.accesa", t: "si", nome: "Ombra sotto alle immagini", rifai: true },
         { k: "griglia.ombra.opacita", t: "cursore", nome: "Quanto è scura l'ombra delle immagini", min: 0, max: 100, da: 25, se: (P) => P.settings.griglia.ombra.accesa },
-        { k: "editing.tastinoOpacita", t: "cursore", nome: "Opacità del tastino sulle immagini", i: "Senza il mouse sopra.", min: 10, max: 100, passo: 5, da: 45, se: pdjColTastino },
+      ] },
+      { linguetta: PDJ_SU_FOTO, titolo: "Il tastino dei comandi", righe: [
+        { k: "editing.tastino", t: "si", nome: "Mostra il tastino dei comandi sulle immagini", i: "Sta in alto a destra e apre i comandi dell'immagine. Spento, li trovi col tasto destro o, sul telefono, tenendo premuta l'immagine.", rifai: true },
         { k: "editing.tastinoMisura", t: "cursore", nome: "Grandezza del tastino sulle immagini", min: 16, max: 48, da: 24, se: pdjColTastino },
         { k: "editing.tastinoAngoli", t: "cursore", nome: "Angoli del tastino sulle immagini", min: 0, max: 24, da: 6, se: pdjColTastino },
+        { k: "editing.tastinoOpacita", t: "cursore", nome: "Opacità del tastino sulle immagini", i: "Quando non ci stai sopra col mouse: col mouse sopra è sempre pieno.", min: 10, max: 100, passo: 5, da: 45, se: pdjColTastino },
+      ] },
+      { linguetta: "Nome del file", titolo: "Nome delle immagini incollate", righe: [
+        { t: "esempio", figura: "nomiImmagini", didascalia: "Un'immagine incollata nella nota «Titolo»." },
+        { k: "rinomina.accesa", t: "si", nome: "Rinomina le immagini che incolli", i: "Prendono il nome della nota e un numero: «Titolo-1.jpg», «Titolo-2.jpg»…" },
       ] },
     ] },
     { nome: "Didascalie", icona: "captions", categoria: PDJ_CAT_IMMAGINI, desc: "Il testo sotto a un'immagine", sezioni: [
-      { titolo: "", righe: [
+      { linguetta: "Scritta", titolo: "La scritta", righe: [
         { t: "esempio", figura: "didascalia", didascalia: "La didascalia è il testo dopo la barra: ![[foto.png|Il testo]]." },
-        { k: "editing.suggerimento", t: "si", nome: "Proponi «Aggiungi didascalia…» passando col mouse", i: "Solo sul computer, sotto alle immagini senza didascalia. La didascalia è il testo dopo la barra nel link: ![[foto.png|La didascalia]]." },
         pdjColoreTema("didascalia.colore", "Colore della didascalia", "#555555", "#b0b0b0"),
         { k: "didascalia.corpo", t: "cursore", nome: "Grandezza della didascalia", i: "Rispetto al testo della nota: 1 = uguale.", min: 0.5, max: 1.6, passo: 0.05, da: 0.85 },
         { k: "didascalia.formato", t: "suo", nome: "Formattazione della didascalia", i: "Un tasto acceso vale per tutte le didascalie: grassetto, corsivo, tutto maiuscolo.", cerca: ["grassetto", "corsivo", "maiuscolo"], disegna: pdjDisegnaFormato },
         { k: "didascalia.allineamento", ...pdjTessere("scritta"), nome: "Allineamento della didascalia", voci: PDJ_LATI_TESTO, da: "centro" },
         { k: "didascalia.margine", t: "cursore", nome: "Distanza della didascalia dall'immagine", min: 0, max: 40, da: 4 },
+        { k: "didascalia.spaziatura", t: "cursore", nome: "Spazio fra le lettere della didascalia", i: "0 = normale; sotto lo zero si avvicinano.", min: -5, max: 30, da: 0 },
+        { k: "didascalia.opacita", t: "cursore", nome: "Opacità della didascalia", min: 0, max: 100, da: 100 },
       ] },
-      { box: "Sfondo e bordo", titolo: "Sfondo e bordo", righe: [
-        { k: "didascalia.sfondo.acceso", t: "si", nome: "Sfondo dietro alla didascalia" },
+      { linguetta: "Sfondo e bordo", titolo: "Sfondo e bordo", righe: [
+        { k: "didascalia.sfondo.acceso", t: "si", nome: "Sfondo dietro alla didascalia", rifai: true },
         pdjColoreTema("didascalia.sfondo.colore", "Colore dello sfondo della didascalia", "#eeeeee", "#2a2a2a", { se: pdjColorata }),
         { k: "didascalia.sfondo.opacita", t: "cursore", nome: "Opacità dello sfondo della didascalia", min: 0, max: 100, da: 100, se: pdjColorata },
         { k: "didascalia.spazio", t: "cursore", nome: "Spazio attorno al testo della didascalia", min: 0, max: 20, da: 2 },
@@ -49967,33 +48564,30 @@ const PDJ_IMMAGINI = {
         { k: "didascalia.bordo.spessore", t: "cursore", nome: "Spessore del bordo della didascalia", min: 0, max: 6, passo: 0.5, da: 0 },
         pdjColoreTema("didascalia.bordo.colore", "Colore del bordo della didascalia", "#c8c8c8", "#555555", { se: pdjBordata("didascalia") }),
       ] },
-      { box: "Altri dettagli", titolo: "Altri dettagli", righe: [
-        { k: "didascalia.spaziatura", t: "cursore", nome: "Spazio fra le lettere della didascalia", i: "0 = normale; sotto lo zero si avvicinano.", min: -5, max: 30, da: 0 },
-        { k: "didascalia.opacita", t: "cursore", nome: "Opacità della didascalia", min: 0, max: 100, da: 100 },
-        pdjColoreNato("suggerimento", "Sfondo di «Aggiungi didascalia…»", (P) => P.settings.editing.suggerimento),
+      { linguetta: "Aggiungerne una", titolo: "Aggiungere una didascalia", righe: [
+        { k: "editing.suggerimento", t: "si", nome: "Proponi «Aggiungi didascalia…» passando col mouse", i: "Solo sul computer, sotto alle immagini senza didascalia. La didascalia è il testo dopo la barra nel link: ![[foto.png|La didascalia]].", rifai: true },
+        pdjColoreNato("suggerimento", "Sfondo di «Aggiungi didascalia…»", PDJ_CON_PROPOSTA),
       ] },
     ] },
     { nome: "A tutto schermo e disegni", icona: "maximize", categoria: PDJ_CAT_IMMAGINI, desc: "L'immagine aperta con un clic, e i disegni che ci fai sopra", sezioni: [
       { titolo: "A tutto schermo", righe: [
-        { k: "visore.acceso", t: "si", nome: "Un clic apre l'immagine a tutto schermo", i: "Lì puoi ingrandirla, ruotarla, passare alle altre immagini della nota e disegnarci sopra. Spento, si apre come fa Obsidian." },
+        { k: "visore.acceso", t: "si", nome: "Un clic apre l'immagine a tutto schermo", i: "Lì puoi ingrandirla, ruotarla, passare alle altre immagini della nota e disegnarci sopra. Spento, si apre come fa Obsidian.", rifai: true },
+        { k: "visore.barraAlta", t: "cursore", nome: "Altezza della barra in alto a tutto schermo", i: "Cambia l'altezza dei tasti: icone e scritte crescono con loro.", min: 20, max: 64, da: 32, se: pdjColVisore },
+        { k: "visore.barraBassa", t: "cursore", nome: "Altezza della barra in basso a tutto schermo", i: "Cambia l'altezza dei tasti: icone e scritte crescono con loro.", min: 20, max: 64, da: 34, se: pdjColVisore },
       ] },
       { titolo: "Disegnare sulle immagini", righe: [
         { t: "esempio", figura: "disegno", didascalia: "Disegni sopra all'immagine; l'immagine non cambia, il disegno è un file a parte." },
         { k: "annotazioni.cartella", t: "cartella", nome: "Cartella dove si salvano i disegni", i: "Ogni disegno è un file a parte: l'immagine non cambia mai. Se l'immagine si sposta, i suoi disegni la seguono.", da: "Annotazioni immagini" },
-        { k: "annotazioni.dita", t: "si", nome: "Disegna anche col dito", i: "Spento, col dito si sposta e si ingrandisce, e si disegna col pennino o col mouse: la mano appoggiata non lascia segni." },
+        { k: "annotazioni.dita", t: "si", nome: "Disegna anche col dito", i: "Spento, col dito sposti e ingrandisci il foglio, e disegni solo col pennino o col mouse: così la mano appoggiata non lascia segni." },
         { k: "annotazioni.pressione", t: "si", nome: "Il tratto segue la pressione del pennino", i: "Più premi, più il tratto è spesso." },
-      ] },
-      { box: "Altri dettagli", titolo: "Altri dettagli", righe: [
-        { k: "visore.barraAlta", t: "cursore", nome: "Altezza della barra in alto a tutto schermo", i: "Quanto sono alti i tasti; le icone e le scritte seguono.", min: 20, max: 64, da: 32, se: pdjColVisore },
-        { k: "visore.barraBassa", t: "cursore", nome: "Altezza della barra in basso a tutto schermo", i: "Quanto sono alti i tasti; le icone e le scritte seguono.", min: 20, max: 64, da: 34, se: pdjColVisore },
-        { k: "annotazioni.tetto", t: "cursore", nome: "Avvisa se un disegno ha troppi tratti", i: "Il numero di tratti da cui parte l'avviso: un disegno che ne ha tantissimi si apre lentamente. Compare una volta e non blocca niente.", min: 100, max: 5000, passo: 100, da: 1500 },
-        pdjColoreNato("angolo", "Il segno negli angoli della finestra del disegno"),
+        { k: "annotazioni.tetto", t: "cursore", nome: "Quanti tratti può avere un disegno prima dell'avviso", i: "Un disegno con tantissimi tratti si apre lentamente. Quando ne ha più di così compare un avviso, una volta sola: puoi continuare a disegnare.", min: 100, max: 5000, passo: 100, da: 1500 },
+        pdjColoreNato("angolo", "Angolo per allargare la finestra del disegno"),
       ] },
     ] },
   ],
 };
 const pdjColoreModo = (modo, nome, i, light, dark) => pdjColoreTema("coloriModo." + modo, "Colore in " + nome, light, dark, { i, prova: (P, colore) => P.coloreDelModo.prova(modo, colore) });
-const pdjColoreSync = (stato, nome, light, dark) => pdjColoreTema("coloriSync." + stato, "Colore " + nome, light, dark, { se: (P) => P.settings.coloriSync.acceso });
+const pdjColoreSync = (stato, nome, light, dark) => pdjColoreTema("coloriSync." + stato, "Colore dei puntini " + nome, light, dark, { se: (P) => P.settings.coloriSync.acceso });
 const pdjPezzoColorato = (pezzo, nome, i, se) => ({ k: "coloriModo.pezzi." + pezzo, t: "si", nome, i, se });
 const PDJ_NON_TELEFONO = () => !PDJ_OBSIDIAN.Platform.isPhone, PDJ_SUL_PC = () => !PDJ_OBSIDIAN.Platform.isMobile;
 const PDJ_COLORI_SEZIONI = [
@@ -50003,7 +48597,7 @@ const PDJ_COLORI_SEZIONI = [
     pdjColoreModo("codice", "sorgente", "Dove scrivi vedendo tutti i simboli del testo.", "#c98a2e", "#9a6a24"),
     { k: "coloriModo.forza", t: "cursore", nome: "Opacità del colore delle barre", i: "0 = niente colore, 100 = il colore com'è.", min: 0, max: 100, passo: 5, da: 35 },
   ] },
-  { modulo: "funzioni-mistiche", box: "Altri dettagli", dice: "Qui scegli quali barre si colorano.", titolo: "Altri dettagli", righe: [
+  { modulo: "funzioni-mistiche", box: "Scegli quali barre si colorano", titolo: "Quali barre si colorano", righe: [
     pdjPezzoColorato("cima", "Barra in cima alla nota colorata", "Quella col nome della nota e i tastini."),
     pdjPezzoColorato("schede", "Fila delle schede colorata", "Dove stanno le note aperte.", PDJ_NON_TELEFONO),
     pdjPezzoColorato("linguetta", "Scheda aperta colorata", "La scheda che stai guardando.", PDJ_NON_TELEFONO),
@@ -50011,7 +48605,7 @@ const PDJ_COLORI_SEZIONI = [
     pdjPezzoColorato("stato", "Barra di stato colorata", "Le scritte piccole in basso a destra.", PDJ_SUL_PC),
     pdjPezzoColorato("sfondo", "Sfondo della nota colorato"),
     pdjPezzoColorato("pannelli", "Pannelli laterali colorati", undefined, PDJ_NON_TELEFONO),
-    pdjPezzoColorato("bordo", "Bordo attorno alla nota colorato", "Con due note affiancate, attorno all'ultima che hai toccato."),
+    pdjPezzoColorato("bordo", "Bordo attorno alla nota colorato", "Se hai due note affiancate, si colora quella che hai toccato per ultima."),
     pdjPezzoColorato("finestra", "Contorno della finestra colorato", "Attorno a tutto Obsidian.", PDJ_SUL_PC),
     { k: "coloriModo.usa.lettura", t: "si", nome: "Colora le barre in lettura", i: "Spento, in lettura le barre restano come sono." },
     { k: "coloriModo.usa.scrittura", t: "si", nome: "Colora le barre in scrittura" },
@@ -50027,7 +48621,7 @@ const PDJ_COLORI_SEZIONI = [
   ] },
 ];
 function pdjZonaColori(casa, { app }) {
-  const scheda = app.plugins.plugins[PDJ_ID].scheda, corpo = casa.createDiv({ cls: "uxl-corpo" }), dice = (dove, id, testo) => uxlTesto(dove, { id, testo, muto: true, spiega: false });
+  const scheda = app.plugins.plugins[PDJ_ID].scheda, corpo = casa.createDiv({ cls: "uxl-corpo" });
   const riga = (box, r, s, P, rifai) => {
     const k = scheda.vera(r), id = r.k.replace(/[^a-z]+/gi, "-"), vale = pdjLeggi(P.settings, k), metti = (v) => { pdjMetti(pdjDi(s.modulo), P, k, v, scheda); if (r.t === "si") rifai(); }, el = uxlRiga(box, { id, testo: r.nome, aiuto: r.i });
     if (r.t === "si") uxlInterruttore(el, { id: id + "-si", acceso: vale, aiuto: r.nome, su: metti });
@@ -50048,8 +48642,7 @@ function pdjZonaColori(casa, { app }) {
     const apri = () => { posto.empty(); righe(uxlBox(posto, { id: "colori-" + n, titolo: s.titolo + (s.righe.some(pdjPerTema) ? " · tema " + (pdjScuro() ? "scuro" : "chiaro") : "") }), s, P); };
     if (!s.box) { apri(); continue; }
     const box = uxlBox(posto, { id: "altri" });
-    uxlRigaCheApre(box, { id: "altri-dettagli", testo: s.box, su: apri });
-    dice(box, "altri-quali", s.dice);
+    uxlRigaCheApre(box, { id: "altri-quali", testo: s.box, su: apri });
   }
 }
 const PDJ_COLORI_MODO = { sezioni: PDJ_COLORI_SEZIONI, zona: pdjZonaColori };
@@ -50058,26 +48651,26 @@ const PDJ_NUT = "interfaccia-nutellosa";
 const pdjTasti = (nome, cerca, ...posti) => ({ k: "iconeBarre." + posti[0], t: "editore", nome, senzaNome: true, cerca: ["commander", "icona", "comando", "nascondi", ...cerca], disegna: (casa, P) => P.iconeBarre.editore(casa, posti) });
 function pdjPaginaBarre() {
   const diAndroid = (...chiavi) => chiavi.map((k) => PDJ_TELEFONO.barre.find((r) => r.k === k));
-  const DI_LATO = "Di lato", IN_CIMA = "In cima alla nota", IN_BASSO = "In basso", altri = (linguetta, ...chiavi) => ({ box: "Altri dettagli", linguetta, titolo: "Altri dettagli", modulo: "android-tools", righe: diAndroid(...chiavi) });
+  const DI_LATO = "Di lato", IN_CIMA = "In cima alla nota", IN_BASSO = "In basso", misure = (linguetta, nome, ...chiavi) => pdjChiuso(linguetta, nome, diAndroid(...chiavi), { modulo: "android-tools" });
   return { nome: PDJ_PAGINA_BARRE, scheda: "barre", icona: "panel-top", desc: "Quali tasti hanno, cosa si vede, quanto sono grandi", modulo: PDJ_NUT, sezioni: [
     { sopra: true, righe: [{ t: "esempio", figura: "barre", didascalia: "Il primo telefono ha la nota aperta, il secondo il pannello di sinistra." }] },
     { linguetta: DI_LATO, titolo: DI_LATO, i: "Trascina un tasto per cambiare l'ordine. Per spostarlo in un'altra barra toccalo e scegli «Mettilo in…». Puoi farlo anche dalla barra stessa: tasto destro su un tasto, o tienilo premuto.", righe: [
       pdjTasti("I tasti della barra laterale", ["ribbon"], "laterale"),
     ] },
     { linguetta: DI_LATO, titolo: "La barra laterale sul telefono", i: "La colonna dei tasti di Obsidian, a sinistra del pannello di sinistra. Tieni premuto un tasto e trascinalo per spostarlo; tienilo premuto senza muoverti, o tieni premuto un punto vuoto, per modificare la barra.", modulo: "android-tools",
-      righe: diAndroid("ribbonTelefono.acceso", "ribbonTelefono.partenza") },
-    altri(DI_LATO, "ribbonTelefono.allarga", "ribbonTelefono.largo", "ribbonTelefono.tasto", "ribbonTelefono.icona", "ribbonTelefono.spazio", "ribbonTelefono.sfondo"),
+      righe: diAndroid("ribbonTelefono.acceso", "ribbonTelefono.partenza", "ribbonTelefono.allarga", "ribbonTelefono.sfondo") },
+    misure(DI_LATO, "Regola le misure della barra laterale", "ribbonTelefono.largo", "ribbonTelefono.tasto", "ribbonTelefono.icona", "ribbonTelefono.spazio"),
     { linguetta: IN_CIMA, titolo: IN_CIMA, i: "Trascina un tasto per cambiare l'ordine. Per spostarlo in un'altra barra toccalo e scegli «Mettilo in…». Puoi farlo anche dalla barra stessa: tasto destro, o tienila premuta.", righe: [
       pdjTasti("I tasti in cima alla nota", ["tre puntini"], "nota"),
     ] },
     { ...PDJ_COLORI_SEZIONI[2], linguetta: IN_CIMA },
     { linguetta: IN_CIMA, titolo: "La barra in alto sul telefono", modulo: "android-tools", righe: diAndroid("ribbonTelefono.avantiIndietro", "ribbonTelefono.barraAlta") },
-    altri(IN_CIMA, "ribbonTelefono.barraTasto", "ribbonTelefono.barraIcona"),
+    misure(IN_CIMA, "Regola le misure della barra in alto", "ribbonTelefono.barraTasto", "ribbonTelefono.barraIcona"),
     { linguetta: IN_BASSO, titolo: "La barra di stato sul computer", i: "Le scritte piccole in basso a destra. Spegni l'interruttore di una voce per nasconderla.", righe: [
       pdjTasti("I tasti e le voci della barra di stato", ["parole", "sincronizzazione"], "stato"),
     ] },
     { linguetta: IN_BASSO, titolo: "La barra in basso sul telefono e sul tablet", modulo: "android-tools", righe: [...diAndroid("pulsantiMobili.barraNascosta"),
-      { k: "barraDiAndroid", t: "si", nome: "Togli la barra disegnata da Android", i: "Da Obsidian 1.16 la barra in basso (schede, ricerca e «+») la disegna Android, e copre i pulsanti rapidi. Spento, torna.", da: () => false, soloMobile: true,
+      { k: "barraDiAndroid", t: "si", nome: "Nascondi la barra disegnata da Android", i: "Da Obsidian 1.16 la barra in basso, con le schede, la ricerca e il «+», la disegna Android, e copre i pulsanti rapidi. Acceso, al suo posto c'è quella di Obsidian; spento, torna quella di Android.", da: () => false, soloMobile: true,
         leggi: (P) => P.app.vault.getConfig("mobileNativeInterface") === false, scrivi: (P, si) => P.app.vault.setConfig("mobileNativeInterface", !si) },
     ] },
   ] };
@@ -50103,10 +48696,10 @@ const PDJ_VOLANTE = { titolo: "La finestra di Hover Editor", modulo: PDJ_NUT, se
 const pdjPaginaImpilate = () => ({
   nome: "Schede impilate", icona: "layers", desc: "Le note una accanto all'altra, col titolo in verticale", modulo: PDJ_NUT, sezioni: [
     { righe: pdjRigheFoglio("impilate", "Scegli tu l'aspetto delle schede impilate", "Spento, sono come le fa Obsidian. Le schede si impilano dalla freccetta in alto, accanto a loro: «Impila schede».", [
-      { voce: "nota", t: "cursore", nome: "Larghezza di ogni nota", i: "50 = ne vedi due, 100 = una sola.", min: 20, max: 100, da: 50 },
+      { voce: "nota", t: "cursore", nome: "Larghezza di ogni nota", i: "In percentuale dello spazio: 50 = ne vedi due, 100 = una sola.", min: 20, max: 100, da: 50 },
       { voce: "linguetta", t: "cursore", nome: "Larghezza delle schede chiuse", min: 16, max: 60, da: 24 },
       { voce: "scritta", t: "cursore", nome: "Grandezza della scritta sulle schede impilate", i: "100 = come il resto di Obsidian.", min: 50, max: 150, da: 78 },
-      { voce: "senzaX", t: "si", nome: "Nascondi la ✕ sulle schede impilate", i: "Va via anche la puntina delle schede fissate." },
+      { voce: "senzaX", t: "si", nome: "Nascondi la ✕ sulle schede impilate", i: "Sparisce anche la puntina delle schede fissate." },
       { voce: "senzaIcona", t: "si", nome: "Nascondi l'icona sulle schede impilate" },
       { voce: "fissate", t: "si", nome: "Colora le schede fissate", rifai: true },
       { voce: "fondo", t: "colore", nome: "Colore delle schede fissate", da: { light: "#7e6df2", dark: "#b9a7ff" }, se: (P) => P.settings.impilate.fissate },
@@ -50159,10 +48752,11 @@ const PDJ_PAGINA_BLOCCO = {
       { k: "blocco.inEditing", t: "si", nome: "Mostra il riquadro anche mentre scrivi", i: "Spento, il riquadro c'è solo in lettura; i colori dei titoli restano." },
       { k: "blocco.sfondo.opacita", t: "cursore", nome: "Riquadro degli H1: opacità dello sfondo", min: 0, max: 100, da: 6 },
       { k: "blocco.coperchio.acceso", t: "si", nome: "Il titolo H1 prende il colore del riquadro", i: "Lo sfondo del titolo diventa del colore del riquadro, come un coperchio. Spento, il titolo tiene il suo.", rifai: true },
-      pdjColoreTema("blocco.colore", "Colore normale del riquadro", "#d8dde5", "#b0b0b0", { i: "Vale quando l'H1 non ha un colore scritto a mano e il suo nome non è fra quelli di «Colori secondo il nome»." }),
-      { k: "blocco.eredita", t: "si", nome: "I titoli da H2 a H6 prendono il colore del loro H1", i: "I titoli che stanno dentro al riquadro si colorano come lui. Un colore scritto a mano in un titolo ha sempre la precedenza." },
+      { k: "blocco.coperchio.opacita", t: "cursore", nome: "Opacità del colore dietro al titolo H1", min: 0, max: 100, da: 100, se: (P) => P.settings.blocco.coperchio.acceso },
+      pdjColoreTema("blocco.colore", "Colore normale del riquadro", "#d8dde5", "#b0b0b0", { i: "Lo prende il riquadro quando il suo H1 non ha un colore scelto a mano, e il nome non è fra quelli di «Colori secondo il nome»." }),
+      { k: "blocco.eredita", t: "si", nome: "I titoli da H2 a H6 prendono il colore del loro H1", i: "I titoli che stanno dentro al riquadro si colorano come lui. Un colore scelto a mano per un titolo ha sempre la precedenza." },
     ] },
-    { linguetta: "Colori secondo il nome", titolo: "Un colore per ogni nome", i: "Per esempio: ogni H1 che si chiama «Terapia» ha il riquadro verde, in tutte le note.", righe: [
+    { linguetta: "Colori secondo il nome", titolo: "Un colore per ogni nome", i: "Per esempio: ogni H1 che si chiama «Titolo A» ha il riquadro verde, in tutte le note.", righe: [
       { t: "esempio", figura: "coloriPerNome", didascalia: "Due H1: il colore del riquadro lo decide il loro nome." },
       { k: "blocco.regole", t: "elenco", nome: "Colore dei riquadri in base al nome", i: "Se vanno bene più nomi, vale il primo dell'elenco.", nuovo: "Aggiungi un nome", nessuna: "Nessun nome.", gesti: "Questo nome", segno: (casa, v) => pdjSegnoColore(casa, v.colore[pdjTema()]), titolo: (v) => v.nome, nota: (v) => (v.acceso === false ? "Spento." : ""),
         crea: () => ({ id: "regola-" + Date.now().toString(36), nome: "", modo: "uguale", acceso: true, colore: { light: "#9289a2", dark: "#9289a2" }, testo: { light: "#000000", dark: "#000000" }, coloraTesto: false }), righe: [
@@ -50175,15 +48769,16 @@ const PDJ_PAGINA_BLOCCO = {
         ] },
       { k: "blocco.maiuscole", t: "si", nome: "Distingui maiuscole e minuscole nei nomi" },
     ] },
-    { box: "Altri dettagli", linguetta: "Il riquadro", titolo: "Altri dettagli", righe: [
+    { box: "Regola bordo, angoli e spazi del riquadro", linguetta: "Il riquadro", titolo: "Regola bordo, angoli e spazi del riquadro", righe: [
       { k: "blocco.bordo.opacita", t: "cursore", nome: "Opacità del bordo del riquadro", min: 0, max: 100, da: 72 },
       { k: "blocco.bordo.spessore", t: "cursore", nome: "Riquadro degli H1: spessore del bordo", min: 0, max: 10, passo: 0.5, da: 2 },
       { k: "blocco.angoli", t: "cursore", nome: "Angoli del riquadro", min: 0, max: 40, da: 10 },
-      { k: "blocco.sporgenza", t: "cursore", nome: "Quanto sporge il riquadro ai lati del testo", i: "Se è più del margine della pagina, il riquadro esce dal bordo.", min: 0, max: 60, da: 20 },
+      { k: "blocco.sporgenza", t: "cursore", nome: "Quanto sporge il riquadro ai lati del testo", i: "Se il numero è più grande del margine ai lati della nota, il riquadro finisce oltre il bordo.", min: 0, max: 60, da: 20 },
       { k: "blocco.spazioSotto", t: "cursore", nome: "Spazio in fondo al riquadro", min: 0, max: 60, da: 18 },
       { k: "blocco.distanza", t: "cursore", nome: "Distanza fra un riquadro e l'altro", min: 0, max: 60, da: 10 },
-      { k: "blocco.coperchio.opacita", t: "cursore", nome: "Opacità del colore dietro al titolo H1", min: 0, max: 100, da: 100, se: (P) => P.settings.blocco.coperchio.acceso },
-      { k: "blocco.puntini.quanto", t: "cursore", nome: "Riquadro chiuso: quanto si colorano i puntini", i: "I puntini che si vedono quando la sezione è chiusa. 100 = il colore del riquadro, 0 = quello della scritta.", min: 0, max: 100, da: 75 },
+    ] },
+    { box: "Regola i puntini del riquadro chiuso", linguetta: "Il riquadro", titolo: "Regola i puntini del riquadro chiuso", righe: [
+      { k: "blocco.puntini.quanto", t: "cursore", nome: "Riquadro chiuso: quanto si colorano i puntini", i: "Sono i puntini che compaiono nel riquadro quando chiudi la sezione. 100 = il colore del riquadro, 0 = quello della scritta.", min: 0, max: 100, da: 75 },
       pdjLuceSat("blocco.puntini.luce", "blocco.puntini.sat", "Riquadro chiuso: puntini, luce e saturazione"),
     ] },
   ],
@@ -50224,7 +48819,7 @@ const PDJ_DUE_VISTE = { editing: "Mentre scrivi", lettura: "Mentre leggi" };
 const pdjDueViste = (k, nome, i, altro) => ({ ...pdjT("misure.editing." + k, "cursore", nome, { i }), due: true, coppia: Object.entries(PDJ_DUE_VISTE).map(([vista, sigla]) => ({ ...pdjT("misure." + vista + "." + k), t: "cursore", sigla, ...(altro.parte ? altro.parte(vista) : altro) })) });
 const pdjLargoTitolo = (vista) => (P, scheda) => pdjLeggi(P.impostazioniEffettive(), "livelli." + pdjTitolo(scheda) + ".misure." + vista + ".larghezza");
 const pdjNumeroTitolo = (vista) => (P, scheda) => Number(P.partenzaTitolo(pdjTitolo(scheda)).misure[vista].larghezza) || 100;
-const PDJ_EM_TITOLO = "1 = la grandezza del testo del titolo.";
+const PDJ_EM_TITOLO = "1 = quanto è grande la scritta del titolo.";
 const PDJ_SPAZI_TITOLO = [
   ...Object.entries(PDJ_DUE_VISTE).map(([vista, quando]) => { const k = "misure." + vista + ".larghezza", largo = pdjLargoTitolo(vista);
     return pdjT(k + "+auto", "si", quando + ": il titolo è largo solo quanto la sua scritta", { da: undefined, rifai: true, misura: k, detto: (v) => (v === "auto" ? "acceso" : "spento"), leggi: (P, scheda) => largo(P, scheda) === "auto",
@@ -50234,10 +48829,10 @@ const PDJ_SPAZI_TITOLO = [
     se: (P, scheda) => Object.keys(PDJ_DUE_VISTE).some((vista) => pdjLargoTitolo(vista)(P, scheda) !== "auto") },
   pdjDueViste("spazioV", "Spazio in alto e in basso, dentro al titolo", PDJ_EM_TITOLO, { min: 0, max: 2, passo: 0.05 }),
   pdjDueViste("spazioO", "Spazio ai lati, dentro al titolo", PDJ_EM_TITOLO, { min: 0, max: 4, passo: 0.05 }),
-  pdjDueViste("sopra", "Spazio sopra al titolo", PDJ_EM_TITOLO + " Mentre leggi, a 0 lo decide Obsidian: c'è dopo un testo o un elenco, non dopo un altro titolo.", { min: 0, max: 3, passo: 0.05 }),
+  pdjDueViste("sopra", "Spazio sopra al titolo", PDJ_EM_TITOLO + " Mentre leggi, con 0 decide Obsidian: lascia uno spazio dopo un testo o un elenco, non dopo un altro titolo.", { min: 0, max: 3, passo: 0.05 }),
   pdjDueViste("sotto", "Spazio sotto al titolo", PDJ_EM_TITOLO, { min: 0, max: 3, passo: 0.05 }),
 ];
-const PDJ_A_MANO_NEL_TITOLO = "Se in un titolo hai scritto tu un colore, la scritta lo prende sempre. Qui scegli se lo prende anche questo.";
+const PDJ_A_MANO_NEL_TITOLO = "A un titolo solo puoi dare un colore suo, dalla barretta o dal bottoncino accanto al titolo. La scritta lo prende sempre: qui scegli se lo prende anche questa parte.";
 const PDJ_PAGINA_TITOLI = {
   nome: "Titoli da H1 a H6", icona: "heading", desc: "Forma, colori, scritta, larghezza e spazi", modulo: "cornici-modulari",
   sezioni: [
@@ -50249,20 +48844,18 @@ const PDJ_PAGINA_TITOLI = {
     { linguetta: "Forma e colori", titolo: "I colori", righe: [
       pdjTColore("sfondo.colore", "Colore dello sfondo del titolo"),
       pdjTColore("bordo.colore", "Colore del bordo del titolo", "Vale anche per la seconda cornice e per le linee ai lati."),
-      pdjTColore("effetti.bagliore.colore", "Colore del bagliore", "L'alone luminoso attorno alla scritta. Si vede quando nella forma è acceso il Bagliore."),
-      pdjT("effetti.ombra.colore", "scelta", "Colore dell'ombra", { i: "Si vede quando nella forma è accesa l'Ombra. Quella nera si vede poco sul tema scuro.", voci: { testo: "Come la scritta", bordo: "Come il bordo", nero: "Nera", bianco: "Bianca" } }),
+      pdjTColore("effetti.bagliore.colore", "Colore del bagliore del titolo", "È l'alone di luce attorno alla scritta. Si vede solo se in «Forma del titolo» hai acceso il Bagliore."),
+      pdjT("effetti.ombra.colore", "scelta", "Colore dell'ombra del titolo", { i: "Si vede solo se in «Forma del titolo» hai acceso l'Ombra. Sul tema scuro quella nera si nota poco.", voci: { testo: "Come la scritta", bordo: "Come il bordo", nero: "Nera", bianco: "Bianca" } }),
     ] },
-    { box: "Altri dettagli", linguetta: "Forma e colori", titolo: "Altri dettagli", righe: [
-      pdjT("manuale.bordo", "si", "Anche il bordo prende il colore scritto a mano nel titolo", { i: PDJ_A_MANO_NEL_TITOLO }),
-      pdjT("manuale.sfondo", "si", "Anche lo sfondo prende il colore scritto a mano nel titolo", { i: PDJ_A_MANO_NEL_TITOLO }),
-      pdjT("manuale.bagliore", "si", "Anche il bagliore prende il colore scritto a mano nel titolo", { i: PDJ_A_MANO_NEL_TITOLO }),
+    { box: "Regola i titoli con un colore scelto a mano", linguetta: "Forma e colori", titolo: "Regola i titoli con un colore scelto a mano", righe: [
+      pdjT("manuale.bordo", "si", "Anche il bordo prende il colore scelto a mano per il titolo", { i: PDJ_A_MANO_NEL_TITOLO }),
+      pdjT("manuale.sfondo", "si", "Anche lo sfondo prende il colore scelto a mano per il titolo", { i: PDJ_A_MANO_NEL_TITOLO }),
+      pdjT("manuale.bagliore", "si", "Anche il bagliore prende il colore scelto a mano per il titolo", { i: PDJ_A_MANO_NEL_TITOLO }),
     ] },
     { linguetta: "Scritta", titolo: "La scritta", righe: [
       pdjTColore("testo.colore", "Colore della scritta del titolo"),
       pdjT("misure.font", "cursore", "Grandezza della scritta del titolo", { i: "1 = come il testo della nota.", min: 0.8, max: 3, passo: 0.05 }),
       pdjT("testo.allinea", "scelta", "Allineamento del titolo", { i: "Vale per la scritta e, se il titolo è più stretto della pagina, per tutto il titolo.", voci: { left: "A sinistra", center: "Al centro", right: "A destra" } }),
-    ] },
-    { box: "Altri dettagli", linguetta: "Scritta", titolo: "Altri dettagli", righe: [
       pdjT("testo.peso", "scelta", "Grassetto del titolo", { voci: PDJ_PESI }),
       pdjT("misure.interlinea", "cursore", "Spazio fra le righe del titolo", { i: "Si vede quando il titolo va a capo. 1 = righe attaccate.", min: 0.9, max: 2, passo: 0.05 }),
       pdjT("testo.maiuscolo", "si", "Titolo tutto maiuscolo"),
@@ -50276,7 +48869,7 @@ const PDJ_PAGINA_TITOLI = {
 };
 const pdjEmbed = (k) => (P) => pdjLeggi(P.settings.embed, k);
 const pdjSfuma = (P) => P.settings.embed.altezza.limita && P.settings.embed.sfumatura.accesa;
-const pdjLineaDove = (P) => P.settings.embed.altezza.limita && P.settings.embed.sfumatura.linea.stile !== "none";
+const pdjLineaDove = (P) => pdjSfuma(P) && P.settings.embed.sfumatura.linea.stile !== "none";
 const PDJ_PAGINA_EMBED = {
   nome: "Embed: note mostrate dentro altre note", icona: "file-input", desc: "Cornice, altezza, nome e tasti", modulo: "cornici-modulari",
   sezioni: [
@@ -50286,9 +48879,9 @@ const PDJ_PAGINA_EMBED = {
       { k: "embed.cornice.sfondo.opacita", t: "cursore", nome: "Opacità dello sfondo degli embed", min: 0, max: 100, da: 3 },
       { k: "embed.cornice.bordo.stile", ...pdjTessere("bordo"), nome: "Tipo di bordo degli embed", voci: PDJ_TRATTI, da: "solid", rifai: true },
       pdjColoreTema("embed.cornice.bordo.colore", "Colore del bordo degli embed", "#000000", "#ffffff"),
-      { k: "embed.cornice.rientro", t: "cursore", nome: "Rientro degli embed ai lati", i: "Quanto stanno più dentro della nota che li contiene. Vale anche per i riquadri degli H1 che hanno dentro.", min: 0, max: 20, da: 4 },
+      { k: "embed.cornice.rientro", t: "cursore", nome: "Rientro degli embed ai lati", i: "Più il numero è alto, più il bordo di un embed sta in dentro rispetto al riquadro della sezione in cui si trova. Vale anche per i riquadri degli H1 dentro all'embed, rispetto al suo bordo.", min: 0, max: 20, da: 4 },
     ] },
-    { box: "Altri dettagli", linguetta: "Cornice", titolo: "Altri dettagli", righe: [
+    { box: "Regola bordo, angoli e spazi degli embed", linguetta: "Cornice", titolo: "Regola bordo, angoli e spazi degli embed", righe: [
       { k: "embed.cornice.bordo.opacita", t: "cursore", nome: "Opacità del bordo degli embed", min: 0, max: 100, da: 15 },
       { k: "embed.cornice.bordo.spessore", t: "cursore", nome: "Spessore del bordo degli embed", min: 0, max: 6, passo: 0.5, da: 1 },
       { k: "embed.cornice.trattino.lunghezza", t: "cursore", nome: "Lunghezza dei trattini del bordo", min: 1, max: 40, da: 8, se: (P) => pdjEmbed("cornice.bordo.stile")(P) === "dashed" },
@@ -50296,32 +48889,32 @@ const PDJ_PAGINA_EMBED = {
       { k: "embed.cornice.puntino.dimensione", t: "cursore", nome: "Grandezza dei puntini del bordo", min: 1, max: 12, passo: 0.5, da: 2, se: (P) => pdjEmbed("cornice.bordo.stile")(P) === "dotted" },
       { k: "embed.cornice.puntino.spazio", t: "cursore", nome: "Spazio fra i puntini del bordo", min: 1, max: 40, da: 5, se: (P) => pdjEmbed("cornice.bordo.stile")(P) === "dotted" },
       { k: "embed.cornice.angoli", t: "cursore", nome: "Angoli degli embed", min: 0, max: 30, da: 6 },
-      { k: "embed.cornice.spazio", t: "cursore", nome: "Spazio sopra e sotto dentro agli embed", i: "Ai lati arriva fin dove sporge il riquadro degli H1.", min: 0, max: 40, da: 10 },
+      { k: "embed.cornice.spazio", t: "cursore", nome: "Spazio sopra e sotto dentro agli embed", i: "Ai lati non serve: il testo dell'embed resta in linea con quello della nota. Dentro a un callout, a un elenco o a una tabella, invece, lo stesso spazio c'è anche ai lati.", min: 0, max: 40, da: 10 },
     ] },
     { linguetta: "Note lunghe", titolo: "Le note lunghe", righe: [
       { k: "embed.altezza.limita", t: "si", nome: "Gli embed lunghi si scorrono", i: "Spento, si vedono sempre interi. Per uno solo, scrivilo nel suo link: ![[Nota|altezza-200]] oppure ![[Nota|no-limite-altezza]].", rifai: true },
       { k: "embed.altezza.massima", t: "cursore", nome: "Altezza massima degli embed", min: 100, max: 2000, passo: 10, da: 600, se: pdjEmbed("altezza.limita") },
-      { k: "embed.sfumatura.linea.stile", ...pdjTessere("linea"), nome: "Linea dove il testo continua", i: "Solo dal lato dove c'è ancora testo nascosto.", voci: { dashed: "A trattini", dotted: "A puntini", solid: "Continua", none: "Nessuna" }, da: "dashed", se: pdjEmbed("altezza.limita"), rifai: true },
+      { k: "embed.sfumatura.accesa", t: "si", nome: "Il testo sfuma dove continua", i: "In un embed lungo il testo svanisce in fondo se c'è ancora da leggere, e in cima se hai già scorso. Spento, sparisce anche la linea.", se: pdjEmbed("altezza.limita"), rifai: true },
+      { k: "embed.sfumatura.linea.stile", ...pdjTessere("linea"), nome: "Linea dove il testo continua", i: "La linea sta solo dalla parte dove c'è ancora testo nascosto.", voci: { dashed: "A trattini", dotted: "A puntini", solid: "Continua", none: "Nessuna" }, da: "dashed", se: pdjSfuma, rifai: true },
     ] },
-    { box: "Altri dettagli", linguetta: "Note lunghe", titolo: "Altri dettagli", righe: [
-      { k: "embed.sfumatura.accesa", t: "si", nome: "Il testo sfuma dove continua", i: "In fondo quando c'è ancora da scorrere, in cima quando hai già scorso.", se: pdjEmbed("altezza.limita"), rifai: true },
-      { k: "embed.sfumatura.altezza", t: "cursore", nome: "Quante righe sfumano", min: 0.2, max: 6, passo: 0.1, da: 1.4, se: pdjSfuma },
-      pdjColoreTema("embed.sfumatura.colore", "Colore sopra alle righe che sfumano", "#000000", "#ffffff", { se: pdjSfuma }),
+    { box: "Regola la sfumatura e la linea degli embed lunghi", linguetta: "Note lunghe", titolo: "Regola la sfumatura e la linea degli embed lunghi", righe: [
+      { k: "embed.sfumatura.altezza", t: "cursore", nome: "Quante righe sfumano negli embed", min: 0.2, max: 6, passo: 0.1, da: 1.4, se: pdjSfuma },
+      pdjColoreTema("embed.sfumatura.colore", "Colore sopra alle righe che sfumano", "#000000", "#ffffff", { i: "È un velo leggero di colore sulle righe che svaniscono, in cima e in fondo all'embed.", se: pdjSfuma }),
       { k: "embed.sfumatura.opacita", t: "cursore", nome: "Opacità del colore sopra alle righe che sfumano", min: 0, max: 100, da: 10, se: pdjSfuma },
-      pdjColoreTema("embed.sfumatura.linea.colore", "Colore della linea dove continua", "#000000", "#ffffff", { se: pdjLineaDove }),
-      { k: "embed.sfumatura.linea.opacita", t: "cursore", nome: "Opacità della linea dove continua", min: 0, max: 100, da: 45, se: pdjLineaDove },
-      { k: "embed.sfumatura.linea.spessore", t: "cursore", nome: "Spessore della linea dove continua", min: 0, max: 4, passo: 0.5, da: 1, se: pdjLineaDove },
+      pdjColoreTema("embed.sfumatura.linea.colore", "Colore della linea dove il testo continua", "#000000", "#ffffff", { se: pdjLineaDove }),
+      { k: "embed.sfumatura.linea.opacita", t: "cursore", nome: "Opacità della linea dove il testo continua", min: 0, max: 100, da: 45, se: pdjLineaDove },
+      { k: "embed.sfumatura.linea.spessore", t: "cursore", nome: "Spessore della linea dove il testo continua", min: 0, max: 4, passo: 0.5, da: 1, se: pdjLineaDove },
     ] },
     { linguetta: "Nome e tasti", titolo: "Il nome e i tasti", righe: [
       { k: "embed.nomeNota.mostra", t: "si", nome: "Mostra il nome della nota nell'embed", i: "Per uno solo, scrivilo nel suo link: ![[Nota|mostra-nome-nota]] oppure ![[Nota|no-nome-nota]].", rifai: true },
-      { k: "embed.primoTitolo.nascondi", t: "si", nome: "Nascondi il primo titolo dell'embed", i: "Solo se è la prima riga della nota: serve quando ripete il suo nome. Per uno solo, scrivilo nel suo link: ![[Nota|mostra-primo-titolo]] oppure ![[Nota|no-primo-titolo]]." },
-    ] },
-    { box: "Altri dettagli", linguetta: "Nome e tasti", titolo: "Altri dettagli", righe: [
       { k: "embed.nomeNota.peso", t: "scelta", nome: "Grassetto del nome nell'embed", voci: PDJ_PESI, da: "600", se: pdjEmbed("nomeNota.mostra") },
       { k: "embed.nomeNota.misura", t: "cursore", nome: "Grandezza del nome nell'embed", i: "1 = come il testo.", min: 0.6, max: 2, passo: 0.05, da: 1.1, se: pdjEmbed("nomeNota.mostra") },
-      { k: "embed.link.opacita", t: "cursore", nome: "Opacità del tasto «apri»", i: "Quando leggi e non ci stai sopra col mouse. Mentre scrivi si vede sempre, come il tastino delle opzioni.", min: 0, max: 100, da: 0 },
-      { k: "embed.link.opacitaHover", t: "cursore", nome: "Opacità del tasto «apri» col mouse sopra", i: "In lettura.", min: 0, max: 100, da: 100 },
-      { k: "embed.tastino.opacita", t: "cursore", nome: "Opacità del tastino delle opzioni", i: "È a sinistra di «apri»; col mouse sopra è pieno.", min: 0, max: 100, da: 50 },
+      { k: "embed.primoTitolo.nascondi", t: "si", nome: "Nascondi il primo titolo dell'embed", i: "Solo se è la prima riga della nota: serve quando ripete il suo nome. Per uno solo, scrivilo nel suo link: ![[Nota|mostra-primo-titolo]] oppure ![[Nota|no-primo-titolo]]." },
+    ] },
+    { box: "Regola il tasto «apri» e quello delle opzioni", linguetta: "Nome e tasti", titolo: "Regola il tasto «apri» e quello delle opzioni", righe: [
+      { k: "embed.link.opacita", t: "cursore", nome: "Opacità del tasto «apri»", i: "Vale quando leggi, finché non porti il mouse sull'embed: 0 = nascosto. Mentre scrivi segue l'«Opacità del tastino delle opzioni».", min: 0, max: 100, da: 0 },
+      { k: "embed.link.opacitaHover", t: "cursore", nome: "Opacità del tasto «apri» col mouse sopra", i: "Vale quando leggi e porti il mouse sull'embed.", min: 0, max: 100, da: 100 },
+      { k: "embed.tastino.opacita", t: "cursore", nome: "Opacità del tastino delle opzioni", i: "Sta a sinistra di «apri», solo mentre scrivi. Questo numero vale anche per «apri» mentre scrivi. Col mouse sopra il tastino è pieno.", min: 0, max: 100, da: 50 },
       { k: "embed.tastino.icona", t: "icona", nome: "Icona del tastino delle opzioni", i: "Quello a sinistra di «apri».", da: "settings-2", rifai: true },
     ] },
   ],
@@ -50350,7 +48943,7 @@ const PDJ_GUIDA_TESTA = "Trascina le proprietà, o toccane una per cambiarla.";
 function pdjDisegnaTestata(casa, P, scheda) {
   const T = P.testaNota;
   casa.addClass("pdj-testa");
-  const guida = casa.createDiv({ cls: "pdj-testa-guida", text: PDJ_GUIDA_TESTA }), nota = casa.createDiv({ cls: "pdj-testa-nota" }), titolo = nota.createDiv({ cls: "inline-title", text: "Ipertensione" });
+  const guida = casa.createDiv({ cls: "pdj-testa-guida", text: PDJ_GUIDA_TESTA }), nota = casa.createDiv({ cls: "pdj-testa-nota" }), titolo = nota.createDiv({ cls: "inline-title", text: "Titolo" });
   nota.createDiv({ cls: "pdj-testa-testo", text: "Qui comincia il testo della nota." });
   const posti = nota.createDiv({ cls: "pdj-testa-posti" }), voci = casa.createDiv({ attr: { hidden: "" } }), segno = nota.createDiv({ cls: "pdj-testa-segno" });
   segno.hide();
@@ -50456,7 +49049,7 @@ const pdjDove = (id, nome, i, se = pdjAccanto) => ({ k: PDJ_ST + "testata." + id
 const pdjVuota = (id, nome, i, se = pdjSiVede(id)) => ({ k: PDJ_ST + "testata." + id + ".vuota", t: "si", nome, i, da: true, se, leggi: (P) => pdjVoceTesta(P, id).vuota !== false, scrivi: (P, v, scheda) => pdjCambiaTesta(P, id, { vuota: v }, scheda) });
 const pdjConCartella = (P) => pdjAccanto(P) && !!P.perLeImpostazioni().fontiDelVault().cartella;
 const PDJ_ALTRE_TESTA = { k: PDJ_ST + "testata", t: "elenco", nome: "Le proprietà scelte da te", i: "Qualunque proprietà delle tue note: autore, materia, stato… Il posto e l'ordine si cambiano anche trascinandole nella nota qui sopra.",
-  se: pdjAccanto, nuovo: "Aggiungi una proprietà", nessuna: "Nessuna.", gesti: "Questa proprietà", togli: true, copia: false, senzaOrdine: true, titolo: (v) => v.prop || "Scegli la proprietà",
+  se: pdjAccanto, nuovo: "Aggiungi una proprietà", nessuna: "Nessuna.", gesti: "Questa proprietà", copia: false, senzaOrdine: true, titolo: (v) => v.prop || "Scegli la proprietà",
   segno: (casa, v, P) => { PDJ_OBSIDIAN.setIcon(casa, v.icona || P.perLeImpostazioni().vestitoDi(v.prop).icona); casa.style.color = v.colore || ""; },
   crea: () => pdjNuovaTesta(), leggiVoci: (_, P) => pdjTestata(P).filter((v) => v.prop !== undefined),
   riponi: (S, nuove, P) => { const voci = pdjTestata(P), sono = voci.filter((v) => v.prop === undefined || nuove.includes(v)); (S.proprieta.strutturali ||= {}).testata = [...sono, ...nuove.filter((v) => !voci.includes(v))]; },
@@ -50465,7 +49058,7 @@ const PDJ_ALTRE_TESTA = { k: PDJ_ST + "testata", t: "elenco", nome: "Le propriet
     { k: "dove", t: "scelta", nome: "Dove sta", i: PDJ_DESTRA_TELEFONO, voci: { ...PDJ_POSTI, via: "Non si vede" }, da: "sotto" },
     { k: "stile", t: "scelta", nome: "Aspetto", voci: { pillola: "Col bordo", piena: "Colorata", testo: "Solo il testo" }, da: "pillola" },
     { k: "icona", t: "icona", nome: "Icona e colore", i: "Di partenza, quelli che ha nel pannello «Proprietà».", colore: "colore", da: (v, P) => P.perLeImpostazioni().vestitoDi(v.prop).icona, segue: true },
-    { k: "nome", t: "si", nome: "Scrivi anche il nome della proprietà", i: "Per esempio «autore Rossi» invece di «Rossi».", da: true },
+    { k: "nome", t: "si", nome: "Scrivi anche il nome della proprietà", i: "Per esempio «proprietà Valore» invece di «Valore».", da: true },
     { k: "vuota", t: "si", nome: "Se è vuota, mostrala mentre scrivi", i: "Tratteggiata: la tocchi e la riempi. Quando leggi non si vede.", da: true },
   ] };
 const PDJ_PAGINA_INTESTAZIONE = {
@@ -50482,35 +49075,35 @@ const PDJ_PAGINA_INTESTAZIONE = {
       { t: "vai", nome: "I colori dei tag", gruppo: "note", pagina: "Aspetto del testo", riga: "Ogni tag ha il suo colore" },
     ] },
     { linguetta: "Alias", titolo: "Gli alias della nota", i: "Gli alias sono gli altri nomi di una nota.", righe: [
-      pdjDove("alias", "Dove stanno gli alias", "Se accanto al titolo non c'è posto, vanno sotto."),
+      pdjDove("alias", "Dove stanno gli alias", "Se dopo il titolo non c'è posto, vanno a capo."),
       pdjVuota("alias", "Se non ci sono alias, mostra «alias» mentre scrivi", "Una scritta tratteggiata: la tocchi e ne aggiungi uno."),
       { k: PDJ_ST + "aliasSeparatore", t: "scelta", nome: "Segno fra un alias e l'altro", voci: { "|": "|", "/": "/", "·": "·", o: "o" }, da: "|", se: pdjSiVede("alias") },
       { k: PDJ_ST + "aliasTesto", t: "cursore", nome: "Grandezza degli alias", min: 9, max: 24, passo: 0.5, da: 15, se: pdjSiVede("alias") },
       pdjColoreNato("alias", "Alias", pdjSiVede("alias")), pdjColoreNato("aliasO", "Segno fra gli alias", pdjSiVede("alias")),
     ] },
     { linguetta: "Fonti", titolo: "Le fonti di una nota", i: "I libri, le lezioni e gli appunti da cui viene una nota. Se non ti servono, lascia vuota la proprietà.", righe: [
-      { k: PDJ_ST + "fontiProprieta", t: "testo", nome: "Proprietà con le fonti di una nota", i: "La proprietà dove la nota elenca le sue fonti. Vuota = niente fonti attorno al titolo.", vuota: "nessuna", da: "", rifai: true },
+      { k: PDJ_ST + "fontiProprieta", t: "testo", nome: "Proprietà con le fonti di una nota", i: "Scrivi il nome della proprietà dove le tue note elencano le loro fonti. Se la casella è vuota, attorno al titolo non ci sono fonti.", vuota: "nessuna", da: "", rifai: true },
       pdjDove("fonti", "Dove stanno le fonti", "", (P) => pdjAccanto(P) && !!P.perLeImpostazioni().fontiDelVault().proprieta),
       pdjVuota("fonti", "Se non ci sono fonti, mostra «fonte» mentre scrivi", "Una scritta tratteggiata: la tocchi e ne aggiungi una.", pdjConFonti),
-      { k: PDJ_ST + "fontiAspetto", t: "scelta", nome: "Stile delle fonti", i: "Piena = l'hai già riportata negli appunti, solo il bordo = non ancora.", voci: { E: "In una cornice sottile", D: "Con «Fonti» davanti, senza cornice" }, da: "E", rifai: true, se: pdjConFonti },
+      { k: PDJ_ST + "fontiAspetto", t: "scelta", nome: "Stile delle fonti", i: "Una fonte piena di colore l'hai già riportata negli appunti; una col solo bordo non ancora.", voci: { E: "In una cornice sottile", D: "Con «Fonti» davanti, senza cornice" }, da: "E", rifai: true, se: pdjConFonti },
       { k: PDJ_ST + "fontiColore", t: "colore", nome: "Colore delle fonti", da: () => uxColoreHex("color-mix(in srgb, var(--color-green) 45%, var(--background-primary))"), segue: true, se: pdjConFonti },
     ] },
     { linguetta: "Fonti", titolo: "Le note che sono una fonte", i: "La nota di un libro o di una lezione può avere data, docente, anno e autore attorno al titolo. Qui dici al plugin come riconoscerla.", righe: [
       { k: PDJ_ST + "fontiCartella", t: "cartella", percorso: true, nome: "Cartella delle fonti", i: "Le note che stanno qui dentro sono fonti: hanno data e docente attorno al titolo, e compaiono nelle note di cui parlano. Vuota = nessuna nota è una fonte.", vuota: "nessuna", da: "", rifai: true },
-      pdjDove("fonte", "Dove stanno data e docente", "Nei libri, anno e autore.", pdjConCartella),
+      pdjDove("fonte", "Dove stanno data e docente", "Se la fonte è un libro, al loro posto ci sono anno e autore.", pdjConCartella),
       pdjVuota("fonte", "Se mancano data e docente, mostrali mentre scrivi", "Tratteggiati: li tocchi e li riempi.", (P) => pdjConCartella(P) && pdjSiVede("fonte")(P)),
       { ...pdjVirgole("fontiLezioni", "Sottocartelle delle lezioni", "I nomi delle cartelle dentro a quella delle fonti, separati da virgole. Le note lì dentro hanno data e docente. Se questa e le due caselle qui sotto sono vuote, ogni fonte è una lezione.", "Lezioni, Congressi"), se: pdjConCartella },
       { ...pdjVirgole("fontiLibri", "Sottocartelle dei libri", "I nomi delle cartelle dentro a quella delle fonti, separati da virgole. Le note lì dentro hanno anno e autore.", "Libri"), se: pdjConCartella },
       { ...pdjVirgole("fontiAppunti", "Sottocartelle degli appunti", "I nomi delle cartelle dentro a quella delle fonti, separati da virgole. Le note lì dentro hanno solo la data.", "Appunti"), se: pdjConCartella },
-      { ...pdjVirgole("fontiDocente", "Proprietà col docente di una fonte", "Più nomi separati da virgole: si leggono tutti, e il primo è quello che si scrive.", "docente"), se: pdjConCartella },
-      { k: PDJ_ST + "fontiArgomenti", t: "testo", nome: "Proprietà con le note di cui parla una fonte", i: "Nella nota di una fonte, la proprietà coi collegamenti alle note di cui parla.", vuota: "argomenti", da: "argomenti", se: pdjConCartella },
-      { k: PDJ_ST + "fontiInserita", t: "testo", nome: "Proprietà «già riportata negli appunti»", i: "Nella nota di una fonte, la casella che dice se l'hai già riportata nei tuoi appunti.", vuota: "inserita", da: "inserita", scrivi: pdjInserita, se: pdjConCartella },
+      { ...pdjVirgole("fontiDocente", "Proprietà col docente di una fonte", "Puoi scrivere più nomi, separati da virgole: il plugin li legge tutti, e quando aggiungi un docente usa il primo.", "docente"), se: pdjConCartella },
+      { k: PDJ_ST + "fontiArgomenti", t: "testo", nome: "Proprietà con le note di cui parla una fonte", i: "Scrivi il nome della proprietà che, nella nota di una fonte, contiene i link alle note di cui parla.", vuota: "argomenti", da: "argomenti", se: pdjConCartella },
+      { k: PDJ_ST + "fontiInserita", t: "testo", nome: "Proprietà «già riportata negli appunti»", i: "Scrivi il nome della proprietà che, nella nota di una fonte, è la casella da spuntare quando l'hai riportata nei tuoi appunti.", vuota: "inserita", da: "inserita", scrivi: pdjInserita, se: pdjConCartella },
     ] },
-    { box: "Altri dettagli", linguetta: "Fonti", titolo: "Altri dettagli", se: pdjConFonti, righe: [
+    { box: "Regola colori, grandezza e spazi delle fonti", linguetta: "Fonti", titolo: "Regola colori, grandezza e spazi delle fonti", se: pdjConFonti, righe: [
       pdjColoreNato("fonti", "Colore delle fonti"), pdjColoreNato("fontiTesto", "Scritta delle fonti"),
       { k: PDJ_ST + "fontiTesto", t: "cursore", nome: "Grandezza delle fonti", min: 9, max: 20, passo: 0.5, da: 12.5 },
-      { k: PDJ_ST + "fontiPv", t: "cursore", nome: "Cornice: spazio sopra e sotto", min: 0, max: 14, da: 3, se: pdjConCornice },
-      { k: PDJ_ST + "fontiPo", t: "cursore", nome: "Cornice: spazio ai lati", min: 0, max: 24, da: 10, se: pdjConCornice },
+      { k: PDJ_ST + "fontiPv", t: "cursore", nome: "Cornice: spazio sopra e sotto alle fonti", min: 0, max: 14, da: 3, se: pdjConCornice },
+      { k: PDJ_ST + "fontiPo", t: "cursore", nome: "Cornice: spazio ai lati delle fonti", min: 0, max: 24, da: 10, se: pdjConCornice },
       { k: PDJ_ST + "fontePv", t: "cursore", nome: "Ogni fonte: spazio sopra e sotto", min: 0, max: 10, passo: 0.5, da: 1 },
       { k: PDJ_ST + "fontePo", t: "cursore", nome: "Ogni fonte: spazio ai lati", min: 0, max: 20, da: 8 },
       { k: PDJ_ST + "fontiSpazio", t: "cursore", nome: "Spazio fra una fonte e l'altra", min: 0, max: 16, da: 6 },
@@ -50518,9 +49111,9 @@ const PDJ_PAGINA_INTESTAZIONE = {
       { k: PDJ_ST + "fonteAngoli", t: "cursore", nome: "Angoli di ogni fonte", min: 0, max: 20, da: 6 },
     ] },
     { linguetta: "Altre proprietà", titolo: "Altre proprietà", righe: [PDJ_ALTRE_TESTA] },
-    { linguetta: "Altre proprietà", titolo: "Le proprietà obbligatorie", i: "Quelle che hai chiesto per le note di una cartella. Quelle che mancano sono in rosso, quelle vuote in arancione.", righe: [
-      pdjDove("obbligatorie", "Dove stanno le obbligatorie", "Quelle che hanno già un posto loro, come i tag, non si ripetono."),
-      { t: "vai", nome: "Scegli quali sono obbligatorie", gruppo: "pannelli", pagina: "Proprietà" },
+    { linguetta: "Altre proprietà", titolo: "Le proprietà obbligatorie", i: "Sono le proprietà che le note di una cartella devono avere: le scegli tu. Se ne manca una la vedi in rosso; se c'è ma è vuota, in arancione.", righe: [
+      pdjDove("obbligatorie", "Dove stanno le proprietà obbligatorie", "Quelle che hanno già un posto loro, come i tag, non si ripetono."),
+      { t: "vai", nome: "Scegli quali sono obbligatorie", gruppo: "pannelli", pagina: "Proprietà", riga: "Le cartelle e le loro proprietà" },
     ] },
     { linguetta: "Altro", titolo: "Tutta l'intestazione", righe: [
       { k: PDJ_ST + "nellaNota", t: "si", da: true, nome: "Mostra le proprietà attorno al titolo", i: "Spento, attorno al titolo non c'è niente: le proprietà restano nel pannello «Proprietà».", rifai: true },
@@ -50528,19 +49121,25 @@ const PDJ_PAGINA_INTESTAZIONE = {
     { linguetta: "Altro", titolo: "I tasti per aggiungere", i: "Ci sono solo mentre scrivi.", se: pdjAccanto, righe: [
       { k: PDJ_ST + "piuColore", t: "colore", nome: "Colore del «+» accanto al titolo", da: () => uxColoreHex("var(--text-faint)"), segue: true },
       { k: PDJ_ST + "piuMisura", t: "cursore", nome: "Grandezza del «+» accanto al titolo", min: 8, max: 24, passo: 0.5, da: 13 },
-      pdjColoreNato("aggiungi", "Scritta tratteggiata"),
+      pdjColoreNato("aggiungi", "Scritte tratteggiate accanto al titolo"),
+    ] },
+    { linguetta: "Altro", titolo: "L'elenco delle proprietà di Obsidian", modulo: "interfaccia-nutellosa", i: "Quello che Obsidian mette in cima alla nota. Nascondendolo le proprietà non si cancellano: le trovi nel pannello laterale «Proprietà».", righe: [
+      { k: "proprieta.nascondiInScrittura", t: "si", nome: "Mentre scrivi, nascondi le proprietà in cima alla nota" },
+      { k: "proprieta.nascondiInLettura", t: "si", nome: "Mentre leggi, nascondi le proprietà in cima alla nota", presa: "Hider" },
     ] },
   ],
 };
 const pdjSuo = (P) => P.settings.glassato.barra.suo === true;
 const pdjTavolozza = (quale) => (casa, P) => P.editorTavolozza(casa, quale);
-const PDJ_PALLINI_I = "Trascina i pallini per cambiare l'ordine, toccane uno per cambiarlo, portalo sul cestino per toglierlo. Il cerchio arcobaleno ne aggiunge uno.";
+const PDJ_PALLINI_I = "Trascina un pallino per spostarlo, o portalo sul cestino per eliminarlo. Toccalo per cambiargli colore. Il cerchio arcobaleno aggiunge un colore nuovo.";
 const pdjBarretta = (P) => P.settings.glassato.barretta !== false;
-const pdjDelFondo = (k, sua) => ({ se: pdjE("barretta", "fondo"), k: "glassato.barraFondo." + k, t: "cursore", i: "Sul telefono e sul tablet, quando sta in fondo sopra alla tastiera.", segue: true, da: sua ?? ((P) => pdjLeggi(P.settings.glassato.barra, k)) });
+const pdjDelFondo = (k, sua) => ({ se: pdjE("barretta", "fondo"), k: "glassato.barraFondo." + k, t: "cursore", i: "Vale sul telefono e sul tablet, quando la barretta sta in fondo, sopra alla tastiera.", segue: true, da: sua ?? ((P) => pdjLeggi(P.settings.glassato.barra, k)) });
 PDJ_DI["interfaccia-nutellosa"] = {
   applica: [
     [/^(cubotto|glassato\.barra(Fondo)?)\./, (P) => P.applicaAspetto()],
     [/^glassato\.barretta$/, (P) => P.rinfrescaGlassato()],
+    [/^glassato\.barra\.dove/, (_, scheda) => { if (scheda.quale) delete scheda.quale.barretta; }],
+    [/^(glassato|menuTesto)\./, (P) => P.rifaiBarrettaDEsempio()],
     [/^glassato\.tavolozza\w*Righe$/, (_, scheda) => scheda.ridisegnaEditori()],
     [/^derivati\./, (P) => P.derivatiVivi?.rifai()],
     [/^stili\./, (P) => P.mettiTastoStili()],
@@ -50551,20 +49150,22 @@ PDJ_DI["interfaccia-nutellosa"] = {
   ],
 };
 const PDJ_PAGINA_PAGINA = {
-  nome: "Larghezza e apertura della nota", icona: "file-text", desc: "Larghezza, cosa si vede appena apri una nota, note vuote", modulo: "cornici-modulari",
+  nome: "Larghezza della nota", icona: "move-horizontal", desc: "Quanto sono lunghe le righe", modulo: "cornici-modulari",
   sezioni: [
     { titolo: "Larghezza della nota", righe: [
       { t: "esempio", figura: "larghezza", didascalia: "La stessa nota, stretta e larga." },
-      { k: "pagina.acceso", t: "si", nome: "Larghezza personalizzata della pagina", i: "Spento, la decide Obsidian. Funziona solo se nelle impostazioni di Obsidian è acceso «Lunghezza riga leggibile».", rifai: true },
-      { k: "pagina.larghezza", t: "cursore", nome: "Larghezza della pagina", i: "Più alta = righe più lunghe. Per cambiarla in una nota sola, scrivi il numero nella sua proprietà «larghezza-pagina».", min: 30, max: 120, da: 70, se: (P) => P.settings.pagina.acceso },
+      { k: "pagina.acceso", t: "si", nome: "Scegli tu la larghezza della nota", i: "Spento, la decide Obsidian. Acceso, funziona solo se nelle impostazioni di Obsidian è attiva «Lunghezza riga leggibile».", rifai: true },
+      { k: "pagina.larghezza", t: "cursore", nome: "Quanto è larga la nota", i: "Più il numero è alto, più le righe sono lunghe. Per cambiarla in una nota sola, scrivi il numero nella sua proprietà «larghezza-pagina».", min: 30, max: 120, da: 70, se: (P) => P.settings.pagina.acceso },
     ] },
-    { titolo: "Quando apri una nota", modulo: "interfaccia-nutellosa", righe: [
-      { k: "proprieta.nascondiInScrittura", t: "si", nome: "Mentre scrivi, nascondi le proprietà in cima alla nota", i: "Le proprietà non si cancellano: le trovi nel pannello laterale «Proprietà»." },
-      { k: "proprieta.nascondiInLettura", t: "si", nome: "Mentre leggi, nascondi le proprietà in cima alla nota", presa: "Hider", i: "Le proprietà non si cancellano: le trovi nel pannello laterale «Proprietà»." },
-      { k: "primaPittura", t: "si", nome: "La nota compare già formattata", i: "Spento, appena apri una nota si vedono per un attimo gli asterischi, i titoli piccoli e gli elenchi senza rientro." },
-    ] },
-    { titolo: "Trovare le note vuote", modulo: "funzioni-mistiche", righe: [
-      { k: "vuote.fuori", t: "nomi", nome: "Cartelle escluse dalle note vuote", i: "Il comando «Note vuote…» fa l'elenco delle note senza testo, ma salta queste cartelle. Quella dei modelli la salta già da solo.", suggerisci: "cartelle", percorso: true,
+  ],
+};
+const PDJ_PAGINA_VUOTE = {
+  nome: "Trova le note vuote", icona: "file-x-2", desc: "L'elenco delle note senza testo, per cestinarle insieme", modulo: "funzioni-mistiche",
+  sezioni: [
+    { titolo: "", righe: [
+      { t: "esempio", figura: "noteVuote", didascalia: "Le note senza testo in un elenco: scegli quali vanno nel cestino." },
+      { t: "tasto", nome: "Cerca adesso le note vuote", i: "Apre l'elenco: finché non premi «Cestina» non succede niente. Lo stesso elenco si apre col comando «Note vuote…».", scritta: "Cerca", fa: (P) => P.apriNoteVuote() },
+      { k: "vuote.fuori", t: "nomi", nome: "Cartelle da non controllare", i: "Le note di queste cartelle non compaiono nell'elenco, anche se sono vuote. La cartella dei modelli è già esclusa.", suggerisci: "cartelle", percorso: true,
         scrivi: (P, v, scheda) => { P.settings.vuote.fuori = v.map((x) => x.replace(/^\/+|\/+$/g, "")).filter(Boolean); scheda.salvaPresto(P); } },
     ] },
   ],
@@ -50579,31 +49180,37 @@ const PDJ_PAGINA_LISCIO = {
     ] },
   ],
 };
+function pdjDisegnaBarretta(casa, P, scheda) {
+  casa.addClass("pdj-barretta");
+  casa.createDiv({ cls: "pdj-anteprima-nome", text: "Anteprima: la barretta sulla parola selezionata. Prova i tasti" });
+  return P.barrettaDEsempio(casa.createDiv(), () => scheda.quale?.barretta);
+}
+const PDJ_DI_QUALE_BARRETTA = { testo: "Accanto al testo", fondo: "In fondo allo schermo" };
 const PDJ_PAGINA_SELEZIONE = {
   nome: "Barretta del testo selezionato", icona: "text-select", desc: "La barretta con grassetto, colori ed evidenziatore", modulo: "interfaccia-nutellosa",
   sezioni: [
+    { cls: "pdj-fermo", righe: [{ t: "disegno", nome: "Anteprima della barretta", disegna: pdjDisegnaBarretta }] },
     { linguetta: "Quando e dove", titolo: "Quando e dove compare", righe: [
-      { t: "esempio", figura: "barretta", didascalia: "Selezioni una parola e compare la barretta." },
       { k: "glassato.barretta", t: "si", nome: "Mostra la barretta quando selezioni del testo", rifai: true },
       { k: "glassato.barra.dovePc", t: "scelta", nome: "Sul computer: dove compare la barretta", i: "Se da quella parte non c'è spazio, va dall'altra.", voci: { sotto: "Sotto al testo", sopra: "Sopra al testo" }, da: "sopra", se: pdjBarretta },
-      { k: "glassato.barra.doveTelefono", t: "scelta", nome: "Sul telefono: dove compare la barretta", i: "In fondo, il menu di Android con copia e incolla non la copre mai. Se da una parte non c'è spazio, va dall'altra.", voci: { fondo: "In fondo, sopra alla tastiera", sotto: "Sotto al testo", sopra: "Sopra al testo" }, da: "fondo", se: pdjBarretta },
-      { k: "glassato.barra.doveTablet", t: "scelta", nome: "Sul tablet: dove compare la barretta", i: "In fondo, il menu di Android con copia e incolla non la copre mai. Se da una parte non c'è spazio, va dall'altra.", voci: { fondo: "In fondo, sopra alla tastiera", sotto: "Sotto al testo", sopra: "Sopra al testo" }, da: "fondo", se: pdjBarretta },
-      { k: "menuTesto.iconcina", t: "si", nome: "Il tasto ⋯ apre il menu del tasto destro", i: "Solo sul telefono e sul tablet, dove il tasto destro non c'è.", se: pdjBarretta },
+      { k: "glassato.barra.doveTelefono", t: "scelta", nome: "Sul telefono: dove compare la barretta", i: "Se sta in fondo, il menu di Android con copia e incolla non la copre mai. Se sta sopra o sotto al testo e lì non c'è spazio, va dall'altra parte.", voci: { fondo: "In fondo, sopra alla tastiera", sotto: "Sotto al testo", sopra: "Sopra al testo" }, da: "fondo", se: pdjBarretta },
+      { k: "glassato.barra.doveTablet", t: "scelta", nome: "Sul tablet: dove compare la barretta", i: "Se sta in fondo, il menu di Android con copia e incolla non la copre mai. Se sta sopra o sotto al testo e lì non c'è spazio, va dall'altra parte.", voci: { fondo: "In fondo, sopra alla tastiera", sotto: "Sotto al testo", sopra: "Sopra al testo" }, da: "fondo", se: pdjBarretta },
     ] },
     pdjSpenta("Tasti", "La barretta è spenta", "Accendila nella linguetta «Quando e dove».", (P) => !pdjBarretta(P)),
     { linguetta: "Tasti", titolo: "Quali tasti ci sono", se: pdjBarretta, righe: [
       { k: "glassato.barraTasti", t: "editore", nome: "I tasti della barretta e il loro ordine", i: "Trascina i tasti per spostarli, per metterli in un sottomenu o per toglierli dalla barretta.", disegna: (casa, P) => P.editorBarretta(casa) },
+      { k: "menuTesto.iconcina", t: "si", nome: "Il tasto ⋯ apre il menu del tasto destro", i: "Solo sul telefono e sul tablet, dove il tasto destro non c'è.", se: pdjBarretta },
     ] },
     { linguetta: "Colori", titolo: "I colori da scegliere", righe: [
       { k: "glassato.tavolozza", t: "editore", nome: "Colori per il testo", i: PDJ_PALLINI_I, disegna: pdjTavolozza("testo") },
       { k: "glassato.tavolozzaRighe", t: "cursore", nome: "Righe dei colori per il testo", min: 1, max: 6, da: 2 },
       { k: "glassato.tavolozzaSfondo", t: "editore", nome: "Colori per l'evidenziatore", i: PDJ_PALLINI_I, disegna: pdjTavolozza("sfondo") },
       { k: "glassato.tavolozzaSfondoRighe", t: "cursore", nome: "Righe dei colori per l'evidenziatore", min: 1, max: 6, da: 2 },
-      { k: "glassato.tavolozzaTitoli", t: "editore", nome: "Colori per i titoli", i: "Si aprono dal bottoncino col livello del titolo. " + PDJ_PALLINI_I, disegna: pdjTavolozza("titoli") },
+      { k: "glassato.tavolozzaTitoli", t: "editore", nome: "Colori per i titoli", i: "Si aprono dal bottoncino accanto a un titolo (H1, H2…). " + PDJ_PALLINI_I, disegna: pdjTavolozza("titoli") },
       { k: "glassato.tavolozzaTitoliRighe", t: "cursore", nome: "Righe dei colori per i titoli", min: 1, max: 6, da: 1 },
       { k: "glassato.barra.pallino", t: "cursore", nome: "Grandezza dei pallini dei colori", min: 8, max: 28, da: 14 },
     ] },
-    { box: "Altri dettagli", linguetta: "Colori", titolo: "Altri dettagli", righe: [
+    { box: "Regola bordi, spazi e opacità dei colori", linguetta: "Colori", titolo: "Regola bordi, spazi e opacità dei colori", righe: [
       pdjColoreNato("coloreTastoBordo", "Bordo dei tasti di colore"),
       { k: "glassato.barra.spazioPallini", t: "cursore", nome: "Spazio fra i pallini dei colori", min: 0, max: 16, da: 4 },
       { k: "glassato.barra.opacitaTavolozza", t: "cursore", nome: "Opacità del riquadro dei colori", min: 30, max: 100, da: 100 },
@@ -50614,20 +49221,20 @@ const PDJ_PAGINA_SELEZIONE = {
       { k: "glassato.barra.sfondo", t: "colore", nome: "Colore dello sfondo della barretta", da: () => uxColoreHex("var(--uxp-fondo)"), segue: true, se: pdjSuo },
       { k: "glassato.barra.bordoColore", t: "colore", nome: "Colore del bordo della barretta", da: () => uxColoreHex("var(--background-modifier-border)"), segue: true, se: pdjSuo },
       { k: "glassato.barra.icone", t: "colore", nome: "Colore delle icone della barretta", da: () => uxColoreHex("var(--uxp-tasto-testo)"), segue: true, se: pdjSuo },
-      { k: "glassato.barra.acceso", t: "colore", nome: "Colore di un tasto acceso", i: "Per esempio quello del grassetto, quando il testo selezionato è già in grassetto.", da: () => uxColoreHex("var(--uxp-accento-pieno)") || uxColoreHex(PDJ_APP), segue: true, se: pdjSuo },
+      { k: "glassato.barra.acceso", t: "colore", nome: "Colore dei tasti accesi della barretta", i: "Un tasto è acceso quando il testo selezionato è già così: per esempio quello del grassetto, su una parola in grassetto.", da: () => uxColoreHex("var(--uxp-accento-pieno)") || uxColoreHex(PDJ_APP), segue: true, se: pdjSuo },
       { k: "glassato.barra.angoli", t: "cursore", nome: "Angoli della barretta", min: 0, max: 24, da: 10, se: pdjSuo },
       { k: "glassato.barra.bordo", t: "cursore", nome: "Spessore del bordo della barretta", min: 0, max: 4, da: 1, se: pdjSuo },
-      { k: "glassato.barra.ombra", t: "cursore", nome: "Ombra della barretta", min: 0, max: 40, da: 12, se: pdjSuo },
+      { k: "glassato.barra.ombra", t: "cursore", nome: "Ombra della barretta", i: "Più il numero è alto, più l'ombra è grande. 0 = nessuna ombra.", min: 0, max: 40, da: 12, se: pdjSuo },
     ] },
     { linguetta: "Aspetto", titolo: "Misure", se: pdjBarretta, righe: [
-      pdjQuale("barretta", "Misure della barretta da cambiare", { testo: "Accanto al testo", fondo: "In fondo allo schermo" }, { i: "Sul telefono e sul tablet la barretta può stare in fondo, sopra alla tastiera: lì ha misure sue." }),
+      pdjQuale("barretta", "Misure della barretta da cambiare", PDJ_OBSIDIAN.Platform.isMobile ? { fondo: PDJ_DI_QUALE_BARRETTA.fondo, testo: PDJ_DI_QUALE_BARRETTA.testo } : PDJ_DI_QUALE_BARRETTA, { i: "Sul telefono e sul tablet la barretta può stare in fondo, sopra alla tastiera: lì ha misure sue." }),
       { k: "glassato.barra.tasto", t: "cursore", nome: "Grandezza dei tasti della barretta", min: 16, max: 40, da: 22, se: pdjE("barretta", "testo") },
       { k: "glassato.barra.icona", t: "cursore", nome: "Grandezza delle icone della barretta", min: 10, max: 28, da: 16, se: pdjE("barretta", "testo") },
       { k: "glassato.barra.spazio", t: "cursore", nome: "Spazio fra i tasti della barretta", min: 0, max: 16, da: 4, se: pdjE("barretta", "testo") },
       { k: "glassato.barra.attorno", t: "cursore", nome: "Spazio attorno ai tasti della barretta", min: 0, max: 16, da: 4, se: pdjE("barretta", "testo") },
       { k: "glassato.barra.opacita", t: "cursore", nome: "Opacità della barretta", i: "100 = piena. Più è bassa, più si vede il testo sotto.", min: 30, max: 100, da: 100, se: pdjE("barretta", "testo") },
       { k: "glassato.barra.distanza", t: "cursore", nome: "Distanza della barretta dal testo", min: 0, max: 24, da: 6, se: pdjE("barretta", "testo") },
-      { k: "glassato.barra.maniglie", t: "cursore", nome: "Spazio per le maniglie di Android", i: "Sul telefono e sul tablet, quando la barretta sta sotto al testo: quanto si abbassa per non coprire le due maniglie della selezione.", min: 0, max: 48, da: 18, se: pdjE("barretta", "testo") },
+      { k: "glassato.barra.maniglie", t: "cursore", nome: "Spazio per le maniglie di Android", i: "Le maniglie sono le due gocce che trascini per allungare la selezione. Quando la barretta sta sotto al testo, si abbassa di tanto così per non coprirle. Solo sul telefono e sul tablet.", min: 0, max: 48, da: 18, se: pdjE("barretta", "testo") },
       { ...pdjDelFondo("tasto", 34), nome: "Grandezza dei tasti in fondo allo schermo", min: 16, max: 40 },
       { ...pdjDelFondo("icona", 22), nome: "Grandezza delle icone in fondo allo schermo", min: 10, max: 28 },
       { ...pdjDelFondo("spazio"), nome: "Spazio fra i tasti in fondo allo schermo", min: 0, max: 16 },
@@ -50651,7 +49258,7 @@ PDJ_DI["funzioni-mistiche"] = {
 };
 const PDJ_VIOLA = ["#7a5cff", "#b48ead"];
 const PDJ_COME_IL_TESTO = "1 = come il testo della nota.";
-const PDJ_COME_LA_SCRITTA = "Rispetto alla grandezza della scritta.";
+const PDJ_COME_LA_SCRITTA = "1 = quanto è grande la scritta.";
 const pdjSuperTitolo = (P) => P.settings.superNota.titolo;
 const pdjSuperAspetto = (P) => P.applicaAspettoSuperNota();
 const PDJ_NELLA_NOTA = pdjE("pagine", "nota"), pdjNellIndice = Object.assign((P, scheda) => pdjE("pagine", "indice")(P, scheda) && P.settings.outline.barraPagine !== "niente", { quale: "pagine" });
@@ -50659,13 +49266,13 @@ const PDJ_PAGINA_SUPER = {
   nome: "Dividi una nota in più pagine", icona: "book-copy", desc: "Le «super note»: i bottoni per cambiare pagina, i colori, l'elenco", modulo: "funzioni-mistiche",
   sezioni: [
     { linguetta: "Titolo e icona", titolo: "Il titolo e l'icona", righe: [
-      { k: "superNota.titolo.modo", ...pdjTessere("titolo"), nome: "Come si vede il titolo di una pagina", i: "«Argomento → Pagina» sulla stessa riga, o l'argomento sulla riga sopra. Toccando l'argomento si torna alla prima pagina.", voci: { riga: "Sulla stessa riga", sopra: "L'argomento sopra", briciola: "L'argomento sopra, piccolo" }, da: "riga", rifai: true },
+      { k: "superNota.titolo.modo", ...pdjTessere("titolo"), nome: "Come si vede il titolo di una pagina", i: "Il titolo di una pagina è «Argomento → Pagina»: l'argomento è il nome della nota divisa. Può stare sulla stessa riga o in quella sopra. Toccandolo torni alla prima pagina.", voci: { riga: "Sulla stessa riga", sopra: "L'argomento sopra", briciola: "L'argomento sopra, piccolo" }, da: "riga", rifai: true },
       { k: "superNota.nascondiProprieta", t: "si", nome: "Nascondi le proprietà nelle pagine", i: "La prima pagina invece le tiene, perché lì c'è l'ordine delle pagine." },
-      { k: "superNota.icona", t: "icona", nome: "Icona della nota divisa in pagine", i: "Si vede fra le cartelle, al posto di quella della cartella. Senza, c'è 📚.", rifai: true,
+      { k: "superNota.icona", t: "icona", nome: "Icona della nota divisa in pagine", i: "Nell'elenco dei file prende il posto dell'icona della cartella. Se non ne scegli una, c'è 📚.", rifai: true,
         scrivi: (P, v, scheda) => { P.settings.superNota.icona = v || ""; P.segnoCambiato(); scheda.salvaPresto(P); } },
-      pdjColoreTema("superNota.iconaColore", "Colore dell'icona della nota divisa", "", "", { i: "Di partenza, quello del testo lì intorno.", da: () => uxColoreHex("var(--text-normal)"), segue: true }),
+      pdjColoreTema("superNota.iconaColore", "Colore dell'icona della nota divisa", "", "", { i: "Di partenza è quello della scritta accanto.", da: () => uxColoreHex("var(--text-normal)"), segue: true }),
     ] },
-    { box: "Altri dettagli", linguetta: "Titolo e icona", titolo: "Altri dettagli", righe: [
+    { box: "Regola l'argomento e la freccia nel titolo", linguetta: "Titolo e icona", titolo: "Regola l'argomento e la freccia nel titolo", righe: [
       pdjColoreApp("superNota.titolo", "colore", "Colore dell'argomento nel titolo", pdjSuperAspetto),
       { k: "superNota.titolo.frecciaScura", t: "cursore", nome: "Quanto è scura la freccia nel titolo", i: "Nel titolo di una pagina: 0 = come l'argomento; più il numero è alto, più è scura.", min: 0, max: 80, passo: 5, da: 25, se: (P) => pdjSuperTitolo(P).modo === "riga" && !pdjSuperTitolo(P).frecciaSua },
       { k: "superNota.titolo.frecciaSua", t: "si", nome: "La freccia nel titolo ha un colore suo", i: "Nel titolo di una pagina. Spento, è il colore dell'argomento, più scuro.", se: (P) => pdjSuperTitolo(P).modo === "riga", rifai: true },
@@ -50681,7 +49288,7 @@ const PDJ_PAGINA_SUPER = {
     { linguetta: "Bottoni", titolo: "", modulo: "pannelli-pazzi", righe: [
       { k: "outline.barraPagine", t: "scelta", nome: "Nell'Indice: posizione dei bottoni", voci: { cima: "In cima", sotto: "In fondo", niente: "Non si vedono" }, rifai: true, se: pdjE("pagine", "indice"), da: "cima" },
     ] },
-    { box: "Altri dettagli", linguetta: "Bottoni", titolo: "Altri dettagli", se: PDJ_NELLA_NOTA, righe: [
+    { box: "Regola le misure dei bottoni", linguetta: "Bottoni", titolo: "Regola le misure dei bottoni", se: PDJ_NELLA_NOTA, righe: [
       { k: "superNota.barra.font", t: "cursore", nome: "Bottoni: grandezza della scritta", i: PDJ_COME_IL_TESTO, min: 0.5, max: 1.5, passo: 0.05, da: 0.85 },
       { k: "superNota.barra.bpv", t: "cursore", nome: "Bottoni: spazio sopra e sotto alla scritta", i: PDJ_COME_LA_SCRITTA, min: 0, max: 1.5, passo: 0.05, da: 0.45 },
       { k: "superNota.barra.bpo", t: "cursore", nome: "Bottoni: spazio ai lati della scritta", i: PDJ_COME_LA_SCRITTA, min: 0, max: 2.5, passo: 0.05, da: 0.9 },
@@ -50690,7 +49297,7 @@ const PDJ_PAGINA_SUPER = {
       { k: "superNota.barra.bordo", t: "cursore", nome: "Bottoni: spessore del bordo", min: 0, max: 4, passo: 0.5, da: 1 },
       { k: "superNota.barra.piu", t: "cursore", nome: "Bottoni: grandezza del «+»", min: 0.6, max: 2.5, passo: 0.05, da: 1.05 },
     ] },
-    { box: "Altri dettagli", linguetta: "Bottoni", titolo: "Altri dettagli", modulo: "pannelli-pazzi", se: pdjNellIndice, righe: [
+    { box: "Regola le misure dei bottoni nell'Indice", linguetta: "Bottoni", titolo: "Regola le misure dei bottoni nell'Indice", modulo: "pannelli-pazzi", se: pdjNellIndice, righe: [
       { k: "outline.aspetto.pagFont", t: "cursore", nome: "Nell'Indice: grandezza della scritta", min: 8, max: 20, da: 12 },
       { k: "outline.aspetto.pagBpv", t: "cursore", nome: "Nell'Indice: spazio sopra e sotto alla scritta", min: 0, max: 14, da: 5 },
       { k: "outline.aspetto.pagBpo", t: "cursore", nome: "Nell'Indice: spazio ai lati della scritta", min: 0, max: 24, da: 10 },
@@ -50699,7 +49306,7 @@ const PDJ_PAGINA_SUPER = {
       { k: "outline.aspetto.pagBordo", t: "cursore", nome: "Nell'Indice: spessore del bordo dei bottoni", min: 0, max: 4, da: 1 },
     ] },
     { linguetta: "Colori", titolo: "I colori delle pagine", righe: [
-      pdjColoreApp("superNota.colori", "sfondo", "Colore normale delle pagine", pdjSuperAspetto),
+      pdjColoreApp("superNota.colori", "sfondo", "Colore normale delle pagine", pdjSuperAspetto, { i: "Lo prendono le pagine a cui non hai dato un colore, né a mano né in base al nome." }),
       { k: "superNota.barra.velo", t: "cursore", nome: "Opacità dello sfondo dei bottoni", min: 0, max: 100, passo: 2, da: 18 },
       { k: "superNota.preset", t: "elenco", nome: "Colore delle pagine in base al nome", i: "Se il nome di una pagina contiene una di queste parole, la pagina ne prende il colore; se ne contiene più di una, vale la prima dell'elenco. Il colore scelto a mano su una pagina ha sempre la precedenza.", nuovo: "Aggiungi una parola", nessuna: "Nessuna parola.", gesti: "Questa parola", titolo: (v) => v.testo,
         segno: (casa, v) => pdjSegnoColore(casa, v.colore[pdjTema()]), crea: () => ({ testo: "", colore: { light: PDJ_VIOLA[0], dark: PDJ_VIOLA[1] } }), righe: [
@@ -50707,8 +49314,8 @@ const PDJ_PAGINA_SUPER = {
           pdjVoceTema("colore", "Colore della pagina", () => PDJ_VIOLA[pdjTema() === "dark" ? 1 : 0]),
         ] },
     ] },
-    { box: "Altri dettagli", linguetta: "Colori", titolo: "Altri dettagli", righe: [
-      pdjColoreTema("superNota.colori.testo", "Colore della scritta dei bottoni", "", "", { i: "C'è solo se hai cambiato il «Colore normale delle pagine».", da: () => uxColoreHex("var(--text-normal)"), segue: true, se: (P) => P.settings.superNota.colori.daAccento === false }),
+    { linguetta: "Colori", titolo: "I colori dei bottoni", righe: [
+      pdjColoreTema("superNota.colori.testo", "Colore della scritta dei bottoni", "", "", { i: "Di partenza è quello del testo. Se rimetti il «Colore normale delle pagine» com'era, torna com'era anche questo.", da: () => uxColoreHex("var(--text-normal)"), segue: true, se: (P) => P.settings.superNota.colori.daAccento === false }),
       pdjColoreNato("paginaSfondo", "Sfondo dei bottoni"),
       pdjColoreNato("paginaQuesta", "Sfondo della pagina aperta"),
     ] },
@@ -50717,7 +49324,7 @@ const PDJ_PAGINA_SUPER = {
       { k: "superNota.indice.font", t: "cursore", nome: "Elenco: grandezza della scritta", i: PDJ_COME_IL_TESTO, min: 0.5, max: 1.6, passo: 0.05, da: 1 },
       { k: "superNota.indice.bpv", t: "cursore", nome: "Elenco: altezza delle righe", i: PDJ_COME_LA_SCRITTA, min: 0, max: 1.5, passo: 0.05, da: 0.6 },
     ] },
-    { box: "Altri dettagli", linguetta: "Elenco delle pagine", titolo: "Altri dettagli", righe: [
+    { box: "Regola spazi, bordo e sfondo dell'elenco", linguetta: "Elenco delle pagine", titolo: "Regola spazi, bordo e sfondo dell'elenco", righe: [
       { k: "superNota.indice.bpo", t: "cursore", nome: "Elenco: spazio ai lati della scritta", i: PDJ_COME_LA_SCRITTA, min: 0, max: 2.5, passo: 0.05, da: 1 },
       { k: "superNota.indice.angoli", t: "cursore", nome: "Elenco: angoli", min: 0, max: 30, da: 10 },
       { k: "superNota.indice.bordo", t: "cursore", nome: "Elenco: spessore del bordo e delle linee", min: 0, max: 4, passo: 0.5, da: 1 },
@@ -50733,14 +49340,14 @@ const PDJ_PAGINA_CERCA = {
       { t: "esempio", figura: "cerca", didascalia: "Trova anche quello che sta dentro a callout e linguette chiusi, e nelle altre pagine della nota." },
       { k: "cerca.dove", t: "scelta", nome: "Posizione della barra di ricerca", voci: { basso: "In basso", alto: "In alto" }, da: "basso" },
       pdjColoreApp("cerca", "colore", "Colore della barra di ricerca", (P) => P.applicaColori()),
+      pdjColoreNato("trovato", "Sfondo delle parole trovate"),
+      { k: "cerca.cornice", t: "cursore", nome: "Cornice attorno alla nota mentre cerchi", i: "Ha il colore della barra. Più il numero è alto, più è spessa; 0 = niente cornice.", min: 0, max: 8, da: 2 },
     ] },
-    { box: "Altri dettagli", titolo: "Altri dettagli", righe: [
+    { box: "Regola aspetto e animazione della barra", titolo: "Regola aspetto e animazione della barra", righe: [
       { k: "cerca.angoli", t: "cursore", nome: "Angoli della barra di ricerca", min: 0, max: 30, da: 10 },
-      { k: "cerca.cornice", t: "cursore", nome: "Cornice attorno alla nota mentre cerchi", i: "Del colore della barra. 0 = niente.", min: 0, max: 8, da: 2 },
       { k: "cerca.comparsa", t: "scelta", nome: "Animazione della barra di ricerca", voci: { srotola: "Scivola dal bordo", sfumata: "In dissolvenza", niente: "Nessuna" }, da: "srotola", rifai: true },
       { k: "cerca.durata", t: "cursore", nome: "Durata dell'animazione della barra", i: "In millesimi di secondo: 1000 = un secondo.", min: 0, max: 600, passo: 20, da: 180, se: (P) => P.settings.cerca.comparsa !== "niente" },
       pdjColoreNato("cercaSfondo", "Sfondo della barra di ricerca"),
-      pdjColoreNato("trovato", "Sfondo delle parole trovate"),
     ] },
   ],
 };
@@ -50881,7 +49488,7 @@ function pdjMenuElenco(casa, P, scheda, dove) {
     }
     pdjMenuPresa(testa.settingEl, { scheda, chi, o, radice, accetta, sposta });
     box.toggleClass("e-linea", linea); box.toggleClass("e-spenta", nasconde);
-    if (linea) { testa.setName("Linea").addExtraButton((b) => b.setIcon("trash-2").setTooltip("Togli la linea").onClick(() => togli(o))); return; }
+    if (linea) { testa.setName("Linea").addExtraButton((b) => b.setIcon("trash-2").setTooltip("Elimina la linea").onClick(() => togli(o))); return; }
     testa.setName(x === "…" ? "Le voci degli altri plugin" : c.nome);
     o.dice = () => testa.setDesc(pdjMenuStato(P, dove, x));
     if (x !== "…") testa.addToggle((t) => t.setValue(!nasconde).setTooltip(nasconde ? "Falla vedere" : "Nascondila").onChange((v) => {
@@ -50993,14 +49600,14 @@ const PDJ_RIGHE_LINK = pdjRigheFoglio("link", "Scegli tu l'aspetto dei link", "S
   { voce: "colore", t: "colore", nome: "Colore dei link", i: "Vale per i link che non seguono una regola di «Per cartella o per tag».", da: () => uxColoreHex("var(--link-color)") },
   { voce: "peso", t: "scelta", nome: "Grassetto dei link", voci: { obsidian: "Come il testo", medio: "Un po' più spesso", grassetto: "Grassetto" }, da: "obsidian" },
   { voce: "sotto", ...pdjTessere("link"), nome: "Linea o sfondo dei link", voci: PDJ_LINEE_LINK, da: "niente" },
-  { voce: "sopra", ...pdjTessere("sopra"), nome: "Effetto dei link col mouse sopra", voci: { luce: "Sfondo con una luce che scorre", riflesso: "Un riflesso passa sulle lettere", iridescente: "Riflesso di tanti colori", evidenziatore: "Evidenziatore che si riempie", accende: "Le lettere si accendono", niente: "Niente" }, da: "luce" },
-  { voce: "nuovaColore", t: "colore", nome: "Colore dei link a note da creare", i: "Ha la precedenza sulle regole.", da: { light: "#b24b63", dark: "#ff91a7" } },
+  { voce: "sopra", ...pdjTessere("sopra"), nome: "Effetto dei link col mouse sopra", voci: { luce: "Sfondo con una luce che scorre", riflesso: "Riflesso che passa sulle lettere", iridescente: "Riflesso di tanti colori", evidenziatore: "Evidenziatore che si riempie", accende: "Lettere che si accendono", niente: "Niente" }, da: "luce" },
+  { voce: "nuovaColore", t: "colore", nome: "Colore dei link a note da creare", i: "Ha la precedenza sui colori scelti in «Per cartella o per tag».", da: { light: "#b24b63", dark: "#ff91a7" } },
   { voce: "nuovaForza", t: "cursore", nome: "Opacità dei link a note da creare", i: "100 = come gli altri link.", min: 20, max: 100, da: 80 },
   { voce: "nuovaSotto", ...pdjTessere("nuova"), nome: "Linea o sfondo dei link a note da creare", voci: pdjLineeLink("puntini", "trattini", "ondulata", "evidenziatore", "sfondo", "cornice", "niente"), da: "puntini" },
-  { voce: "nuovaSopra", ...pdjTessere("nuova"), nome: "Effetto dei link a note da creare", voci: pdjLineeLink("ondulata", "puntini", "trattini", "sottolineatura", "cornice", "niente"), da: "ondulata" },
+  { voce: "nuovaSopra", ...pdjTessere("nuova"), nome: "Linea col mouse sopra ai link a note da creare", voci: pdjLineeLink("ondulata", "puntini", "trattini", "sottolineatura", "cornice", "niente"), da: "ondulata" },
   { voce: "spessore", t: "cursore", nome: "Spessore della linea dei link", min: 0.5, max: 6, passo: 0.5, da: 1.5 },
   { voce: "distanza", t: "cursore", nome: "Distanza della linea dal testo dei link", min: 0, max: 8, da: 1 },
-  { voce: "forza", t: "cursore", nome: "Opacità della linea o dello sfondo dei link", i: "100 = pieno.", min: 5, max: 100, da: 40 },
+  { voce: "forza", t: "cursore", nome: "Opacità della linea o dello sfondo dei link", i: "Linea e sfondo hanno il colore del link. 100 = pieno, più basso = più trasparente.", min: 5, max: 100, da: 40 },
   { voce: "durata", t: "cursore", nome: "Durata dell'effetto sui link", i: "In secondi: più il numero è alto, più l'effetto è lento.", min: 0.3, max: 6, passo: 0.05, da: 1 },
 ]);
 const pdjRegolaLink = (r, P) => createFragment((f) => {
@@ -51010,35 +49617,35 @@ const pdjRegolaLink = (r, P) => createFragment((f) => {
 });
 const pdjDiCartella = (r) => r.tipo !== "tag";
 const PDJ_ELENCO_LINK = { k: "linkRegole", t: "elenco", nome: "Regole per i link", nuovo: "Aggiungi una regola", nessuna: "Nessuna regola: i link sono tutti uguali.",
-  i: "Ogni regola guarda la nota a cui porta il link: in quale cartella sta, o che tag ha. Se ne valgono più di una, ha la precedenza quella più in alto; quello che lì non hai scelto lo prende dalla successiva (colore e grassetto vanno insieme). Vale in note, schede, elenchi dei file, ricerca e collegamenti.",
+  i: "Una regola cambia i link che portano alle note di una cartella, o alle note con un certo tag. Se per la stessa nota valgono più regole, ha la precedenza quella più in alto: le altre aggiungono solo quello che lei non dice. Colore e grassetto vanno insieme, tutti e due dalla stessa regola. Vale nelle note e anche nelle schede, negli elenchi dei file, nella ricerca e nei collegamenti.",
   accesa: "attiva", inTesta: true, inCima: true, titolo: (r) => (r.valore ? (r.tipo === "tag" ? "#" : "") + r.valore : "Regola nuova"), nota: pdjRegolaLink,
   crea: () => ({ id: "link-" + Date.now(), attiva: true, tipo: "cartella", valore: "", colore: "", peso: "", prima: "", dopo: "", sfondo: "", soli: false }), righe: [
     { k: "tipo", t: "scelta", nome: "La regola vale per", voci: { cartella: "Le note di una cartella", tag: "Le note con un tag" }, da: "cartella" },
     { k: "valore", t: "testo", percorso: true, nome: "Cartella della nota", i: "Vale anche per le cartelle che ci stanno dentro.", vuota: "Progetti/Casa", suggerisci: "cartelle", se: pdjDiCartella },
     { k: "valore", t: "testo", nome: "Tag della nota", i: "Vale anche per i suoi sotto-tag, come #casa/giardino per #casa.", vuota: "casa", suggerisci: "tag", se: (r) => !pdjDiCartella(r) },
-    { k: "colore", t: "colore", nome: "Colore del link", i: "Se lasci quello di partenza, lo decide un'altra regola.", da: () => uxColoreHex("var(--link-color)"), segue: true },
+    { k: "colore", t: "colore", nome: "Colore del link", i: "Se lasci quello di partenza, questa regola non cambia il colore.", da: () => uxColoreHex("var(--link-color)"), segue: true },
     { k: "peso", t: "scelta", nome: "Grassetto del link", voci: { "": "Come il testo", normale: "Mai", medio: "Un po' più spesso", grassetto: "Grassetto" }, da: "" },
     { k: "prima", t: "testo", nome: "Segno prima del nome", i: "Un'emoji, o qualche lettera.", vuota: "nessuno" },
     { k: "dopo", t: "testo", nome: "Segno dopo il nome", i: "Un'emoji, o qualche lettera.", vuota: "nessuno" },
-    { k: "sfondo", t: "colore", nome: "Sfondo del link", i: "Di partenza non c'è.", da: () => uxColoreHex("var(--background-primary)"), segue: true },
-    { k: "soli", t: "si", nome: "Ignora i segni delle regole più in basso", i: "Acceso, le regole più in basso non aggiungono la loro emoji.", da: false },
+    { k: "sfondo", t: "colore", nome: "Sfondo del link", i: "Se non lo scegli, questa regola non mette nessuno sfondo.", da: () => uxColoreHex("var(--background-primary)"), segue: true },
+    { k: "soli", t: "si", nome: "Ignora i segni delle regole più in basso", i: "Serve quando per la stessa nota valgono più regole. Acceso, quelle più in basso non aggiungono i loro segni prima e dopo il nome.", da: false },
   ] };
 const PDJ_STATO_LINK = { t: "stato", nome: "Regole in attesa", i: "Finché i link li colora un altro plugin, queste regole non partono.", se: (P) => !!P.coloreLink.altrui, stato: (P) => "Adesso i link li colora " + P.coloreLink.altrui + ": partono appena lo spegni." };
 const pdjVoceTag = (S, tag) => ({ id: tag, tag, get colore() { return S.coloriTagScelti[tag]; }, set colore(c) { S.coloriTagScelti[tag] = c; } });
 const PDJ_PAGINA_ASPETTO = {
   nome: "Aspetto del testo", icona: "type", desc: "Grassetto e corsivo, elenchi, citazioni, linee divisorie, tag", modulo: "interfaccia-nutellosa",
   sezioni: [
-    { linguetta: "Grassetto e corsivo", titolo: "Grassetto e corsivo", i: "Nelle note, mentre scrivi e mentre leggi.", righe: pdjRigheFoglio("grassetto", "Grassetto e corsivo colorati", "Spenti, hanno il colore del testo.", [
+    { linguetta: "Grassetto e corsivo", titolo: "Grassetto e corsivo", i: "Vale nelle note, mentre scrivi e mentre leggi.", righe: pdjRigheFoglio("grassetto", "Grassetto e corsivo colorati", "Spenti, hanno il colore del testo.", [
       { voce: "grassetto", t: "colore", nome: "Colore del grassetto", da: { light: "#d96c75", dark: "#f18e8e" } },
       { voce: "corsivo", t: "colore", nome: "Colore del corsivo", da: { light: "#8e7cc3", dark: "#b4a7d6" } },
       { voce: "aurora", t: "si", nome: "Grassetto e corsivo insieme: scritta sfumata", i: "Le parole in grassetto e corsivo insieme passano da un colore all'altro. Spento, hanno il colore del corsivo.", rifai: true },
       { voce: "tinte", t: "colori", nome: "I quattro colori della scritta sfumata", da: { light: PDJ_AURORA, dark: PDJ_AURORA }, se: pdjAurora },
-      { voce: "angolo", t: "cursore", nome: "Inclinazione della scritta sfumata", i: "In gradi: 90 = da sinistra a destra, 180 = dall'alto in basso.", min: 0, max: 360, passo: 5, da: 90, se: pdjAurora },
+      { voce: "angolo", t: "cursore", nome: "Direzione dei colori della scritta sfumata", i: "Da che parte vanno i colori, in gradi: 90 = da sinistra a destra, 180 = dall'alto in basso.", min: 0, max: 360, passo: 5, da: 90, se: pdjAurora },
       { voce: "bagliore", t: "si", nome: "Alone di luce attorno alla scritta sfumata", se: pdjAurora },
-      { voce: "muove", t: "si", nome: "La scritta sfumata si muove", rifai: true, se: pdjAurora },
+      { voce: "muove", t: "si", nome: "I colori della scritta sfumata si muovono", rifai: true, se: pdjAurora },
       { voce: "velocita", t: "cursore", nome: "Durata del movimento della sfumatura", i: "In secondi: più il numero è alto, più il movimento è lento.", min: 1, max: 20, da: 8, se: (P) => pdjAurora(P) && P.settings.grassetto.muove },
     ]) },
-    { linguetta: "Elenchi", titolo: "Elenchi", i: "Puntati e numerati. Ogni livello ha il suo segno e il suo colore, lo stesso della linea che scende da lui; dopo il decimo si ricomincia.", righe: pdjRigheFoglio("liste", "Elenchi con un segno e un colore per livello", "Spenti, sono quelli di Obsidian.", [
+    { linguetta: "Elenchi", titolo: "Elenchi", i: "Vale per gli elenchi puntati e per quelli numerati. Ogni livello ha un segno e un colore suoi, e la linea che scende da lui ha lo stesso colore. I livelli sono dieci: all'undicesimo si ricomincia dal primo.", righe: pdjRigheFoglio("liste", "Elenchi con un segno e un colore per livello", "Spenti, sono quelli di Obsidian.", [
       { voce: "colori", t: "colori", nome: "Colori dei livelli degli elenchi", i: "Dal primo livello al decimo.", da: {
         light: ["#5b46b8", "#1f5576", "#644986", "#93543b", "#2f6b39", "#7d6a24", "#2b7f7f", "#a8508f", "#3f76b5", "#6f6f6f"], dark: ["#6854c1", "#3f86b3", "#9b7bc4", "#c98363", "#468b50", "#a38c35", "#3aa6a6", "#c96eb7", "#6196d6", "#9a9a9a"] } },
       { voce: "segni", t: "tendine", nome: "Segno di ogni livello negli elenchi puntati", voci: (P) => P.fogli.segni() },
@@ -51046,11 +49653,11 @@ const PDJ_PAGINA_ASPETTO = {
       { voce: "numeri", t: "tendine", nome: "Numeri di ogni livello negli elenchi numerati", i: "Si vedono quando leggi la nota: mentre scrivi resta il numero che hai scritto.",
         voci: () => ({ decimal: "1, 2, 3", "decimal-leading-zero": "01, 02, 03", "upper-alpha": "A, B, C", "lower-alpha": "a, b, c", "upper-roman": "I, II, III", "lower-roman": "i, ii, iii" }) },
       { voce: "spessore", t: "cursore", nome: "Spessore della linea degli elenchi", i: "0 = nessuna linea.", min: 0, max: 6, passo: 0.5, da: 1 },
-      { voce: "opacita", t: "cursore", nome: "Opacità della linea degli elenchi", i: "100 = pieno. La linea del punto dove sei è sempre piena.", min: 0, max: 100, passo: 5, da: 65 },
+      { voce: "opacita", t: "cursore", nome: "Opacità della linea degli elenchi", i: "100 = piena, più basso = più trasparente. La linea del livello in cui hai il cursore è sempre piena.", min: 0, max: 100, passo: 5, da: 65 },
     ]) },
     { linguetta: "Citazioni", titolo: "Citazioni", i: "Le righe che cominciano con >. Vale quando leggi la nota.", righe: pdjRigheFoglio("citazioni", "Citazioni dentro a un riquadro", "Spento, hanno solo la riga a sinistra di Obsidian.", [
       { voce: "bordo", t: "colore", nome: "Colore del bordo delle citazioni", da: { light: "#5d9cec", dark: "#5d9cec" } },
-      { voce: "sfondo", t: "colore", nome: "Colore dello sfondo delle citazioni", i: "Di partenza non c'è.", da: () => uxColoreHex("var(--background-primary)") },
+      { voce: "sfondo", t: "colore", nome: "Colore dello sfondo delle citazioni", i: "Se non lo scegli, il riquadro è trasparente.", da: () => uxColoreHex("var(--background-primary)") },
       { voce: "scritta", t: "colore", nome: "Colore della scritta delle citazioni", da: () => uxColoreHex("var(--text-normal)") },
       { voce: "spessore", t: "cursore", nome: "Spessore del bordo delle citazioni", min: 0, max: 12, da: 3 },
     ]) },
@@ -51059,17 +49666,17 @@ const PDJ_PAGINA_ASPETTO = {
       { voce: "colore", t: "scelta", nome: "Quanti colori ha la linea divisoria", voci: { arcobaleno: "Arcobaleno", quattro: "Quattro colori scelti da te", uno: "Un colore solo" }, da: "arcobaleno", rifai: true },
       { voce: "tinte", t: "colori", nome: "I quattro colori della linea", i: "Da sinistra a destra.", da: { light: ["#5d9cec", "#84ecec", "#94ec8c", "#ba8be1"], dark: ["#5d9cec", "#2ec4c4", "#38ce2a", "#b962ff"] }, se: (P) => pdjDivisore(P).colore === "quattro" },
       { voce: "segno", t: "scelta", nome: "Segno al centro della linea", voci: Object.fromEntries(["✦", "✿", "♥", "●", "◆", "☾", "❦", "∞"].map((x) => [x, x])), da: "✦", se: (P) => pdjDivisore(P).forma === "segno" },
-      { voce: "uno", t: "colore", nome: "Colore unico della linea divisoria", i: "Della linea a un colore solo e del segno al centro.", da: { light: "#5d9cec", dark: "#84ecec" }, se: (P) => pdjDivisore(P).colore === "uno" || pdjDivisore(P).forma === "segno" },
+      { voce: "uno", t: "colore", nome: "Colore unico della linea divisoria", i: "Vale per la linea a un colore solo e per il segno al centro.", da: { light: "#5d9cec", dark: "#84ecec" }, se: (P) => pdjDivisore(P).colore === "uno" || pdjDivisore(P).forma === "segno" },
       { voce: "spazio", t: "cursore", nome: "Spazio sopra e sotto alla linea", i: "1 = una riga di testo. Mentre scrivi lo spazio è al massimo mezza riga.", min: 0, max: 6, passo: 0.1, da: 2.5 },
       { voce: "grandezza", t: "cursore", nome: "Grandezza dei segni della linea", min: 0.5, max: 8, passo: 0.25, da: 1.75, se: (P) => !pdjLineaPiena(P) },
       { voce: "distanza", t: "cursore", nome: "Distanza fra i segni della linea", min: 3, max: 60, da: 15, se: (P) => !pdjLineaPiena(P) && pdjDivisore(P).forma !== "onde" },
       { voce: "spessore", t: "cursore", nome: "Spessore della linea divisoria", min: 1, max: 12, da: 2, se: pdjLineaPiena },
-      { voce: "opacita", t: "cursore", nome: "Opacità della linea divisoria", i: "100 = pieno.", min: 5, max: 100, passo: 5, da: 40 },
+      { voce: "opacita", t: "cursore", nome: "Opacità della linea divisoria", i: "100 = piena, più basso = più trasparente.", min: 5, max: 100, passo: 5, da: 40 },
     ]) },
     { linguetta: "Tag", titolo: "Tag", modulo: "pannelli-pazzi", righe: [
       { k: "coloriTag", t: "si", nome: "Ogni tag ha il suo colore", presa: "Colored Tags", i: "Nel testo, nelle proprietà e nell'elenco dei tag. Un tag nuovo prende un colore da solo, lo stesso su tutti i tuoi dispositivi.", da: () => false, rifai: true,
         stato: (P) => (P.tagColorati.altrui() ? "Il plugin «Colored Tags» è ancora acceso: finché c'è, ci pensa lui." : "") },
-      { k: "coloriTagScelti", t: "elenco", togli: true, nome: "Colori dei tag scelti da te", i: "Si scelgono anche dalla nota: tasto destro sul tag, o tienilo premuto. Valgono anche per i suoi sotto-tag, come #lavoro/riunioni per #lavoro.", nuovo: "Scegli un tag…", nessuna: "Nessuno: i colori sono quelli automatici.", inTesta: true, senzaOrdine: true,
+      { k: "coloriTagScelti", t: "elenco", nome: "Colori dei tag scelti da te", i: "Puoi scegliere il colore anche da una nota: tasto destro sul tag, o sul telefono tienilo premuto. Il colore di un tag vale anche per i suoi sotto-tag: quello di #lavoro anche per #lavoro/riunioni.", nuovo: "Scegli un tag…", nessuna: "Nessuno: i colori sono quelli automatici.", inTesta: true, senzaOrdine: true,
         se: (P) => P.settings.coloriTag === true, titolo: (v) => "#" + v.tag, segno: (casa, v) => pdjSegnoColore(casa, v.colore),
         scelte: (S, P) => Object.fromEntries([...new Set(P.tagColorati.noti.values())].filter((t) => !S.coloriTagScelti[t]).sort((a, b) => a.localeCompare(b)).map((t) => [t, "#" + t])),
         crea: (P, S, tag) => ({ id: tag, tag, colore: P.tagColorati.automatico(tag) }), leggiVoci: (S) => Object.keys(S.coloriTagScelti).sort((a, b) => a.localeCompare(b)).map((t) => pdjVoceTag(S, t)),
@@ -51082,12 +49689,12 @@ const PDJ_PAGINA_LINK = {
   nome: "Link", icona: "link", desc: "Colore, linea ed effetti; le note da creare; regole per cartella e per tag", modulo: "interfaccia-nutellosa",
   sezioni: [
     { linguetta: "Tutti i link", titolo: "Tutti i link", righe: [{ t: "esempio", figura: "link", didascalia: "Un link comune, uno con la regola della sua cartella, e uno a una nota da creare." }, ...PDJ_RIGHE_LINK.slice(0, 5)] },
+    { box: "Regola la linea e l'effetto dei link", linguetta: "Tutti i link", titolo: "Regola la linea e l'effetto dei link", righe: PDJ_RIGHE_LINK.slice(9) },
     { linguetta: "Tutti i link", titolo: "Quando incolli un indirizzo", righe: [
       { t: "esempio", figura: "incolla", didascalia: "Lo stesso indirizzo, incollato in una nota." },
-      { k: "incolla.titolo", t: "si", nome: "Un indirizzo incollato prende il titolo della pagina", presa: "Auto Link Title", i: "Anche trascinato dal browser. Chiede il titolo al sito, quindi serve internet: se il sito non risponde resta l'indirizzo. Per tornare all'indirizzo basta «annulla»." },
+      { k: "incolla.titolo", t: "si", nome: "Un indirizzo incollato prende il titolo della pagina", presa: "Auto Link Title", i: "Al posto dell'indirizzo vedi il titolo della pagina, e il link funziona lo stesso. Vale anche per un indirizzo trascinato dal browser. Serve internet: se il sito non risponde, resta l'indirizzo. Se preferivi l'indirizzo, basta «annulla»." },
     ] },
-    { box: "Altri dettagli", linguetta: "Tutti i link", titolo: "Altri dettagli", righe: PDJ_RIGHE_LINK.slice(9) },
-    { linguetta: "Note da creare", titolo: "Link a note da creare", i: "Portano a una nota che non c'è ancora, o che è vuota. Vale quando leggi: mentre scrivi, il link è quello di Obsidian.", righe: [...PDJ_RIGHE_LINK.slice(5, 9),
+    { linguetta: "Note da creare", titolo: "Link a note da creare", i: "Sono i link che portano a una nota che non c'è ancora, o che è vuota.", righe: [...PDJ_RIGHE_LINK.slice(5, 9),
       { modulo: "funzioni-mistiche", k: "aprire.ritardoFantasma", t: "cursore", nome: "Attesa sui link a note da creare", i: "Se tieni fermo il mouse su un link a una nota da creare, una finestrella ti chiede se crearla. Qui scegli dopo quanto compare, in millesimi di secondo: 1000 = un secondo, 0 = subito.", min: 0, max: 2000, passo: 50, da: 400 },
     ] },
     { linguetta: "Per cartella o per tag", titolo: "Link diversi per cartella o per tag", righe: [PDJ_STATO_LINK, PDJ_ELENCO_LINK] },
@@ -51097,8 +49704,9 @@ const PDJ_NOTE = {
   id: "note", nome: "Note e testo", icona: "file-text", desc: "Il testo, i titoli, i link, le note divise in pagine",
   pagine: [
     ...pdjCategoria("La pagina e il testo", PDJ_PAGINA_PAGINA, PDJ_PAGINA_INTESTAZIONE, PDJ_PAGINA_TITOLI, PDJ_PAGINA_BLOCCO, PDJ_PAGINA_ASPETTO, PDJ_PAGINA_LINK),
-    ...pdjCategoria("Mentre scrivi", PDJ_PAGINA_LISCIO, PDJ_PAGINA_SELEZIONE, PDJ_PAGINA_CERCA),
+    ...pdjCategoria("Mentre scrivi", PDJ_PAGINA_LISCIO, PDJ_PAGINA_SELEZIONE),
     ...pdjCategoria("Note fatte di altre note", PDJ_PAGINA_SUPER, PDJ_PAGINA_EMBED),
+    ...pdjCategoria("Funzioni", PDJ_PAGINA_CERCA, PDJ_PAGINA_VUOTE),
   ],
 };
 const PDJ_OPACA = "100 = pieno; più è basso, più è trasparente.";
@@ -51115,6 +49723,7 @@ PDJ_DI["pannelli-pazzi"] = {
     [/^(blocks|contextButtons|contextButtonsAppearance|appearance)\b/, (P) => P.refreshViews()],
     [/^outline\.(aspetto\.|barraPagine)/, (P) => P.riapplicaMisureStruttura()],
     [/^outline\.(lente|h1Acceso)\./, pdjLente],
+    [/^(outline\.|derivati\.h1Acceso|icone\.struttura)/, (P, _, k) => pdjRifaiIndice(P, k)],
     [/^proprieta\./, pdjProprietaVive],
     [/^proprieta\.strutturali\./, (P) => { P.testaNota?.rifaiTutto(); P.perLeImpostazioni().rinfrescaIlRiquadro(); }],
     [/^proprieta\.(regole|mostraFantasma|tipi|nascoste)\b/, (P) => P.testaNota?.rifaiTutto()],
@@ -51128,6 +49737,28 @@ PDJ_DI["pannelli-pazzi"] = {
     [/^icone\./, (P) => { P.registraINostriPannelli(); P.ricostruisciFusioni(); }],
   ],
 };
+let pdjIndiceVivo = null;
+const pdjRifaiIndice = (P, k) => {
+  const v = pdjIndiceVivo;
+  if (!v?.radice()?.isConnected) return;
+  v.applicaLente();
+  void v.aggiorna().then(() => { if (k.endsWith("evidenziaSecondi")) v.evidenziaATempo(v.righeDisegnate[5].riga); });
+};
+function pdjDisegnaIndice(casa, P) {
+  casa.addClass("pdj-indice-esempio");
+  casa.createDiv({ cls: "pdj-anteprima-nome", text: "Anteprima: tocca un titolo per vederlo evidenziato" });
+  const vista = pdjIndiceVivo = P.perLeImpostazioni().indiceDEsempio(casa.createDiv({ cls: "pdj-indice-vetro" }));
+  return () => { vista.unload(); if (pdjIndiceVivo === vista) pdjIndiceVivo = null; };
+}
+function pdjDisegnaUnione(casa, P) {
+  casa.addClass("pdj-unione");
+  const { fusoDEsempio } = P.perLeImpostazioni(), fila = casa.createDiv({ cls: "pdj-unione-fila" });
+  fusoDEsempio(fila.createDiv({ cls: "pdj-vetro" }), "scorrimento", !pdjFermo());
+  const testo = fila.createDiv({ cls: "pdj-unione-testo" });
+  testo.createDiv({ cls: "pdj-unione-titolo", text: "Che cos'è un pannello unito" });
+  testo.createDiv({ text: "Più pannelli laterali dentro a uno solo: qui l'indice dei titoli e le proprietà. Così li vedi insieme, senza passare da una linguetta all'altra." });
+  testo.createDiv({ text: "Scegli tu quali pannelli mettere e come si vedono." });
+}
 const PDJ_TITOLI_INDICE = Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => ["h" + n, "H" + n]));
 const pdjTitoloH = (h) => ({ k: "outline.aspetto.testo" + h.toUpperCase(), t: "cursore", nome: h.toUpperCase() + ": grandezza nel pannello", i: "0 = come gli altri titoli.", min: 0, max: 32, da: 0, se: pdjE("indice", h) });
 const pdjDeiModi = (r) => Object.defineProperties({ t: "cursore", ...r }, Object.fromEntries(["min", "max", "passo"].map((x) => [x, { enumerable: true, get: () => pluginDi("pannelli-pazzi")?.perLeImpostazioni().opzioneDeiModi(r.k)[x] }])));
@@ -51153,7 +49784,7 @@ const pdjQuando = (di) => ({ k: "showWhen", t: "regole", nome: "In quali note si
 const PDJ_VISTA = { k: "views", t: "elenco", nome: "Cosa c'è nella sezione", nuovo: "Aggiungi un elenco", nessuna: "Ancora niente: la sezione è vuota.", gesti: "Copia o elimina l'elenco",
   crea: pdjVistaNuova, titolo: (v) => v.name || PDJ_FA_VEDERE[v.engine + ":" + v.mode] || "Un elenco",
   righe: [
-    { k: "engine", t: "scelta", nome: "Cosa fa vedere", i: "Le note madre sono quelle col nome delle cartelle che contengono la nota. Per gli elenchi Dataview serve il plugin Dataview.", voci: PDJ_FA_VEDERE,
+    { k: "engine", t: "scelta", nome: "Cosa fa vedere", i: "Le note madre sono le folder note delle cartelle che contengono la nota: se sei in Cartella/Sottocartella, la nota Sottocartella e la nota Cartella. Per gli elenchi Dataview serve il plugin Dataview.", voci: PDJ_FA_VEDERE,
       leggi: (v) => v.engine + ":" + v.mode, scrivi: (v, x) => { [v.engine, v.mode] = x.split(":"); if (v.mode === "visual") v.config ||= pdjElencoNuovo(); else if (v.engine === "pannelli-pazzi") v.options ||= {}; }, rifai: true },
     { k: "name", t: "testo", nome: "Nome dell'elenco", i: "Si legge solo qui, per ritrovarlo.", vuota: "quello che fa vedere" },
     { k: "enabled", t: "si", nome: "L'elenco si vede", da: true },
@@ -51166,8 +49797,8 @@ const PDJ_VISTA = { k: "views", t: "elenco", nome: "Cosa c'è nella sezione", nu
     { k: "options.displayLabel", t: "scelta", nome: "Come si chiama ogni fonte", voci: { "parent-folder": "Col nome della sua cartella", file: "Col nome della nota" }, da: "parent-folder", se: pdjModo("sources-table") },
     { k: "config.type", t: "scelta", nome: "Che forma ha", voci: { list: "Un elenco puntato", table: "Una tabella", task: "Le cose da fare", calendar: "Un calendario" }, da: "list", se: pdjModo("visual"), rifai: true },
     { k: "config.source.mode", t: "scelta", nome: "Da dove prende le note", voci: { folder: "Da una cartella", tag: "Da un tag", raw: "Scritto a mano, nel linguaggio di Dataview" }, da: "folder", se: pdjModo("visual"), rifai: true },
-    { k: "config.source.value", t: "testo", nome: "Quale cartella o quale tag", percorso: true, vuota: "tutte le note", suggerisci: (v) => (pdjLeggi(v, "config.source.mode") === "folder" ? "cartelle" : ""), se: pdjModo("visual") },
-    { k: "config.withoutId", t: "si", nome: "Nascondi la colonna col nome della nota", se: (v) => v.mode === "visual" && ["list", "table"].includes(v.config.type) },
+    { k: "config.source.value", t: "testo", nome: "Quale cartella o quale tag", i: "Se hai scelto «Scritto a mano», per esempio: #tag-1 or #tag-2. Se lo lasci vuoto, prende tutte le note.", percorso: true, vuota: "tutte le note", suggerisci: (v) => (pdjLeggi(v, "config.source.mode") === "folder" ? "cartelle" : ""), se: pdjModo("visual") },
+    { k: "config.withoutId", t: "si", nome: "Nascondi la colonna col nome della nota", i: "Dataview la mette da solo, per prima. In un elenco puntato è il nome all'inizio di ogni riga.", se: (v) => v.mode === "visual" && ["list", "table"].includes(v.config.type) },
     { k: "config.listExpression", t: "testo", nome: "Cosa scrive per ogni nota", i: "Per esempio file.link (il collegamento alla nota) o il nome di una proprietà.", vuota: "file.link", se: (v) => v.mode === "visual" && v.config.type === "list" },
     { k: "config.calendarExpression", t: "testo", nome: "Il giorno di ogni nota", i: "Una proprietà con la data, o file.day.", vuota: "file.day", se: (v) => v.mode === "visual" && v.config.type === "calendar" },
     { k: "config.columns", t: "elenco", nome: "Le colonne", nuovo: "Aggiungi una colonna", gesti: "Copia o elimina la colonna", se: (v) => v.mode === "visual" && v.config.type === "table",
@@ -51182,7 +49813,7 @@ const PDJ_VISTA = { k: "views", t: "elenco", nome: "Cosa c'è nella sezione", nu
         { k: "value", t: "testo", nome: "Quante righe al massimo", se: (c) => c.type === "limit", leggi: (c) => (c.value ? String(c.value) : ""), scrivi: (c, v) => { c.value = Math.max(0, Math.floor(Number(v)) || 0); } },
         { k: "direction", t: "scelta", nome: "In che verso", voci: { ASC: "Dal più piccolo, dalla A", DESC: "Dal più grande, dalla Z" }, da: "ASC", se: (c) => c.type === "sort" },
       ] },
-    { k: "config.anteprima", t: "stato", nome: "Come lo legge Dataview", se: pdjModo("visual"), stato: (v, P) => (v.mode === "visual" ? P.perLeImpostazioni().compileVisualQuery(v.config) : "-") },
+    { k: "config.anteprima", t: "stato", nome: "Il codice del Dataview che ne esce", se: pdjModo("visual"), stato: (v, P) => (v.mode === "visual" ? P.perLeImpostazioni().compileVisualQuery(v.config) : "-") },
     { k: "code", t: "lungo", nome: "Il codice dell'elenco", se: pdjModo("dql", "javascript") },
   ] };
 const PDJ_SEZIONE = { k: "sections", t: "elenco", nome: "Le sezioni del riquadro", nuovo: "Aggiungi una sezione", nessuna: "Nessuna sezione: il riquadro è vuoto.", gesti: "Copia o elimina la sezione",
@@ -51213,7 +49844,7 @@ const PDJ_RIQUADRI = { k: "blocks", t: "elenco", nome: "I tuoi riquadri", i: "Pe
     { k: "style.padding", t: "cursore", nome: "Spazio dentro al riquadro", min: 0, max: 50, da: 10 },
     { k: "style.marginBottom", t: "cursore", nome: "Spazio sotto al riquadro", min: 0, max: 50, da: 10 },
   ] };
-const PDJ_BOTTONI = { k: "contextButtons", t: "elenco", nome: "I tuoi bottoni", i: "Stanno in cima al pannello, e ognuno fa partire un comando di Obsidian. Se in una nota non se ne vede nessuno, la riga non c'è.", nuovo: "Nuovo bottone", nessuna: "Nessun bottone.", gesti: "Copia o elimina il bottone",
+const PDJ_BOTTONI = { k: "contextButtons", t: "elenco", nome: "I tuoi bottoni", i: "Stanno in cima al pannello, e ognuno fa partire un comando di Obsidian. Nelle note dove non se ne vede nessuno, al loro posto non resta uno spazio vuoto.", nuovo: "Nuovo bottone", nessuna: "Nessun bottone.", gesti: "Copia o elimina il bottone",
   crea: (P) => P.perLeImpostazioni().defaultContextButton(), titolo: (b) => b.name || "Un bottone", nota: (b) => (b.action?.commandId ? "" : "Non fa ancora niente: scegli il suo comando."),
   righe: [
     { k: "name", t: "testo", nome: "Nome del bottone", i: "Compare tenendo il mouse sul bottone." },
@@ -51229,31 +49860,34 @@ const PDJ_BOTTONI = { k: "contextButtons", t: "elenco", nome: "I tuoi bottoni", 
     { k: "appearance.label", t: "testo", nome: "La scritta del bottone", vuota: (b) => b.name || "il suo nome", se: (b) => b.appearance.showLabel },
   ] };
 const PDJ_COME_SI_VEDE = { scorrimento: "Uno sotto l'altro", giostra: "Uno alla volta", dimezzato: "Due insieme", tasche: "Uno aperto, gli altri chiusi" };
-const pdjModalita = (dove, k, da) => ({ k: "modalita." + k, t: "scelta", nome: "Come si vede " + dove, voci: PDJ_COME_SI_VEDE, da, ...(k === "pc" ? { i: "Uno sotto l'altro: tutti di fila, e si scorre. Uno alla volta: si passa all'altro con la freccia o strisciando. Due insieme: uno sopra e uno sotto, con una linea in mezzo da trascinare. Uno aperto, gli altri chiusi: dei pannelli chiusi vedi solo il titolo." } : {}) });
+const pdjModalita = (dove, k, da) => ({ k: "modalita." + k, t: "scelta", nome: dove, voci: PDJ_COME_SI_VEDE, da, ...(k === "pc" ? { i: "Com'è fatto ogni modo si vede nella linguetta «I quattro modi»." } : {}) });
 const pdjColoreScheda = (k, nome, da, i) => ({ k, t: "colore", nome, i, da: () => uxColoreHex(da), segue: true, leggi: (v) => v.mostro.aspetti?.[v.id]?.[k], scrivi: (v, x) => { const a = (v.mostro.aspetti ||= {}); a[v.id] = { sfondo: "", testo: "", icona: "", ...a[v.id], [k]: x }; } });
 const pdjNomePannello = (P, id) => P.registro.get(id)?.nome || id + " (adesso non c'è)";
-const PDJ_MOSTRI = { k: "fusioni", t: "elenco", nome: "I tuoi pannelli uniti", i: "Per farne uno: i tre puntini accanto al nome di un pannello, poi «Aspetto pannello» e «Aggiungi un pannello». Qui cambi nome, icona, quali pannelli contiene e come si vede su computer, tablet e telefono. Si apre dal tasto nella barra laterale o col comando «Pannelli: apri un pannello…».", nessuna: "Ancora nessuno. Per farne uno: i tre puntini accanto al nome di un pannello, poi «Aspetto pannello» e «Aggiungi un pannello».", gesti: "Copia o elimina il pannello unito",
-  titolo: (f) => f.nome || "Un pannello unito", nota: (f, P) => (f.pannelli || []).map((id) => pdjNomePannello(P, id)).join(" · ") || "Ancora vuoto.",
+const PDJ_MOSTRI = { k: "fusioni", t: "elenco", nome: "I tuoi pannelli uniti", i: "Un pannello unito si apre dal tasto nella barra laterale o col comando «Pannelli: apri un pannello…». Puoi crearne uno anche partendo da un pannello già aperto: tocca i tre puntini accanto al suo nome, poi «Aspetto pannello» e «Aggiungi un pannello».", nuovo: "Crea un pannello unito", nessuna: "Ancora nessuno.", gesti: "Copia o elimina il pannello unito",
+  crea: (P) => P.perLeImpostazioni().fusioneNuova(), titolo: (f) => f.nome || "Un pannello unito", nota: (f, P) => (f.pannelli || []).map((id) => pdjNomePannello(P, id)).join(" · ") || "Ancora vuoto: scegli i pannelli da unire.",
   righe: [
-    { k: "nome", t: "testo", nome: "Nome del pannello unito" },
-    { k: "icona", t: "icona", nome: "Icona del pannello unito", i: "Senza, prende quella scelta in «Icone dei pannelli»." },
-    { k: "pannelli", t: "elenco", togli: true, nome: "I pannelli che contiene", nuovo: "Aggiungi un pannello…", nessuna: "Ancora vuoto.", gesti: "Togli il pannello", copia: false,
+    { k: "pannelli", t: "elenco", cls: "pdj-primo", nome: "Quali pannelli contiene", i: "L'ordine è quello in cui si vedono: trascinali per cambiarlo.", nuovo: "Aggiungi un pannello…", nessuna: "Ancora vuoto: aggiungi almeno due pannelli.", gesti: "Elimina da questo pannello unito", copia: false,
       leggiVoci: (f) => (f.pannelli || []).map((id) => ({ id, mostro: f })), riponi: (f, voci) => { f.pannelli = voci.map((v) => v.id); },
       scelte: (f, P) => Object.fromEntries(P.pannelliDelRegistro().filter((p) => !(f.pannelli || []).includes(p.id)).map((p) => [p.id, p.nome])), crea: (P, f, id) => ({ id, mostro: f }), titolo: (v, P) => pdjNomePannello(P, v.id),
       righe: [
-        pdjColoreScheda("sfondo", "Colore del pannello", "var(--background-secondary)"),
+        pdjColoreScheda("sfondo", "Colore della barra col titolo", "var(--background-secondary)"),
         pdjColoreScheda("testo", "Colore della scritta del titolo", "var(--text-normal)"),
-        pdjColoreScheda("icona", "Colore dell'icona del titolo", "var(--text-normal)", "Se non lo scegli è il colore del pannello."),
+        pdjColoreScheda("icona", "Colore dell'icona del titolo", "var(--text-normal)", "Se non lo scegli, segue il colore della barra col titolo."),
       ] },
-    pdjModalita("sul computer", "pc", "scorrimento"), pdjModalita("sul tablet", "tablet", "scorrimento"), pdjModalita("sul telefono", "telefono", "giostra"),
+    { t: "titoletto", nome: "Come si vede" },
+    pdjModalita("Sul computer", "pc", "scorrimento"), pdjModalita("Sul tablet", "tablet", "scorrimento"), pdjModalita("Sul telefono", "telefono", "giostra"),
+    { t: "titoletto", nome: "Nome e icona" },
+    { k: "nome", t: "testo", nome: "Nome del pannello unito" },
+    { k: "icona", t: "icona", nome: "Icona del pannello unito", i: "Se non la scegli, usa quella della linguetta «Aspetto»." },
   ] };
 const PDJ_MODI = {
   scorrimento: { nome: PDJ_COME_SI_VEDE.scorrimento, dice: "Tutti di fila, e si scorre." },
-  giostra: { nome: PDJ_COME_SI_VEDE.giostra, dice: "Si gira con la freccia, strisciando verso la nota, o sul computer scorrendo di lato." },
+  giostra: { nome: PDJ_COME_SI_VEDE.giostra, dice: "Si passa al pannello successivo strisciando verso l'interno della nota (da telefono/tablet con un dito, da PC con due dita sul touchpad oppure movimento orizzontale della rotellina del mouse) oppure dalla freccia in alto." },
   dimezzato: { nome: PDJ_COME_SI_VEDE.dimezzato, dice: "Uno sopra e uno sotto, con una linea da trascinare. Degli altri vedi il titolo." },
   tasche: { nome: PDJ_COME_SI_VEDE.tasche, dice: "Uno prende tutto lo spazio, degli altri vedi il titolo: toccandone uno si apre." },
 };
-const pdjDisegnaModo = (dove, modo) => pdjMettiSvg(dove, pdjSvg(120, 83, PDJ_FIGURE.modi().replace(/viewBox="[^"]*"/, `x="30" width="60" height="83" viewBox="${75 * Object.keys(PDJ_MODI).indexOf(modo)} 0 74 102"`)));
+const pdjDisegnaModo = (dove, modo) => pluginDi("pannelli-pazzi")?.perLeImpostazioni().fusoDEsempio(dove.createDiv({ cls: "pdj-vetro" }), modo, !pdjFermo());
+const pdjNelModo = (modo) => pdjE("modi", modo);
 const PDJ_ELENCO_PROPRIETA = { k: "proprieta.elenco", t: "elenco", nome: "Quali proprietà si vedono, e in che ordine", i: "L'ordine è quello del pannello. «Nel pannello»: si vede lì. «Nei suggerimenti»: è proposta quando aggiungi una proprietà. Quelle che cominciano allo stesso modo stanno in un gruppo.",
   nuovo: "Aggiungi una proprietà", nessuna: "Ancora nessuna: per quelle che non sono qui vale la riga sotto.", crea: (P, S, nome) => ({ nome, pannello: true, suggerimenti: true }),
   leggiVoci: (S, P) => P.perLeImpostazioni().gruppiDiProprieta(S.proprieta.elenco).map((g) => (g.gruppo ? { id: "gruppo-" + g.gruppo, ...g } : g.membri[0])),
@@ -51269,44 +49903,112 @@ const PDJ_ELENCO_PROPRIETA = { k: "proprieta.elenco", t: "elenco", nome: "Quali 
       },
     },
   } };
-const PDJ_TIPI = { k: "proprieta.tipi", t: "elenco", togli: true, nome: "Icone e colori delle proprietà", i: "Il colore va sul bordo della riga e, molto più scuro, sullo sfondo. Le altre proprietà hanno l'icona del loro tipo.", nuovo: "Aggiungi una proprietà", nessuna: "Nessuna: valgono l'icona del tipo e il colore di tutte.", gesti: "Copia o togli la proprietà",
+const PDJ_TIPI = { k: "proprieta.tipi", t: "elenco", nome: "Icone e colori delle proprietà", i: "Il colore va sul bordo della riga e, molto più scuro, sullo sfondo. Le altre proprietà hanno l'icona del loro tipo.", nuovo: "Aggiungi una proprietà", nessuna: "Nessuna: valgono l'icona del tipo e il colore di tutte.", gesti: "Copia o elimina la voce",
   crea: (P) => P.perLeImpostazioni().tipoVuoto(), titolo: (t) => t.nome || "Una proprietà", righe: [
     { k: "nome", t: "testo", nome: "Quale proprietà", vuota: "il suo nome", suggerisci: "proprieta" },
     { k: "icona", t: "icona", nome: "Icona della proprietà" },
     { k: "colore", t: "colore", nome: "Colore della proprietà", da: () => uxColoreHex("var(--background-secondary)"), segue: true },
   ] };
-const PDJ_REGOLE_CARTELLE = { k: "proprieta.regole", t: "elenco", togli: true, nome: "Le cartelle e le loro proprietà", i: "Se in una nota ne manca una, al suo posto compare una riga rossa per aggiungerla; se c'è ma è vuota, la riga è arancione. Si vedono anche attorno al titolo della nota: il posto si sceglie in «Intestazione della nota». Vale anche per le sottocartelle.", nuovo: "Aggiungi una cartella", nessuna: "Nessuna: si vedono solo le proprietà che ci sono.", gesti: "Copia o togli la cartella",
+const PDJ_REGOLE_CARTELLE = { k: "proprieta.regole", t: "elenco", nome: "Le cartelle e le loro proprietà", i: "Vale anche per le sottocartelle. Le righe rosse e arancioni si vedono anche attorno al titolo della nota: dove, lo scegli in «Intestazione della nota».", nuovo: "Aggiungi una cartella", nessuna: "Nessuna: si vedono solo le proprietà che ci sono.", gesti: "Copia o elimina la voce",
   crea: (P) => P.perLeImpostazioni().regolaVuota(), titolo: (r) => r.percorso || "Tutte le note", nota: (r) => r.proprieta.join(", "), righe: [
     { k: "percorso", t: "testo", nome: "Quale cartella", vuota: "tutte le note", suggerisci: "cartelle", percorso: true },
     { k: "proprieta", t: "nomi", nome: "Le proprietà che deve avere", suggerisci: "proprieta" },
   ] };
 const pdjSegnalate = (k) => (P) => P.settings.proprieta[k];
-const PDJ_CAT_PANNELLI = "I pannelli ai lati della nota";
+const PDJ_CAT_UNITI = "Mettere insieme più pannelli", PDJ_CAT_PANNELLI = "I singoli pannelli";
 const PDJ_PANNELLI = {
   id: "pannelli", nome: "Pannelli laterali", icona: "panels-top-left", desc: "Cartellone (esplora file), indice dei titoli, proprietà, collegamenti", modulo: "pannelli-pazzi",
   pagine: [
+    { nome: "Più pannelli in uno", icona: (P) => P.settings.icone?.fusione || "layers", scheda: "fabbrica", categoria: PDJ_CAT_UNITI, desc: "Per esempio indice e proprietà, visti come uno solo", sezioni: [
+      { linguetta: "I tuoi pannelli uniti", titolo: "I tuoi pannelli uniti", righe: [
+        { t: "disegno", nome: "Che cos'è un pannello unito", disegna: pdjDisegnaUnione },
+        PDJ_MOSTRI,
+      ] },
+      { linguetta: "I quattro modi", titolo: "I quattro modi di vedere un pannello unito", i: "Il modo di ogni pannello unito lo scegli in «I tuoi pannelli uniti». Qui tocca un modo per regolarlo.", righe: [
+        pdjQuale("modi", "I quattro modi", PDJ_MODI, { t: "figure", disegno: pdjDisegnaModo, senzaNome: true, vetri: true }),
+      ] },
+      { linguetta: "I quattro modi", titolo: "Uno sotto l'altro: lo spazio", se: pdjNelModo("scorrimento"), righe: [
+        pdjDeiModi({ k: "mostro.scorrimento.spazio", nome: "Distanza fra un pannello e l'altro", da: 7 }),
+      ] },
+      { linguetta: "I quattro modi", titolo: "Uno aperto, gli altri chiusi: il movimento", se: pdjNelModo("tasche"), righe: [
+        { k: "mostro.tasche.animazione", t: "si", nome: "Animazione quando si apre un pannello", i: "Il pannello che apri si allarga mentre l'altro si chiude; spento, si scambiano di colpo. Per cambiare pannello tocca un titolo. Oppure: sullo schermo striscia con due dita in su o in giù; sul computer tieni premuto Ctrl col mouse su un titolo e gira la rotellina." },
+      ] },
+      { linguetta: "I quattro modi", titolo: "Uno alla volta: il gesto", se: pdjNelModo("giostra"), righe: [
+        pdjDeiModi({ k: "giostra.soglia", nome: "Quanto strisciare col dito per cambiare pannello", i: "Più è alto, più devi strisciare. Se alzi il dito prima, il pannello non cambia.", da: 90 }),
+        { k: "giostra.sogliaPc", t: "cursore", nome: "Quanto scorrere sul computer per cambiare pannello", i: "Con due dita sul touchpad, o muovendo di lato la rotellina del mouse. Più è alto, più devi scorrere.", min: 30, max: 600, passo: 10, da: 120 },
+        { k: "giostra.versoPc", t: "scelta", nome: "Da che parte si scorre sul computer", i: "L'esterno è il bordo dello schermo. Se col tuo touchpad ti sembra al contrario, scegli «Verso la nota».", voci: { esterno: "Verso l'esterno", editor: "Verso la nota", spento: "Non si scorre: solo la freccia" }, da: "esterno" },
+      ] },
+      { linguetta: "I quattro modi", titolo: "Uno alla volta: l'icona che compare mentre strisci", se: pdjNelModo("giostra"), righe: [
+        pdjDeiModi({ k: "giostra.icona.misura", nome: "Grandezza dell'icona mentre strisci", da: 28 }),
+        { k: "giostra.icona.opacita", t: "cursore", nome: "Opacità dell'icona mentre strisci", i: PDJ_OPACA, min: 5, max: 100, passo: 5, da: 50 },
+        { k: "giostra.icona.opacitaPronta", t: "cursore", nome: "Opacità dell'icona a fine gesto", i: "Quando hai strisciato abbastanza e basta alzare il dito. " + PDJ_OPACA, min: 5, max: 100, passo: 5, da: 70 },
+        pdjDeiModi({ k: "giostra.icona.arrivo", nome: "Dove si ferma l'icona mentre strisci", i: "Quanto lontano dal bordo dello schermo.", da: 24 }),
+      ] },
+      { linguetta: "I quattro modi", titolo: "Due insieme: i titoli", se: pdjNelModo("dimezzato"), righe: [
+        { k: "mostro.dimezzato.titoliNascosti", t: "si", nome: "Nascondi i titoli dei pannelli", i: "In cima resta una barra sola, sottile, con un tasto per ogni pannello.", rifai: true },
+        { ...pdjDeiModi({ k: "mostro.dimezzato.altezzaBarra", nome: "Altezza della barra coi titoli nascosti", da: 22 }) },
+      ] },
+      { linguetta: "I quattro modi", titolo: "Due insieme: la linea in mezzo", se: pdjNelModo("dimezzato"), righe: [
+        pdjDeiModi({ k: "mostro.dimezzato.spessore", nome: "Spessore della linea fra due pannelli", da: 1 }),
+        { k: "mostro.dimezzato.colore", t: "colore", nome: "Colore della linea fra due pannelli", da: () => uxColoreHex("var(--divider-color)"), segue: true },
+        pdjDeiModi({ k: "mostro.dimezzato.spessoreTrascino", nome: "Spessore della linea mentre la trascini", da: 3 }),
+        { k: "mostro.dimezzato.coloreTrascino", t: "colore", nome: "Colore della linea mentre la trascini", da: () => uxColoreHex("var(--divider-color-hover)"), segue: true },
+      ] },
+      pdjChiuso("I quattro modi", "Regola come si trascina la linea", [
+        pdjDeiModi({ k: "mostro.dimezzato.tenuta", nome: "Attesa per trascinare la linea", i: "Quanto tieni premuto col dito prima che si muova, in millesimi di secondo: 1000 = un secondo. Col mouse parte subito.", da: 300 }),
+        pdjDeiModi({ k: "mostro.dimezzato.zona", nome: "Quanto è facile prendere la linea col dito", i: "La fascia attorno alla linea che risponde al dito.", da: 12 }),
+        { k: "mostro.dimezzato.vibrazione", t: "si", nome: "Il telefono vibra quando puoi trascinare" },
+        pdjDeiModi({ k: "mostro.dimezzato.minimoRighe", nome: "Quante righe restano sempre in vista", i: "Così un pannello non sparisce mai del tutto.", da: 3 }),
+      ], { se: pdjNelModo("dimezzato") }),
+      { linguetta: "Aspetto", titolo: "Le barre coi titoli dei pannelli", righe: [
+        { k: "fusione.aspetto.targhetta", t: "cursore", nome: "Grandezza dei titoli dei pannelli", min: 9, max: 22, da: 13 },
+        { k: "fusione.aspetto.altezza", t: "cursore", nome: "Altezza delle barre dei titoli", min: 20, max: 60, passo: 2, da: 30 },
+        { k: "fusione.aspetto.angoli", t: "cursore", nome: "Angoli delle barre dei titoli", min: 0, max: 16, da: 0 },
+        { k: "fusione.aspetto.spazio", t: "cursore", nome: "Spazio ai lati nelle barre dei titoli", min: 0, max: 14, da: 5 },
+        { k: "fusione.aspetto.frecce", t: "cursore", nome: "Grandezza delle frecce nelle barre dei titoli", min: 9, max: 28, da: 14 },
+      ] },
+      { linguetta: "Aspetto", titolo: "Le icone", righe: [
+        { ...pdjIconaPannello("ribbon", "Icona del tasto «Apri un pannello»", "layers"), i: "Quello nella barra laterale, che fa scegliere quale aprire." },
+        pdjIconaPannello("fusione", "Icona dei pannelli uniti che non ne hanno una", "layers"),
+      ] },
+    ] },
     ...PDJ_CARTELLONE.map((p) => ({ ...p, categoria: PDJ_CAT_PANNELLI })),
     { nome: "Indice dei titoli (Struttura)", icona: (P) => P.settings.icone?.struttura || "list-tree", scheda: "outline", categoria: PDJ_CAT_PANNELLI, desc: "I titoli della nota aperta, e dove sei", sezioni: [
+      { cls: "pdj-fermo", righe: [{ t: "disegno", nome: "Anteprima dell'Indice dei titoli", disegna: pdjDisegnaIndice }] },
       { linguetta: "Titoli", titolo: "I titoli", righe: [
-        { k: "outline.evidenziaSecondi", t: "cursore", nome: "Quanto resta evidenziato il titolo che tocchi", i: "In secondi. 0 = finché non ne tocchi un altro. Mentre scrivi, il titolo dove sta il cursore resta sempre evidenziato.", min: 0, max: 30, passo: 0.5, da: 1.5 },
         { k: "outline.aspetto.testo", t: "cursore", nome: "Grandezza dei titoli nell'Indice", min: 9, max: 24, da: 14 },
-      ] },
-      { box: "Altri dettagli", linguetta: "Titoli", titolo: "Altri dettagli", righe: [
-        { k: "outline.lente.soglia", t: "cursore", nome: "Quando il pannello comincia a scorrere", i: "Quando l'evidenziatore è a questa distanza dal bordo del pannello. È una percentuale: 10 = un decimo della sua altezza.", min: 0, max: 40, passo: 5, da: 5 },
-        { k: "outline.lente.anticipo", t: "cursore", nome: "Quanto spazio resta dopo che ha scorso", i: "Fra l'evidenziatore e il bordo del pannello, in percentuale della sua altezza. Mai meno della distanza qui sopra.", min: 0, max: 60, passo: 5, da: 30 },
         { k: "outline.aspetto.spazio", t: "cursore", nome: "Spazio attorno a ogni titolo", min: 0, max: 14, da: 3 },
+      ] },
+      pdjChiuso("Titoli", "Regola la grandezza dei titoli, livello per livello", [
         pdjQuale("indice", "Titolo di cui cambiare la grandezza", PDJ_TITOLI_INDICE),
         ...Object.keys(PDJ_TITOLI_INDICE).map(pdjTitoloH),
+      ]),
+      { linguetta: "Titoli", titolo: "Quando tocchi un titolo", righe: [
+        { k: "outline.evidenziaSecondi", t: "cursore", nome: "Quanto resta evidenziato il titolo che tocchi", i: "In secondi. 0 = finché non ne tocchi un altro. Mentre scrivi, il titolo dove sta il cursore resta sempre evidenziato.", min: 0, max: 30, passo: 0.5, da: 1.5 },
       ] },
-      { linguetta: "Dove sei", titolo: "Evidenziatore del punto in cui sei", i: "Un rettangolo attorno ai titoli della parte di nota che vedi sullo schermo.", righe: [
-        { t: "esempio", figura: "evidenziatore", didascalia: "Il rettangolo segue la parte di nota che stai guardando." },
+      { linguetta: "Titoli", titolo: "L'icona del pannello", righe: [pdjIconaPannello("struttura", "Icona dell'Indice dei titoli", "list-tree")] },
+      { linguetta: "Dove sei", titolo: "L'evidenziatore: colore e forma", i: "Un rettangolo attorno ai titoli della parte di nota che vedi sullo schermo.", righe: [
         { k: "outline.lente.colore.{tema}", t: "colore", nome: "Colore dell'evidenziatore", da: () => (pdjScuro() ? "#c0d6e8" : uxColoreHex(PDJ_APP)), perTema: true,
           leggi: (P) => P.settings.outline.lente.colore[pdjTema()] || uxColoreHex(PDJ_APP),
           scrivi: (P, v, scheda) => { P.settings.outline.lente.colore[pdjTema()] = v.toLowerCase() === uxColoreHex(PDJ_APP) ? "" : v; pdjLente(P); scheda.salvaPresto(P); } },
+        { k: "outline.lente.interno", t: "cursore", nome: "Opacità dello sfondo dell'evidenziatore", min: 0, max: 40, da: 8 },
+        { k: "outline.lente.angoli", t: "cursore", nome: "Angoli dell'evidenziatore", min: 0, max: 20, da: 12 },
+      ] },
+      { linguetta: "Dove sei", titolo: "L'evidenziatore: il bordo", righe: [
         { k: "outline.lente.bordoOpacita", t: "cursore", nome: "Opacità del bordo dell'evidenziatore", i: PDJ_OPACA, min: 0, max: 100, passo: 5, da: 45 },
         { k: "outline.lente.sfocatura", t: "cursore", nome: "Sfocatura del bordo dell'evidenziatore", min: 0, max: 20, da: 5 },
-        { k: "outline.lente.interno", t: "cursore", nome: "Opacità dello sfondo dell'evidenziatore", min: 0, max: 40, da: 8 },
+        { k: "outline.lente.spessorePercento", t: "cursore", nome: "Spessore del bordo dell'evidenziatore", i: "Il bordo sta nello spazio fra due titoli: 100 = lo riempie tutto.", min: 10, max: 100, passo: 5, da: 45 },
+        { k: "outline.lente.spessoreMax", t: "cursore", nome: "Spessore massimo del bordo dell'evidenziatore", min: 1, max: 12, da: 6 },
+      ] },
+      pdjChiuso("Dove sei", "Regola gli spazi dentro all'evidenziatore", [
+        { k: "outline.lente.sopra", t: "cursore", nome: "Spazio sopra al primo titolo", min: 0, max: 30, da: 0 },
+        { k: "outline.lente.sotto", t: "cursore", nome: "Spazio sotto all'ultimo titolo", min: 0, max: 30, da: 3 },
+        { k: "outline.lente.extraH1", t: "cursore", nome: "Spazio in più attorno a un H1", min: 0, max: 30, da: 4 },
+      ]),
+      { linguetta: "Dove sei", titolo: "I titoli evidenziati", i: "Le scritte che stanno dentro all'evidenziatore.", righe: [
         { k: "outline.lente.tratto", t: "cursore", nome: "Quanto si ingrossano i titoli evidenziati", i: "Le lettere diventano più spesse, non più grandi. 0 = niente.", min: 0, max: 10, da: 3 },
+        { k: "outline.lente.saturazione", t: "cursore", nome: "Quanto sono più vivi i colori evidenziati", min: 0, max: 200, passo: 10, da: 30 },
+        { k: "outline.lente.luminosita", t: "cursore", nome: "Quanto sono più chiari i titoli evidenziati", min: 0, max: 50, da: 3 },
       ] },
       { linguetta: "Dove sei", titolo: "Il titolo H1 in cui sei", i: "Il pannello colora l'H1 della parte di nota in cui ti trovi.", righe: [
         { k: "outline.h1Acceso.sposta", t: "cursore", nome: "H1 in cui sei: quanto cambia colore", i: "Verso il chiaro nel tema scuro, verso lo scuro nel tema chiaro. La scritta si adegua da sola.", min: 0, max: 60, passo: 5, da: 60 },
@@ -51314,15 +50016,9 @@ const PDJ_PANNELLI = {
         pdjColoreNato("h1Acceso", "Sfondo dell'H1 in cui sei"),
         pdjColoreNato("h1AccesoScritta", "Scritta dell'H1 in cui sei"),
       ] },
-      { box: "Altri dettagli", linguetta: "Dove sei", titolo: "Altri dettagli", righe: [
-        { k: "outline.lente.spessorePercento", t: "cursore", nome: "Spessore del bordo dell'evidenziatore", i: "Il bordo sta nello spazio fra due titoli: 100 = lo riempie tutto.", min: 10, max: 100, passo: 5, da: 45 },
-        { k: "outline.lente.spessoreMax", t: "cursore", nome: "Spessore massimo del bordo dell'evidenziatore", min: 1, max: 12, da: 6 },
-        { k: "outline.lente.angoli", t: "cursore", nome: "Angoli dell'evidenziatore", min: 0, max: 20, da: 12 },
-        { k: "outline.lente.saturazione", t: "cursore", nome: "Quanto sono più vivi i colori evidenziati", min: 0, max: 200, passo: 10, da: 30 },
-        { k: "outline.lente.luminosita", t: "cursore", nome: "Quanto sono più chiari i titoli evidenziati", min: 0, max: 50, da: 3 },
-        { k: "outline.lente.sopra", t: "cursore", nome: "Spazio sopra al primo titolo", min: 0, max: 30, da: 0 },
-        { k: "outline.lente.sotto", t: "cursore", nome: "Spazio sotto all'ultimo titolo", min: 0, max: 30, da: 3 },
-        { k: "outline.lente.extraH1", t: "cursore", nome: "Spazio in più attorno a un H1", min: 0, max: 30, da: 4 },
+      { linguetta: "Dove sei", titolo: "Il pannello scorre da solo", i: "Scendendo nella nota, il pannello scorre per tenere in vista l'evidenziatore.", righe: [
+        { k: "outline.lente.soglia", t: "cursore", nome: "Quando il pannello comincia a scorrere", i: "Quando l'evidenziatore è a questa distanza dal bordo del pannello. È una percentuale: 10 = un decimo della sua altezza.", min: 0, max: 40, passo: 5, da: 5 },
+        { k: "outline.lente.anticipo", t: "cursore", nome: "Quanto spazio resta dopo che ha scorso", i: "Fra l'evidenziatore e il bordo del pannello, in percentuale della sua altezza. Mai meno della distanza qui sopra.", min: 0, max: 60, passo: 5, da: 30 },
       ] },
     ] },
     { nome: "Proprietà", icona: (P) => P.settings.icone?.proprieta || "table-properties", scheda: "proprieta", categoria: PDJ_CAT_PANNELLI, desc: "Le informazioni della nota: tag, data, autore…", sezioni: [
@@ -51330,33 +50026,32 @@ const PDJ_PANNELLI = {
         PDJ_ELENCO_PROPRIETA,
         { k: "proprieta.altre", t: "scelta", nome: "Proprietà fuori dall'elenco", voci: { mostra: "Si vedono, dopo le altre", nascondi: "Non si vedono" }, da: "mostra", rifai: true },
         { k: "proprieta.mostraVuote", t: "si", nome: "Mostra anche le proprietà vuote" },
-        { k: "proprieta.mostraAlPiu", t: "cursore", nome: "Quanti valori si vedono prima di «+N altri»", min: 1, max: 50, da: 6 },
+        { k: "proprieta.mostraAlPiu", t: "cursore", nome: "Quanti valori si vedono prima di «+N altri»", i: "Per le proprietà con tanti valori, come i tag. Quelli in più stanno dietro a un tastino, per esempio «+ 4 altri»: toccandolo si vedono tutti.", min: 1, max: 50, da: 6 },
       ] },
-      { linguetta: "Obbligatorie", titolo: "Proprietà obbligatorie per cartella", i: "Per esempio: ogni nota in Ricette deve avere «tempo». Se manca, compare una riga rossa per aggiungerla; se è vuota, è arancione.", righe: [
-        { t: "esempio", figura: "obbligatorie", didascalia: "Una nota di Ricette: «tempo» manca, «porzioni» è vuota." },
+      { linguetta: "Obbligatorie", titolo: "Proprietà obbligatorie per cartella", i: "Per esempio: ogni nota di «Cartella 1» deve avere la proprietà «autore». Se manca, compare una riga rossa per aggiungerla; se è vuota, è arancione.", righe: [
+        { t: "esempio", figura: "obbligatorie", didascalia: "Una nota di questa cartella: «autore» manca, «data» è vuota." },
         PDJ_REGOLE_CARTELLE,
         { k: "proprieta.mostraFantasma", t: "si", nome: "Segnala le proprietà che mancano" },
-        { k: "proprieta.segnalaIntruse", t: "si", nome: "Segnala le proprietà in più", i: "Quelle che la nota ha e la sua cartella non chiede. Vale solo per le cartelle dell'elenco qui sopra." },
-        { t: "vai", nome: "Le proprietà attorno al titolo", i: "Quali si vedono, dove e come.", gruppo: "note", pagina: "Intestazione della nota" },
+        { k: "proprieta.segnalaIntruse", t: "si", nome: "Segnala le proprietà in più", i: "Sono quelle che una nota ha, ma che non hai scritto fra le proprietà della sua cartella. Vale solo per le cartelle dell'elenco qui sopra." },
+        { t: "vai", nome: "Le proprietà attorno al titolo", i: "Quali si vedono, dove e come.", gruppo: "note", pagina: "Intestazione della nota", riga: "Dove stanno le proprietà obbligatorie" },
       ] },
-      { box: "Altri dettagli", linguetta: "Obbligatorie", titolo: "Altri dettagli", righe: [
+      { box: "Regola i colori delle segnalazioni", linguetta: "Obbligatorie", titolo: "Regola i colori delle segnalazioni", righe: [
         pdjColoreNato("fantasmaSfondo", "Sfondo delle proprietà mancanti", pdjSegnalate("mostraFantasma")), pdjColoreNato("fantasmaBordo", "Bordo delle proprietà mancanti", pdjSegnalate("mostraFantasma")),
         pdjColoreNato("intrusaSfondo", "Sfondo delle proprietà in più", pdjSegnalate("segnalaIntruse")), pdjColoreNato("intrusaBordo", "Bordo delle proprietà in più", pdjSegnalate("segnalaIntruse")),
       ] },
       { linguetta: "Aspetto", titolo: "Le righe", righe: [
         PDJ_TIPI,
-        { k: "proprieta.aspetto.testo", t: "cursore", nome: "Grandezza della scritta delle proprietà", min: 9, max: 24, da: 14 },
+        { k: "proprieta.aspetto.testo", t: "cursore", nome: "Grandezza dei valori delle proprietà", min: 9, max: 24, da: 14 },
         { k: "proprieta.aspetto.spazio", t: "cursore", nome: "Distanza fra le righe delle proprietà", min: 0, max: 14, da: 5 },
+        { k: "proprieta.aspetto.etichetta", t: "cursore", nome: "Grandezza dei nomi delle proprietà", min: 9, max: 20, da: 12 },
+        { k: "proprieta.coloreIcone", t: "scelta", nome: "Colore delle icone delle proprietà", voci: { chiaro: "Chiaro, come in Obsidian", accento: "Il colore principale di Obsidian", muto: "Grigio", tenue: "Grigio tenue" }, da: "chiaro" },
+        pdjColoreNato("rigaSfondo", "Sfondo delle proprietà colorate"), pdjColoreNato("rigaBordo", "Bordo delle proprietà colorate"),
       ] },
       { linguetta: "Aspetto", titolo: "Il lucchetto", righe: [
         { k: "proprieta.lucchettoAperto", t: "colore", nome: "Colore del lucchetto aperto", i: "Quando le proprietà si possono modificare.", da: () => uxColoreHex("var(--color-green)"), segue: true },
         { k: "proprieta.lucchettoChiuso", t: "colore", nome: "Colore del lucchetto chiuso", i: "Quando il pannello si può solo leggere.", da: () => uxColoreHex("var(--color-red)"), segue: true },
       ] },
-      { box: "Altri dettagli", linguetta: "Aspetto", titolo: "Altri dettagli", righe: [
-        { k: "proprieta.aspetto.etichetta", t: "cursore", nome: "Grandezza dei nomi delle proprietà", min: 9, max: 20, da: 12 },
-        { k: "proprieta.coloreIcone", t: "scelta", nome: "Colore delle icone delle proprietà", voci: { chiaro: "Chiaro, come in Obsidian", accento: "Il colore principale di Obsidian", muto: "Grigio", tenue: "Grigio tenue" }, da: "chiaro" },
-        pdjColoreNato("rigaSfondo", "Sfondo delle proprietà colorate"), pdjColoreNato("rigaBordo", "Bordo delle proprietà colorate"),
-      ] },
+      { linguetta: "Aspetto", titolo: "L'icona del pannello", righe: [pdjIconaPannello("proprieta", "Icona di Proprietà", "table-properties")] },
     ] },
     { nome: "Collegamenti", icona: (P) => P.settings.icone?.collegamenti || "git-fork", scheda: "collegamenti", categoria: PDJ_CAT_PANNELLI, desc: "Il pannello che costruisci tu: elenchi di note collegate e bottoni", sezioni: [
       { linguetta: "Riquadri", titolo: "Riquadri con gli elenchi", righe: [
@@ -51368,80 +50063,31 @@ const PDJ_PANNELLI = {
         PDJ_BOTTONI,
         { k: "contextButtonsAppearance.size", t: "cursore", nome: "Grandezza dei bottoni", min: 22, max: 64, da: 32 },
         { k: "contextButtonsAppearance.gap", t: "cursore", nome: "Spazio fra un bottone e l'altro", min: 0, max: 24, da: 6 },
-        { k: "contextButtonsAppearance.defaultColor", t: "colore", nome: "Colore dei bottoni", i: "Di quelli che non hanno un colore loro.", da: "#7c6ff0" },
-      ] },
-      { box: "Altri dettagli", linguetta: "Bottoni in cima", titolo: "Altri dettagli", righe: [
+        { k: "contextButtonsAppearance.defaultColor", t: "colore", nome: "Colore dei bottoni", i: "Vale per i bottoni a cui non hai dato un colore.", da: "#7c6ff0" },
         pdjColoreNato("bottoneTenue", "Sfondo dei bottoni di forma «Tenue»"),
       ] },
-      { linguetta: "Scritte", titolo: "Le scritte", righe: [
+      { linguetta: "Aspetto", titolo: "Il titolo in cima", righe: [
         { k: "appearance.headerFontSize", t: "cursore", nome: "Grandezza del titolo in cima", min: 10, max: 28, passo: 0.5, da: 14 },
-        { k: "appearance.internalTitleFontSize", t: "cursore", nome: "Grandezza dei titoli dei riquadri", i: "Anche delle sezioni e delle note madre.", min: 9, max: 24, passo: 0.5, da: 13 },
-        { k: "appearance.contentFontSize", t: "cursore", nome: "Grandezza dei collegamenti", i: "Anche degli elenchi e delle tabelle.", min: 9, max: 24, passo: 0.5, da: 13 },
-      ] },
-      { box: "Altri dettagli", linguetta: "Scritte", titolo: "Altri dettagli", righe: [
-        { k: "appearance.fontFamily", t: "scelta", nome: "Carattere delle scritte", voci: { interface: "Quello dei menu", text: "Quello delle note", monospace: "Quello del codice" }, da: "interface" },
+        { k: "appearance.headerFontWeight", t: "scelta", nome: "Grassetto del titolo in cima", voci: PDJ_PESI, da: 700 },
         { k: "appearance.useHeaderColor+headerColor", t: "colore", nome: "Colore del titolo in cima", da: () => uxColoreHex("var(--text-normal)"),
           leggi: (P) => { const a = P.impostazioniEffettive().appearance; return a.useHeaderColor ? a.headerColor : ""; },
           scrivi: (P, v, scheda) => { const a = P.settings.appearance; a.useHeaderColor = v.toLowerCase() !== uxColoreHex("var(--text-normal)"); if (a.useHeaderColor) a.headerColor = v; P._effettive = null; P.refreshViews(); scheda.salvaPresto(P); } },
-        { k: "appearance.headerFontWeight", t: "scelta", nome: "Grassetto del titolo in cima", voci: PDJ_PESI, da: 700 },
+      ] },
+      { linguetta: "Aspetto", titolo: "I titoli dei riquadri", righe: [
+        { k: "appearance.internalTitleFontSize", t: "cursore", nome: "Grandezza dei titoli dei riquadri", i: "Vale anche per i titoli delle sezioni e per i nomi delle note madre.", min: 9, max: 24, passo: 0.5, da: 13 },
         { k: "appearance.internalTitleFontWeight", t: "scelta", nome: "Grassetto dei titoli dei riquadri", voci: PDJ_PESI, da: 700 },
+      ] },
+      { linguetta: "Aspetto", titolo: "I collegamenti", righe: [
+        { k: "appearance.contentFontSize", t: "cursore", nome: "Grandezza dei collegamenti", i: "Vale anche per le altre scritte degli elenchi e delle tabelle.", min: 9, max: 24, passo: 0.5, da: 13 },
         { k: "appearance.contentFontWeight", t: "scelta", nome: "Grassetto dei collegamenti", voci: PDJ_PESI, da: 400 },
         { k: "appearance.tableHeaderFontSize", t: "cursore", nome: "Grandezza della prima riga delle tabelle", min: 8, max: 24, passo: 0.5, da: 13 },
+        { k: "appearance.fontFamily", t: "scelta", nome: "Carattere delle scritte", voci: { interface: "Quello dei menu", text: "Quello delle note", monospace: "Quello del codice" }, da: "interface" },
       ] },
-    ] },
-    { nome: "Più pannelli in uno", icona: (P) => P.settings.icone?.fusione || "layers", scheda: "fabbrica", categoria: PDJ_CAT_PANNELLI, desc: "Per esempio indice e proprietà, visti come uno solo", sezioni: [
-      { linguetta: "I tuoi pannelli uniti", titolo: "I tuoi pannelli uniti", righe: [
-        { t: "esempio", figura: "modi", didascalia: "I quattro modi di vederli." },
-        PDJ_MOSTRI,
-      ] },
-      { box: "Altri dettagli", linguetta: "I tuoi pannelli uniti", titolo: "Altri dettagli", righe: [
-        { k: "fusione.aspetto.targhetta", t: "cursore", nome: "Grandezza dei titoli dei pannelli", min: 9, max: 22, da: 13 },
-        { k: "fusione.aspetto.altezza", t: "cursore", nome: "Altezza delle barre dei titoli", min: 20, max: 60, passo: 2, da: 30 },
-        { k: "fusione.aspetto.angoli", t: "cursore", nome: "Angoli delle barre dei titoli", min: 0, max: 16, da: 0 },
-        { k: "fusione.aspetto.spazio", t: "cursore", nome: "Spazio ai lati nelle barre dei titoli", min: 0, max: 14, da: 5 },
-        { k: "fusione.aspetto.frecce", t: "cursore", nome: "Grandezza delle frecce nelle barre dei titoli", min: 9, max: 28, da: 14 },
-      ] },
-      { linguetta: "I quattro modi", titolo: "I quattro modi", i: "Quello di ogni pannello unito lo scegli in «I tuoi pannelli uniti»: qui regoli come funziona ogni modo.", righe: [
-        pdjQuale("modi", "Modo da regolare", PDJ_MODI, { t: "figure", disegno: pdjDisegnaModo, rifai: false }),
-        pdjDeiModi({ k: "mostro.scorrimento.spazio", nome: "Distanza fra un pannello e l'altro", da: 7, se: pdjE("modi", "scorrimento") }),
-        { k: "mostro.tasche.animazione", t: "si", nome: "Animazione quando si apre un pannello", i: "Toccando un titolo si apre il suo pannello; va anche scorrendo con due dita, o con Ctrl e la rotellina sopra a un titolo (dentro a un pannello lo ingrandiscono).", se: pdjE("modi", "tasche") },
-        { k: "giostra.versoPc", t: "scelta", nome: "Da che parte si gira sul computer", i: "Verso l'esterno = verso il bordo dello schermo. Se col tuo touchpad ti sembra al contrario, scegli l'altra.", voci: { esterno: "Gira verso l'esterno", editor: "Gira verso la nota", spento: "Non gira" }, da: "esterno", se: pdjE("modi", "giostra") },
-        pdjDeiModi({ k: "giostra.icona.misura", nome: "Grandezza dell'icona mentre giri", da: 28, se: pdjE("modi", "giostra") }),
-        { k: "giostra.icona.opacita", t: "cursore", nome: "Opacità dell'icona mentre strisci", i: PDJ_OPACA, min: 5, max: 100, passo: 5, da: 50, se: pdjE("modi", "giostra") },
-        { k: "mostro.dimezzato.titoliNascosti", t: "si", nome: "Nascondi i titoli dei pannelli", i: "In cima resta una barra sola, sottile, con un tasto per ogni pannello.", se: pdjE("modi", "dimezzato") },
-        pdjDeiModi({ k: "mostro.dimezzato.spessore", nome: "Spessore della linea fra due pannelli", da: 1, se: pdjE("modi", "dimezzato") }),
-        pdjDeiModi({ k: "mostro.dimezzato.spessoreTrascino", nome: "Spessore della linea mentre la trascini", da: 3, se: pdjE("modi", "dimezzato") }),
-        pdjDeiModi({ k: "mostro.dimezzato.tenuta", nome: "Attesa per trascinare la linea", i: "Quanto tieni premuto col dito prima che si muova, in millesimi di secondo: 1000 = un secondo. Col mouse parte subito.", da: 300, se: pdjE("modi", "dimezzato") }),
-      ] },
-      { box: "Altri dettagli", linguetta: "I quattro modi", titolo: "Altri dettagli", righe: [
-        pdjDeiModi({ k: "giostra.soglia", nome: "Quanto strisciare col dito per girare", i: "Se strisci di meno, alzando il dito il pannello non cambia.", da: 90, se: pdjE("modi", "giostra") }),
-        { k: "giostra.sogliaPc", t: "cursore", nome: "Quanto scorrere sul computer per girare", min: 30, max: 600, passo: 10, da: 120, se: pdjE("modi", "giostra") },
-        pdjDeiModi({ k: "giostra.icona.arrivo", nome: "Dove si ferma l'icona mentre giri", i: "Quanto lontano dal bordo dello schermo.", da: 24, se: pdjE("modi", "giostra") }),
-        { k: "giostra.icona.opacitaPronta", t: "cursore", nome: "Opacità dell'icona a fine gesto", i: "Quando hai strisciato abbastanza e basta alzare il dito. " + PDJ_OPACA, min: 5, max: 100, passo: 5, da: 70, se: pdjE("modi", "giostra") },
-        pdjDeiModi({ k: "mostro.dimezzato.altezzaBarra", nome: "Altezza della barra coi titoli nascosti", da: 22, se: pdjE("modi", "dimezzato") }),
-        { k: "mostro.dimezzato.colore", t: "colore", nome: "Colore della linea fra due pannelli", da: () => uxColoreHex("var(--divider-color)"), segue: true, se: pdjE("modi", "dimezzato") },
-        { k: "mostro.dimezzato.coloreTrascino", t: "colore", nome: "Colore della linea mentre la trascini", da: () => uxColoreHex("var(--divider-color-hover)"), segue: true, se: pdjE("modi", "dimezzato") },
-        pdjDeiModi({ k: "mostro.dimezzato.zona", nome: "Quanto è facile prendere la linea col dito", i: "La fascia attorno alla linea che risponde al dito.", da: 12, se: pdjE("modi", "dimezzato") }),
-        { k: "mostro.dimezzato.vibrazione", t: "si", nome: "Il telefono vibra quando puoi trascinare", se: pdjE("modi", "dimezzato") },
-        pdjDeiModi({ k: "mostro.dimezzato.minimoRighe", nome: "Quante righe restano sempre in vista", i: "Così un pannello non sparisce mai del tutto.", da: 3, se: pdjE("modi", "dimezzato") }),
-      ] },
-    ] },
-    { nome: "Icone dei pannelli", icona: "panel-left", categoria: PDJ_CAT_PANNELLI, desc: "Quelle dei tasti con cui li apri", sezioni: [
-      { righe: [
-        { k: "icone.ribbon", t: "icona", nome: "Icona del tasto «Apri un pannello»", i: "Quello nella barra laterale, che fa scegliere quale aprire.", da: "layers", rifai: true },
-        { k: "icone.collegamenti", t: "icona", nome: "Icona di Collegamenti", da: "git-fork", rifai: true },
-        { k: "icone.struttura", t: "icona", nome: "Icona dell'Indice dei titoli", da: "list-tree", rifai: true },
-        { k: "icone.proprieta", t: "icona", nome: "Icona di Proprietà", da: "table-properties", rifai: true },
-        { k: "icone.cartellone", t: "icona", nome: "Icona del Cartellone", da: "layout-grid", rifai: true },
-        { k: "icone.fusione", t: "icona", nome: "Icona dei pannelli uniti che non ne hanno una", da: "layers", rifai: true },
-      ] },
+      { linguetta: "Aspetto", titolo: "L'icona del pannello", righe: [pdjIconaPannello("collegamenti", "Icona di Collegamenti", "git-fork")] },
     ] },
   ],
 };
 const PDJ_STRUMENTI = [
-    { titolo: "Registrare un problema", modulo: "android-tools", i: "Il comando «Registra quello che succede» scrive cosa fa Obsidian mentre il problema capita.", righe: [
-      { k: "notaDiagnosi", t: "testo", percorso: true, nome: "Nota dove si salvano le registrazioni", i: "Il percorso della nota dove finisce ogni registrazione: ci restano le ultime due, la nuova in cima. Se non c'è si crea, purché ci sia la sua cartella.", vuota: "Registrazioni di Android.md" },
-    ] },
     { titolo: "Scrivere cosa non va (Mirino)", modulo: "mirino", i: "Tocchi un pezzo di Obsidian e scrivi cosa non va: il messaggio finisce in una nota. Si accende dal bersaglio nella barra laterale o in un angolo delle impostazioni.", righe: [
       { k: "notaMessaggi", t: "testo", percorso: true, nome: "Nota dove arrivano i messaggi del Mirino", i: "Il percorso della nota dove finisce quello che scrivi col Mirino: ogni messaggio va in fondo. Se non c'è si crea, purché ci sia la sua cartella.", vuota: "Messaggi del Mirino.md" },
     ] },
@@ -51560,9 +50206,11 @@ const PDJ_TELEFONO = {
         { k: "pulsantiMobili.regolaTenendo", t: "si", nome: "Tieni premuto un pulsante per regolarlo", i: "Se lo tieni premuto a lungo, al posto del gesto si apre una finestrella con le misure." },
         { k: "pulsantiMobili.regolaAttesa", t: "cursore", nome: "Quanto a lungo tenere premuto un pulsante", i: "In millesimi di secondo: 1000 = un secondo.", min: 600, max: 3000, passo: 50, da: 1100, se: (P) => P.settings.pulsantiMobili.regolaTenendo },
       ] },
-      { box: "Altri dettagli", linguetta: "Pulsanti", se: pdjBottoniAccesi, titolo: "Altri dettagli", righe: [
-        { k: "pulsantiMobili.misuraInterni", t: "cursore", nome: "Grandezza dei pulsanti interni", min: 24, max: 120, passo: 2, da: 40, se: (P) => P.settings.pulsantiMobili.interni },
-        { k: "pulsantiMobili.distanzaInterni", t: "cursore", nome: "Distanza fra i pulsanti interni e gli esterni", min: 0, max: 120, passo: 2, da: 10, se: (P) => P.settings.pulsantiMobili.interni },
+      { box: "Regola i pulsanti interni", linguetta: "Pulsanti", se: (P) => pdjBottoniAccesi(P) && P.settings.pulsantiMobili.interni, titolo: "Regola i pulsanti interni", righe: [
+        { k: "pulsantiMobili.misuraInterni", t: "cursore", nome: "Grandezza dei pulsanti interni", min: 24, max: 120, passo: 2, da: 40 },
+        { k: "pulsantiMobili.distanzaInterni", t: "cursore", nome: "Distanza fra i pulsanti interni e gli esterni", min: 0, max: 120, passo: 2, da: 10 },
+      ] },
+      { box: "Regola i colori dei pulsanti", linguetta: "Pulsanti", se: pdjBottoniAccesi, titolo: "Regola i colori dei pulsanti", righe: [
         pdjColoreNato("pulsanteSfondo", "Sfondo dei pulsanti"),
         pdjColoreNato("pulsanteBordo", "Bordo dei pulsanti"),
       ] },
@@ -51574,7 +50222,7 @@ const PDJ_TELEFONO = {
         { k: "pulsantiMobili.radialeNomeMisura", t: "cursore", nome: "Grandezza della scritta negli spicchi", min: 7, max: 22, da: 11, se: (P) => P.settings.pulsantiMobili.radialeMostra !== "icona" },
         { k: "pulsantiMobili.radialeIcona", t: "cursore", nome: "Posizione di icona e scritta negli spicchi", i: "100 = in fondo allo spicchio, lontano dal dito; 0 = subito all'inizio.", min: 0, max: 100, passo: 2, da: 84 },
       ] },
-      { box: "Altri dettagli", linguetta: PDJ_SPICCHI, se: pdjBottoniAccesi, titolo: "Altri dettagli", righe: [
+      { box: "Regola i colori degli spicchi", linguetta: PDJ_SPICCHI, se: pdjBottoniAccesi, titolo: "Regola i colori degli spicchi", righe: [
         pdjColoreNato("fettaSfondo", "Colore degli spicchi"),
         pdjColoreNato("fettaBordo", "Bordo degli spicchi"),
         pdjColoreNato("radialeNome", "Sfondo delle scritte negli spicchi"),
@@ -51585,16 +50233,18 @@ const PDJ_TELEFONO = {
         { k: "pulsantiMobili.casella.spazio", t: "cursore", nome: "Spazio attorno alla scritta sopra agli spicchi", min: 0, max: 30, da: 12, se: pdjScritta },
         { k: "pulsantiMobili.annulla.testo", t: "testo", nome: "Testo quando annulli", i: "Se lo lasci vuoto c'è scritto «Annulla».", vuota: "Annulla" },
       ] },
-      { box: "Altri dettagli", linguetta: PDJ_NOME_COMANDO, se: pdjBottoniAccesi, titolo: "Altri dettagli", righe: [
-        { k: "pulsantiMobili.casella.sopraRuota", t: "cursore", nome: "Distanza della scritta dagli spicchi", min: 0, max: 200, passo: 2, da: 12, se: pdjScritta },
-        { k: "pulsantiMobili.casella.misura", t: "cursore", nome: "Grandezza della scritta sopra agli spicchi", min: 14, max: 40, da: 20, se: pdjScritta },
+      { box: "Regola grandezza e posto della scritta", linguetta: PDJ_NOME_COMANDO, se: (P) => pdjBottoniAccesi(P) && pdjScritta(P), titolo: "Regola grandezza e posto della scritta", righe: [
+        { k: "pulsantiMobili.casella.sopraRuota", t: "cursore", nome: "Distanza della scritta dagli spicchi", min: 0, max: 200, passo: 2, da: 12 },
+        { k: "pulsantiMobili.casella.misura", t: "cursore", nome: "Grandezza della scritta sopra agli spicchi", min: 14, max: 40, da: 20 },
+      ] },
+      { box: "Regola i colori di «Annulla»", linguetta: PDJ_NOME_COMANDO, se: pdjBottoniAccesi, titolo: "Regola i colori di «Annulla»", righe: [
         { k: "pulsantiMobili.annulla.colore", t: "colore", nome: "Colore dello sfondo quando annulli", da: "#ff69b4" },
-        { k: "pulsantiMobili.annulla.coloreTesto", t: "colore", nome: "Colore della scritta quando annulli", i: "Vale solo se il nome del comando non si vede: se no le lettere sono bianche o nere, come si legge meglio.", da: "#ffffff", se: (P) => !pdjScritta(P) },
+        { k: "pulsantiMobili.annulla.coloreTesto", t: "colore", nome: "Colore della scritta quando annulli", da: "#ffffff", se: (P) => !pdjScritta(P) },
         pdjColoreNato("scrittaAnnullaSfondo", "Sfondo di «Annulla» sul pulsante", (P) => !pdjScritta(P)),
         pdjColoreNato("scrittaAnnullaBordo", "Bordo di «Annulla» sul pulsante", (P) => !pdjScritta(P)),
       ] },
       { sotto: true, se: pdjBottoniAccesi, righe: [
-        { t: "tasto", nome: "Rimetti tutti i pulsanti com'erano all'inizio", i: "Tornano di partenza l'aspetto, i comandi, le icone e i colori di tutti. Le misure scelte apposta su un altro dispositivo restano.", scritta: "Rimetti", conferma: "Sicuro? Tocca ancora", fa: async (P, scheda) => {
+        { t: "tasto", nome: "Rimetti tutti i pulsanti com'erano all'inizio", i: "Aspetto, comandi, icone e colori di tutti i pulsanti tornano quelli di partenza. Le misure che hai cambiato solo su un altro dispositivo restano.", scritta: "Rimetti", conferma: "Sicuro? Tocca ancora", fa: async (P, scheda) => {
           P.settings.pulsantiMobili = { ...pdjCopia(PDJ_PARTENZA.scelte["android-tools/pulsantiMobili"]), acceso: true };
           pdjScordaLeSue(P.settings.pulsantiPer);
           await P.saveSettings(); await P.loadSettings(); pdjRivestiBottoni(P, scheda); scheda.update();
@@ -51604,20 +50254,20 @@ const PDJ_TELEFONO = {
     { nome: "Zoom", icona: "zoom-in", desc: "Ingrandire la nota con due dita", stato: (P) => (P.settings.pinchEnabled ? "Acceso" : "Spento"), sezioni: [
       { righe: [
         { k: "pinchEnabled", t: "si", nome: "Ingrandisci la nota con due dita", presa: "Mobile Pinch Zoom", i: "Spento, la nota resta grande com'è adesso.", rifai: true, scrivi: (P, v) => P.setPinchEnabled(v) },
-        { k: "zoomMode", t: "scelta", nome: "Cosa si ingrandisce", voci: { content: "Tutto", font: "Solo il testo" }, da: "content", se: pdjColloZoom },
+        { k: "zoomMode", t: "scelta", nome: "Cosa si ingrandisce", i: "Vale mentre leggi: mentre scrivi si ingrandisce sempre solo il testo.", voci: { content: "Tutto", font: "Solo il testo" }, da: "content", se: pdjColloZoom },
         { t: "tasto", nome: "Torna al 100%", scritta: "100%", fa: (P) => P.animateTo(1) },
       ] },
       { titolo: "La percentuale dello zoom", se: pdjColloZoom, righe: [
-        { k: "indicatorMode", t: "scelta", nome: "Quando si vede la percentuale dello zoom", i: "🔍 = zoom acceso, 🔒 = spento. Toccandola si torna al 100%.", voci: { auto: "Solo mentre ingrandisci", always: "Sempre", hidden: "Mai" }, da: "auto" },
+        { k: "indicatorMode", t: "scelta", nome: "Quando si vede la percentuale dello zoom", i: "Accanto al numero, 🔍 dice che ingrandire con due dita è acceso, 🔒 che è spento. Toccando la percentuale si torna al 100%.", voci: { auto: "Solo mentre ingrandisci", always: "Sempre", hidden: "Mai" }, da: "auto" },
+        { k: "indicatorAutoHideMs", t: "cursore", nome: "Dopo quanto sparisce la percentuale", i: "In millesimi di secondo: 1000 = un secondo.", min: 500, max: 10000, passo: 100, da: 2000, se: pdjSparisce },
         { k: "indicatorPosition", t: "scelta", nome: "In quale angolo sta la percentuale", voci: { "bottom-right": "In basso a destra", "bottom-left": "In basso a sinistra", "top-right": "In alto a destra", "top-left": "In alto a sinistra" }, da: "bottom-right", rifai: true, i: "In basso, coi pulsanti rapidi accesi, sta accanto al pulsante, alla stessa altezza.", se: pdjSiVedeNumero },
         { k: "indicatorOffsetX", t: "cursore", nome: "Dal lato: distanza della percentuale", min: -100, max: 300, da: 12, se: NUMERO_LIBERO },
         { k: "indicatorOffsetY", t: "cursore", nome: "Da sopra o da sotto: distanza della percentuale", min: -100, max: 400, da: 64, se: NUMERO_LIBERO },
       ] },
-      { box: "Altri dettagli", titolo: "Altri dettagli", se: pdjColloZoom, righe: [
+      { box: "Regola quanto si ingrandisce", titolo: "Regola quanto si ingrandisce", se: pdjColloZoom, righe: [
         { k: "zoomStep", t: "cursore", nome: "Di quanto ingrandiscono i comandi dello zoom", i: "Per i comandi «Zoom: più grande» e «Zoom: più piccolo»: 0,2 = 20%.", min: 0.05, max: 1, passo: 0.05, da: 0.2 },
         { k: "minZoom", t: "cursore", nome: "Zoom minimo", i: "1 = grandezza normale, 0,5 = la metà.", min: 0.1, max: 1, passo: 0.1, da: 0.5 },
         { k: "maxZoom", t: "cursore", nome: "Zoom massimo", i: "1 = grandezza normale, 2 = il doppio.", min: 1, max: 8, passo: 0.1, da: 4 },
-        { k: "indicatorAutoHideMs", t: "cursore", nome: "Dopo quanto sparisce la percentuale", i: "In millesimi di secondo: 1000 = un secondo.", min: 500, max: 10000, passo: 100, da: 2000, se: pdjSparisce },
       ] },
     ] },
     { nome: "Dito, tastiera e schermo", icona: "pointer", desc: "Tenere premuto, allargare i pannelli, lettore e-ink", sezioni: [
@@ -51633,13 +50283,13 @@ const PDJ_TELEFONO = {
       ] },
       { titolo: "Questo dispositivo", righe: [
       { k: "tabletMode", t: "si", nome: "Interfaccia da tablet anche sul telefono", presa: "Mobile UX", i: "Spenta, torna quella del dispositivo.", soloMobile: true, stato: PDJ_SOLO_MOBILE, scrivi: (P, v) => P.setTabletMode(v) },
-      { k: "ereader.acceso", t: "si", nome: "Questo è un lettore in bianco e nero (e-ink)", i: "Bianco e nero, niente animazioni, e la nota si sfoglia a pagine: col dito su o giù, toccando ai lati, o coi tasti che girano pagina. Vale solo su questo dispositivo.", rifai: true, leggi: (P) => P.ereaderAcceso(), scrivi: (P, v) => P.ereaderScrivi({ acceso: v }) },
-      { k: "ereader.volumeInverti", t: "si", nome: "Inverti i tasti che girano pagina", i: "Avanti diventa indietro, per i lettori coi tasti sul bordo. I tasti del volume funzionano solo se nelle impostazioni del dispositivo scegli che girino le pagine.", se: (P) => P.ereaderAcceso(), leggi: (P) => P.ereaderLeggi().volumeInverti === true, scrivi: (P, v) => P.ereaderScrivi({ volumeInverti: v }) },
+      { k: "ereader.acceso", t: "si", nome: "Questo è un lettore in bianco e nero (e-ink)", i: "Tutto diventa bianco e nero, senza animazioni, e la nota si sfoglia a pagine: strisci il dito in su o in giù, o usi i tasti che girano pagina. Mentre leggi puoi anche toccare i lati dello schermo. Vale solo su questo dispositivo.", rifai: true, leggi: (P) => P.ereaderAcceso(), scrivi: (P, v) => P.ereaderScrivi({ acceso: v }) },
+      { k: "ereader.volumeInverti", t: "si", nome: "Inverti i tasti che girano pagina", i: "Il tasto che andava avanti va indietro, e viceversa. Anche i tasti del volume possono girare le pagine, ma devi sceglierlo prima nelle impostazioni del lettore.", se: (P) => P.ereaderAcceso(), leggi: (P) => P.ereaderLeggi().volumeInverti === true, scrivi: (P, v) => P.ereaderScrivi({ volumeInverti: v }) },
       ] },
     ] },
   ],
   barre: [
-        { k: "pulsantiMobili.barraNascosta", t: "si", nome: "Nascondi la barra in basso", i: "I comandi che usavi da lì mettili nei gesti dei pulsanti rapidi.", se: pdjBottoniAccesi },
+        { k: "pulsantiMobili.barraNascosta", t: "si", nome: "Nascondi la barra in basso di Obsidian", i: "I comandi che usavi da lì li puoi dare ai pulsanti rapidi. Se la barra la disegna Android, si nasconde con la riga qui sotto.", se: pdjBottoniAccesi },
         { k: "ribbonTelefono.acceso", t: "si", nome: "Mostra la barra laterale nel pannello di sinistra" },
         { k: "ribbonTelefono.partenza", t: "scelta", nome: "I tasti partono dal basso o dall'alto", voci: { basso: "Dal basso", alto: "Dall'alto" }, da: "basso", se: pdjColRibbon },
         { k: "ribbonTelefono.avantiIndietro", t: "si", nome: "Mostra i tasti avanti e indietro in cima alla nota", i: "Solo sul telefono, al posto del tasto che apre il pannello di sinistra: quello si apre strisciando il dito dal bordo." },
@@ -51708,10 +50358,11 @@ const pdjSottoPagina = (p, P) => createFragment((f) => {
 });
 const PDJ_A_MANO = {
   cursore(s, r, o) {
+    const dalVivo = !!s.settingEl.closest(".setting-page")?.querySelector(".pdj-fermo:not(:has(.pdj-cartellone))");
     for (const c of r.coppia ? r.coppia.filter((x) => !x.se || x.se(o.P, o.scheda)) : [r]) {
       let cursore;
       if (c.sigla) s.controlEl.createSpan({ cls: "ux-derivato-nome", text: c.sigla });
-      s.addSlider((x) => { cursore = x.setLimits(c.min, c.max, c.passo || 1).setDisplayFormat(() => "").setValue(Number(o.vale(c))).onChange((v) => o.metti(v, c)); });
+      s.addSlider((x) => { cursore = x.setLimits(c.min, c.max, c.passo || 1).setDisplayFormat(() => "").setInstant(dalVivo && !c.rifai).setValue(Number(o.vale(c))).onChange((v) => o.metti(v, c)); });
       uxCasellaAlCursore(s, { cursore: cursore.sliderEl, nome: r.nome });
       s.addExtraButton((b) => {
         const spento = () => b.extraSettingsEl.setAttribute("aria-disabled", String(cursore.getValue() === o.da(c)));
@@ -51731,7 +50382,7 @@ const PDJ_A_MANO = {
     const spento = () => giro.extraSettingsEl.setAttribute("aria-disabled", String(pallino.getValue() === o.da()));
     s.addColorPicker((c) => { pallino = c.setValue(o.vale()).onChange((v) => { spento(); return o.metti(v); }); });
     if (r.prova) pallino.colorPickerEl.uxProva = (v) => r.prova(o.P, v);
-    s.addExtraButton((b) => { giro = b.setIcon("rotate-ccw").setTooltip("Com'è di partenza").onClick(() => pallino.setValue(o.da())); });
+    s.addExtraButton((b) => { giro = b.setIcon("rotate-ccw").setTooltip("Rimetti com'era all'inizio").onClick(() => pallino.setValue(o.da())); });
     s.settingEl.addClass("mod-toggle");
     spento();
   },
@@ -51745,7 +50396,7 @@ const PDJ_A_MANO = {
       b.setTooltip("Scegli l'icona").onClick(() => pluginDi("icone-lucide")?.apriSelettoreIcona({ ancora: b.buttonEl, iconaAttuale: o.vale() || "", mostraColore: !!suo, colore: suo ? o.vale(suo) : "", onScelta: (n, c) => metti(String(n || "").trim(), c), onTogli: () => metti() }));
     });
     s.addExtraButton((b) => {
-      b.setIcon(r.da ? "rotate-ccw" : "x").setTooltip(r.da ? "Com'è di partenza" : "Togli l'icona").onClick(() => (r.da ? metti(o.partenza?.(), suo && o.partenza?.(suo)) : metti()));
+      b.setIcon(r.da ? "rotate-ccw" : "x").setTooltip(r.da ? "Rimetti com'era all'inizio" : "Nessuna icona").onClick(() => (r.da ? metti(o.partenza?.(), suo && o.partenza?.(suo)) : metti()));
       if (r.uguale) b.extraSettingsEl.setAttribute("aria-disabled", String(r.uguale(o.vale())));
     });
     s.settingEl.addClass("mod-toggle");
@@ -51756,7 +50407,7 @@ const PDJ_A_MANO = {
       new PdjComandi(o.scheda.app, t.inputEl, (c) => o.metti(c));
       t.inputEl.addEventListener("blur", () => t.setValue(o.vale() || ""));
     });
-    s.addExtraButton((b) => b.setIcon("x").setTooltip("Togli il comando").onClick(() => o.metti(null)));
+    s.addExtraButton((b) => b.setIcon("x").setTooltip("Nessun comando").onClick(() => o.metti(null)));
   },
   percorso(s, r, o) { s.addText((t) => { t.setPlaceholder(r.vuota || "").setValue(String(o.vale() ?? "")).onChange((v) => o.metti(v)); pdjPercorso(t.inputEl); }); },
   tasto(s, r, o) {
@@ -51778,7 +50429,12 @@ const PDJ_A_MANO = {
     for (const t of ["click", "keydown"]) el.addEventListener(t, va);
     return () => { for (const t of ["click", "keydown"]) el.removeEventListener(t, va); };
   },
-  disegno(s, r, o) { s.settingEl.empty(); s.settingEl.closest(".setting-page")?.addClass("pdj-ha-fermo"); return r.disegna(s.settingEl, o.P, o.scheda); },
+  disegno(s, r, o) {
+    const el = s.settingEl, pagina = el.closest(".pdj-fermo") && el.closest(".setting-page");
+    el.empty(); el.closest(".setting-page")?.addClass("pdj-ha-fermo");
+    const smetti = pagina && pdjGuardaLargo(el, () => pdjSottoAlFermo(pagina)), via = r.disegna(el, o.P, o.scheda);
+    return () => { smetti?.(); via?.(); };
+  },
   esempio(s, r) { pdjEsempio(s.settingEl, r); },
   suo(s, r, o) {
     const disegna = () => { s.controlEl.empty(); r.disegna(s.controlEl, o.P, o.scheda); };
@@ -51854,6 +50510,10 @@ function pdjDisegnaLinguette(riga, scheda, { chiave, nomi, tutte }) {
   let largo = riga.clientWidth;
   return pdjGuardaLargo(riga, () => { if (!riga.clientWidth || riga.clientWidth === largo) return; largo = riga.clientWidth; mostra(); });
 }
+function pdjSottoAlFermo(pagina) {
+  const fermo = pagina.querySelector(".pdj-fermo");
+  if (fermo) pagina.style.scrollPaddingTop = fermo.offsetHeight + parseFloat(getComputedStyle(fermo).top) + 8 + "px";
+}
 function pdjPortaInVista(el) {
   const via = el.closest(".pdj-foglio.pdj-via");
   if (via) via.parentElement.querySelector(':scope > .pdj-linguette [data-parte="' + pdjParteDi(via) + '"]').click();
@@ -51887,7 +50547,8 @@ class PdjScheda extends PDJ_OBSIDIAN.PluginSettingTab {
     return [this.fila(this.inCima), ...this.corpo(this.inCima), { type: "group", cls: "pdj-altri", items: altri }];
   }
   corpo(g) {
-    const gruppo = (l) => ({ type: "group", cls: "pdj-g pdj-g-" + g.id + (g.modulo ? " pdj-m-" + g.modulo : ""), items: l });
+    const conLinguette = !!g.linguettaPagine, scheda = this;
+    const gruppo = (l, heading) => ({ type: "group", get cls() { return "pdj-g pdj-g-" + g.id + (g.modulo ? " pdj-m-" + g.modulo : "") + (conLinguette ? " pdj-foglio pdj-parte-0" + (heading ? "" : " pdj-senza-titolo") + (scheda.paginaAperta(g) ? "" : " pdj-via") : ""); }, items: l, ...(heading && { heading }) });
     const spenti = this.moduliDi(g).map((id) => ({ name: PDJ_MODULI.find((x) => x.id === id).manifest.name + " qui non è acceso", searchable: false, visible: () => !this.modulo(id) }));
     const pagina = (p) => {
       const id = p.modulo || g.modulo;
@@ -51895,7 +50556,10 @@ class PdjScheda extends PDJ_OBSIDIAN.PluginSettingTab {
     };
     const pagine = g.pagine || [], categorie = [...new Set(pagine.map((p) => p.categoria).filter(Boolean))];
     const inCima = (s) => !!s.inCima, tutte = g.sezioni || [];
-    return [...this.sezioni(g, tutte.filter(inCima), g.modulo, { nome: "in cima" }), gruppo([...spenti, ...pagine.filter((p) => !p.categoria).map(pagina)]), ...categorie.map((c) => ({ ...gruppo(pagine.filter((p) => p.categoria === c).map(pagina)), heading: c })), ...this.sezioni(g, tutte.filter((s) => !inCima(s)), g.modulo)];
+    const sopra = [...spenti, ...pagine.filter((p) => !p.categoria).map(pagina)];
+    const fogli = [...(sopra.length || !conLinguette ? [gruppo(sopra)] : []), ...categorie.map((c) => gruppo(pagine.filter((p) => p.categoria === c).map(pagina), c))], sezioni = this.sezioni(g, tutte.filter((s) => !inCima(s)), g.modulo);
+    if (conLinguette) sezioni.splice(sezioni.findIndex((x) => x.cls.startsWith("pdj-linguette")) + 1, 0, ...fogli); else sezioni.unshift(...fogli);
+    return [...this.sezioni(g, tutte.filter(inCima), g.modulo, { nome: "in cima" }), ...sezioni];
   }
   moduliDi(g) {
     const sezioni = [...(g.sezioni || []), ...(g.pagine || []).flatMap((p) => [p, ...p.sezioni])];
@@ -51905,7 +50569,7 @@ class PdjScheda extends PDJ_OBSIDIAN.PluginSettingTab {
     const diQuale = (q) => tutte.flatMap((s) => s.righe).filter((r) => r.se && r.se.quale === q).map((r) => r.nome);
     tutte = tutte.map((s) => (s.righe.some((r) => r.quale) ? { ...s, righe: s.righe.map((r) => (r.quale ? { ...r, cerca: [...(r.cerca || []), ...diQuale(r.quale)] } : r)) } : s));
     tutte = tutte.map((s, posto) => ({ ...s, posto })).filter((s) => { const P = this.modulo(s.modulo || id); return !s.se || (P && s.se(P, this)); });
-    const chiave = this.paginaDi(g, pagina), sopra = (pagina || g).nome, nomi = pdjLinguette(tutte), compagne = (s) => tutte.filter((x) => pdjLinguettaDi(x) === pdjLinguettaDi(s));
+    const chiave = this.paginaDi(g, pagina), sopra = (pagina || g).nome, nomi = !pagina && g.linguettaPagine ? [g.linguettaPagine, ...new Set(tutte.filter((s) => !pdjFuori(s)).map(pdjLinguettaDi))] : pdjLinguette(tutte), compagne = (s) => tutte.filter((x) => pdjLinguettaDi(x) === pdjLinguettaDi(s));
     const vicine = nomi.length ? compagne : () => tutte.filter((x) => !pdjFuori(x));
     if (nomi.length || pagina) tutte = tutte.map((s) => (s.box && vicine(s).every((x) => x.box) ? { ...s, box: "", titolo: !nomi.length && !s.i && tutte.length === 1 ? "" : s.titolo } : s));
     const primaDelle = (l, s) => l.find((x) => !x.box && !pdjFuori(x)) === s;
@@ -52025,6 +50689,7 @@ class PdjScheda extends PDJ_OBSIDIAN.PluginSettingTab {
   }
   paginaDi(g, pagina) { return [g.id, pagina && pagina.nome].filter(Boolean).join("/"); }
   parteAperta(chiave, nomi) { return Math.max(0, nomi.indexOf(this.scelte[chiave])); }
+  paginaAperta(g) { const nome = this.scelte[g.id]; return !nome || nome === g.linguettaPagine || !(g.sezioni || []).some((s) => pdjLinguettaDi(s) === nome); }
   scegliParte(chiave, nome) { this.scelte[chiave] = nome; this.app.saveLocalStorage(PDJ_LINGUETTE_APERTE, this.scelte); this.disegnoBottoni?.(); this.esempioMenu?.(); }
   linguette(g, chiave, nomi, tutte) {
     return { type: "group", id: chiave + "/linguette", cls: "pdj-linguette pdj-g-" + g.id, items: [{ name: "", searchable: false, render: (s) => { s.settingEl.empty(); return pdjDisegnaLinguette(s.settingEl.createDiv({ attr: { role: "tablist" } }), this, { chiave, nomi, tutte }); } }] };
@@ -52056,8 +50721,7 @@ class PdjScheda extends PDJ_OBSIDIAN.PluginSettingTab {
       if (voce) this.aperti.add(p.sezioni.flatMap((s) => s.righe).find((r) => r.t === "elenco").k + "/" + voce);
       this.vai(x, p.nome);
       const sua = voce && [...this.app.setting.modalEl.querySelectorAll(".pdj-voce")].find((e) => e.dataset.voce === voce);
-      if (sua) { pdjPortaInVista(sua); const fermo = this.app.setting.modalEl.querySelector(".pdj-fermo");
-        sua.style.scrollMarginTop = (fermo ? fermo.offsetHeight + parseFloat(getComputedStyle(fermo).top) + 8 : 8) + "px"; sua.scrollIntoView({ block: "start" }); }
+      if (sua) { pdjPortaInVista(sua); pdjSottoAlFermo(sua.closest(".setting-page")); sua.scrollIntoView({ block: "start" }); }
       return this.app.setting.activeTab;
     }
     const suoi = PDJ_GRUPPI.filter((x) => this.moduliDi(x).includes(id));
