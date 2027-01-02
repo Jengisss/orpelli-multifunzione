@@ -3060,7 +3060,7 @@ function uxTenuta(el, apri, vale = () => true) {
   return { lascia, appena: () => { const era = aperto; aperto = false; return era; } };
 }
 const PDJ_MODULI = [
-{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.206","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "pannelli-pazzi", manifest: {"id":"pannelli-pazzi","name":"🃏 Pannelli pazzi","version":"1.39.207","minAppVersion":"1.6.0","author":"Jengisss","description":"Pannelli laterali: Collegamenti, Struttura, Proprietà e Cartellone, fondibili in un unico pannello che scorre. Più le icone delle cartelle e il menù del tasto destro del Cartellone.","isDesktopOnly":false}, avvia: function (module, exports) {
 const {
   Plugin,
   ItemView,
@@ -3857,7 +3857,8 @@ function ensureSettingsShape(raw) {
     if (!a.icone || typeof a.icone !== "object") a.icone = {};
     delete a.cartelleAspetto;
     delete a.regole;
-    for (const [k, { misura }] of Object.entries({ aspettoCartelle: defaultAssegnazioni().aspettoCartelle, aspettoFile: defaultAssegnazioni().aspettoFile })) a[k] = { misura: Number(a[k]?.misura) || misura };
+    const { aspettoCartelle, aspettoFile } = defaultAssegnazioni();
+    for (const [k, { misura }] of Object.entries({ aspettoCartelle, aspettoFile })) a[k] = { misura: Number(a[k]?.misura) || misura };
   }
   next.cartelloni = Object.assign(cartelloniDiPartenza(), raw.cartelloni);
   next.cartelle = Object.assign(coloriCartelleDiPartenza(), raw.cartelle);
@@ -10064,19 +10065,19 @@ function ppFusoDEsempio(P, casa, modo, mosse) {
   return vista;
 }
 function ppMuoviIlFuso(vista, modo, casa) {
-  const finestra = ppFinestraDi(casa), dito = casa.createDiv({ cls: "pp-esempio-dito e-" + modo });
+  const finestra = ppFinestraDi(casa), dito = ["giostra", "scorrimento"].includes(modo) && casa.createDiv({ cls: "pp-esempio-dito e-" + modo });
   let giro = 0;
   const mossa = () => {
-    if (!casa.isConnected) { finestra.clearInterval(orologio); vista.unload(); return; }
     giro++;
     const root = vista.radice();
-    dito.removeClass("e-muove"); void dito.offsetWidth; dito.addClass("e-muove");
+    if (dito) { dito.removeClass("e-muove"); void dito.offsetWidth; dito.addClass("e-muove"); }
     if (modo === "giostra") finestra.setTimeout(() => { if (casa.isConnected) vista.gira(); }, 700);
     else if (modo === "tasche") finestra.setTimeout(() => { if (casa.isConnected) vista.apriTasca(vista.pezzi[giro % vista.pezzi.length]); }, 500);
     else if (modo === "scorrimento") root.scrollTo({ top: giro % 2 ? root.scrollHeight : 0, behavior: "smooth" });
     else if (modo === "dimezzato") { root.toggleClass("pp-esempio-bordo", true); vista.applicaQuota({ quota: giro % 2 ? 0.34 : 0.6 }); }
   };
   const orologio = finestra.setInterval(mossa, 2500);
+  vista.register(() => finestra.clearInterval(orologio));
 }
 const PP_TAG_ALTRUI = "colored-tags";
 const PP_TAG_TINTE = [35, 170, 305, 125, 260, 80, 350, 215];
@@ -11347,13 +11348,12 @@ module.exports = class PannelliPazziPlugin extends Plugin {
   apriSchermataIcona(percorsi, schedaIniziale = "icona") {
     const elenco = [...percorsi], uno = elenco.length === 1 ? elenco[0] : null;
     const attuale = uno && this.iconaDi(uno);
-    const suo = this.settings.assegnazioni.icone[uno] || {};
     const eCartella = uno ? Array.isArray(this.app.vault.getAbstractFileByPath(uno)?.children) : true;
-    const partenza = uno ? this.aspettoDi(uno, eCartella) : { colore: "#c7c7c7", misura: 20 };
+    const partenza = uno ? this.aspettoDi(uno, eCartella) : { colore: "", misura: 20 };
     const scelta = {
       nome: attuale?.nome || "",
-      colore: String(suo.colore || partenza.colore || "#c7c7c7"),
-      misura: Number(suo.misura || partenza.misura || 20),
+      colore: partenza.colore,
+      misura: partenza.misura,
     };
     const iniziale = { ...scelta };
     const cambiato = () =>
@@ -11410,13 +11410,10 @@ module.exports = class PannelliPazziPlugin extends Plugin {
       window.setTimeout(() => campo.focus(), 0);
     };
     const disegnaAspetto = (corpo, cambia) => {
-      const pallino = uxlColore(ppRigaLego(corpo, "colore", "Colore"), {
+      uxlColore(ppRigaLego(corpo, "colore", "Colore"), {
         id: "colore-colore", app: this.app, valore: scelta.colore, aiuto: "Colore dell'icona",
         su: (v) => cambia({ colore: v }),
-        suRipristino: () => {
-          cambia({ colore: String(partenza.colore || "#c7c7c7") });
-          pallino.__mostra(scelta.colore);
-        },
+        suRipristino: () => cambia({ colore: "" }),
       });
       uxlCursore(ppRigaLego(corpo, "grandezza", "Grandezza"), {
         id: "grandezza-cursore", min: 10, max: 40, passo: 1, valore: scelta.misura, unita: "px",
@@ -12453,7 +12450,7 @@ module.exports = class PannelliPazziPlugin extends Plugin {
   }
 };
 } },
-{ id: "android-tools", manifest: {"id":"android-tools","name":"🤖 Android","version":"0.44.0","minAppVersion":"1.13.0","author":"Jengisss","description":"Utilità Android per Obsidian: pinch zoom regolabile, indicatore dello zoom, modalità tablet forzata e resize col dito.","isDesktopOnly":false}, avvia: function (module, exports) {
+{ id: "android-tools", manifest: {"id":"android-tools","name":"🤖 Android","version":"0.44.1","minAppVersion":"1.13.0","author":"Jengisss","description":"Utilità Android per Obsidian: pinch zoom regolabile, indicatore dello zoom, modalità tablet forzata e resize col dito.","isDesktopOnly":false}, avvia: function (module, exports) {
 'use strict';
 const { Plugin, Platform, setIcon, FileView, View } = require('obsidian');
 const AND_DOPPIO_TOCCO = { tempo: 700, distanza: 60 };
@@ -13611,7 +13608,7 @@ module.exports = class AndroidToolsPlugin extends Plugin {
   }
   segnaLoStatoDiSync() {
     const corpo = document.body;
-    const togli = () => { delete corpo.dataset.andSync; delete corpo.dataset.andSyncFrase; };
+    const togli = () => { delete corpo.dataset.andSync; };
     let sync = null;
     try {
       const ip = this.app.internalPlugins && this.app.internalPlugins.plugins && this.app.internalPlugins.plugins.sync;
@@ -13621,7 +13618,6 @@ module.exports = class AndroidToolsPlugin extends Plugin {
     const segna = () => {
       try {
         corpo.dataset.andSync = String(sync.getStatus() || '');
-        corpo.dataset.andSyncFrase = String(sync.syncStatus || '');
       } catch (_) { togli(); }
     };
     segna();
@@ -44849,7 +44845,7 @@ class CmodFormaTitolo {
 } },
 ];
 const PDJ_PARTENZA = {
- "versione": "1.4.0",
+ "versione": "1.4.1",
  "scelte": {
   "pannelli-pazzi/appearance": {
    "headerFontSize": 10,
@@ -47025,7 +47021,7 @@ const PDJ_DEL_VAULT = new RegExp("^(?:[^/]+|" + [
   "pannelli-pazzi/(?:contextButtons|blocks|compatibilita|coloriTagNumeri|coloriTagScelti)",
 ].join("|") + ")$");
 const PDJ_CAMPI_DEL_VAULT = {
-  "pannelli-pazzi/cartelloni": ["voci"], "pannelli-pazzi/assegnazioni": ["icone", "regole"], "immagini-grigliate/annotazioni": ["cartella"],
+  "pannelli-pazzi/cartelloni": ["voci"], "pannelli-pazzi/assegnazioni": ["icone"], "immagini-grigliate/annotazioni": ["cartella"],
   "pannelli-pazzi/proprieta": ["elenco", "tipi", "nascoste", "ordine", "suggerite", "pannello"],
 };
 const PDJ_FONTI_DEL_VAULT = ["fontiCartella", "fontiProprieta", "fontiArgomenti", "fontiInserita", "fontiDocente", "fontiLezioni", "fontiAppunti", "fontiLibri"];
@@ -47405,9 +47401,10 @@ const PDJ_LARGHI = {
   },
   figure(casa, r, o) {
     const el = casa.createDiv({ cls: "pdj-figure" + (Object.values(r.voci).some((v) => v.dice) ? " con-frase" : "") + (r.vetri ? " con-vetri" : ""), attr: { role: "radiogroup", "aria-label": r.nome } });
+    const spegni = [];
     for (const [valore, voce] of Object.entries(r.voci)) {
       const b = el.createEl("button", { cls: valore === o.vale() ? "is-active" : "", attr: { type: "button", role: "radio", "aria-checked": String(valore === o.vale()), "data-voce": valore } });
-      r.disegno(b.createDiv({ cls: "pdj-figura" }), valore);
+      spegni.push(r.disegno(b.createDiv({ cls: "pdj-figura" }), valore));
       b.createSpan({ cls: "pdj-figura-nome", text: voce.nome || voce });
       if (voce.dice) b.createSpan({ cls: "pdj-figura-dice", text: voce.dice });
       b.addEventListener("click", () => {
@@ -47418,6 +47415,7 @@ const PDJ_LARGHI = {
     }
     uxlFrecceTabindex(el, ":scope > button");
     uxlFrecce(el, ":scope > button");
+    return () => { for (const s of spegni) if (typeof s === "function") s(); };
   },
   regole: pdjDisegnaRegole,
 };
@@ -47802,7 +47800,7 @@ const PDJ_FIGURE = {
     return pdjSvg(300, 124, pdjRett("telefono", 2, 2, 234, 116, 4)
       + pdjDetto("Scaffale 1", 12, 18, { cls: "forte" }) + dorso("blu", "Fonte 1", 10, 26) + dorso("rosso", "Fonte 2", 122, 26) + pdjRett("riga", 5, 48, 228, 5, 1)
       + pdjDetto("Scaffale 2", 12, 71, { cls: "forte" }) + dorso("verde", "Fonte 3", 10, 79) + dorso("arancio", "Fonte 4", 122, 79) + pdjRett("riga", 5, 101, 228, 5, 1)
-      + pdjFreccia("Dorso", 255, 227, 30).replace("end", "start") + pdjFreccia("Scaffale", 249, 234, 51) + pdjFreccia("Adesivo", 249, 220, 89));
+      + pdjFreccia("Dorso", 255, 227, 30) + pdjFreccia("Scaffale", 249, 234, 51) + pdjFreccia("Adesivo", 249, 220, 89));
   },
   noteVuote: () => {
     const riga = (nome, y, acceso) => pdjDetto(nome, 50, y + 4) + pdjRett(acceso ? "pieno" : "griglia", 214, y - 7, 26, 14, 7) + `<circle class="numero" cx="${acceso ? 233 : 221}" cy="${y}" r="5"/>`;
@@ -48958,7 +48956,7 @@ function pdjDisegnaTestata(casa, P, scheda) {
     if (v.prop === undefined) return;
     pdjRidisegna(scheda);
     const sua = [...pagina.querySelectorAll(".pdj-voce")].find((e) => e.dataset.voce === id);
-    if (sua) { sua.style.scrollMarginTop = casa.getBoundingClientRect().bottom - pagina.getBoundingClientRect().top + 8 + "px"; sua.scrollIntoView({ block: "start" }); }
+    if (sua) { pdjSottoAlFermo(pagina); sua.scrollIntoView({ block: "start" }); }
   };
   const misura = () => {
     const n = nota.getBoundingClientRect(), g = nota.ownerDocument.createRange();
@@ -49753,11 +49751,12 @@ function pdjDisegnaIndice(casa, P) {
 function pdjDisegnaUnione(casa, P) {
   casa.addClass("pdj-unione");
   const { fusoDEsempio } = P.perLeImpostazioni(), fila = casa.createDiv({ cls: "pdj-unione-fila" });
-  fusoDEsempio(fila.createDiv({ cls: "pdj-vetro" }), "scorrimento", !pdjFermo());
+  const vista = fusoDEsempio(fila.createDiv({ cls: "pdj-vetro" }), "scorrimento", !pdjFermo());
   const testo = fila.createDiv({ cls: "pdj-unione-testo" });
   testo.createDiv({ cls: "pdj-unione-titolo", text: "Che cos'è un pannello unito" });
   testo.createDiv({ text: "Più pannelli laterali dentro a uno solo: qui l'indice dei titoli e le proprietà. Così li vedi insieme, senza passare da una linguetta all'altra." });
   testo.createDiv({ text: "Scegli tu quali pannelli mettere e come si vedono." });
+  return () => vista.unload();
 }
 const PDJ_TITOLI_INDICE = Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => ["h" + n, "H" + n]));
 const pdjTitoloH = (h) => ({ k: "outline.aspetto.testo" + h.toUpperCase(), t: "cursore", nome: h.toUpperCase() + ": grandezza nel pannello", i: "0 = come gli altri titoli.", min: 0, max: 32, da: 0, se: pdjE("indice", h) });
@@ -49886,7 +49885,7 @@ const PDJ_MODI = {
   dimezzato: { nome: PDJ_COME_SI_VEDE.dimezzato, dice: "Uno sopra e uno sotto, con una linea da trascinare. Degli altri vedi il titolo." },
   tasche: { nome: PDJ_COME_SI_VEDE.tasche, dice: "Uno prende tutto lo spazio, degli altri vedi il titolo: toccandone uno si apre." },
 };
-const pdjDisegnaModo = (dove, modo) => pluginDi("pannelli-pazzi")?.perLeImpostazioni().fusoDEsempio(dove.createDiv({ cls: "pdj-vetro" }), modo, !pdjFermo());
+const pdjDisegnaModo = (dove, modo) => { const vista = pluginDi("pannelli-pazzi")?.perLeImpostazioni().fusoDEsempio(dove.createDiv({ cls: "pdj-vetro" }), modo, !pdjFermo()); return () => vista?.unload(); };
 const pdjNelModo = (modo) => pdjE("modi", modo);
 const PDJ_ELENCO_PROPRIETA = { k: "proprieta.elenco", t: "elenco", nome: "Quali proprietà si vedono, e in che ordine", i: "L'ordine è quello del pannello. «Nel pannello»: si vede lì. «Nei suggerimenti»: è proposta quando aggiungi una proprietà. Quelle che cominciano allo stesso modo stanno in un gruppo.",
   nuovo: "Aggiungi una proprietà", nessuna: "Ancora nessuna: per quelle che non sono qui vale la riga sotto.", crea: (P, S, nome) => ({ nome, pannello: true, suggerimenti: true }),
@@ -50431,7 +50430,7 @@ const PDJ_A_MANO = {
   },
   disegno(s, r, o) {
     const el = s.settingEl, pagina = el.closest(".pdj-fermo") && el.closest(".setting-page");
-    el.empty(); el.closest(".setting-page")?.addClass("pdj-ha-fermo");
+    el.empty(); pagina?.addClass("pdj-ha-fermo");
     const smetti = pagina && pdjGuardaLargo(el, () => pdjSottoAlFermo(pagina)), via = r.disegna(el, o.P, o.scheda);
     return () => { smetti?.(); via?.(); };
   },
@@ -50446,12 +50445,13 @@ const PDJ_A_MANO = {
   editore(s, r, o) {
     if (r.senzaNome) s.infoEl.remove();
     const casa = s.settingEl.createDiv({ cls: "pdj-editore-corpo" });
-    const disegna = () => { if (!r.siSvuota) casa.empty(); r.disegna(casa, o.P, o.scheda); };
+    let via;
+    const disegna = () => { via?.(); if (!r.siSvuota) casa.empty(); const v = r.disegna(casa, o.P, o.scheda); via = typeof v === "function" ? v : null; };
     disegna.casa = casa;
     s.settingEl.addClass("pdj-editore", "mod-toggle");
     disegna();
     o.scheda.editori.add(disegna);
-    return () => { o.scheda.editori.delete(disegna); casa.remove(); };
+    return () => { o.scheda.editori.delete(disegna); via?.(); casa.remove(); };
   },
 };
 for (const [t, disegna] of Object.entries(PDJ_LARGHI)) PDJ_A_MANO[t] = (s, r, o) => PDJ_A_MANO.editore(s, { ...r, disegna: (casa) => disegna(casa, r, { ...o, padre: o.P.settings, strada: r.k, fatto: () => o.metti(pdjLeggi(o.P.settings, r.k)) }) }, o);
